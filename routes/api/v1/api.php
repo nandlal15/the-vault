@@ -1,0 +1,87 @@
+<?php
+
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\V1\HomeController;
+use App\Http\Controllers\Api\V1\UserController;
+// use App\Http\Controllers\Api\V1\PostController;
+use App\Http\Controllers\Api\V1\GunDetailController;
+
+
+
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register API routes for your application. These
+| routes are loaded by the RouteServiceProvider within a group which
+| is assigned the "api" middleware group. Enjoy building your API!
+|
+*/
+
+
+Route::group(['namespace' => 'Api'], function () {
+    Route::post('get-auth-token', [HomeController::class, 'getAuthToken']);
+
+    Route::group(['middleware' => ['verifyAuthToken']], function () {
+
+        Route::post('check-user', [UserController::class, 'checkUser']);
+        Route::post('register', [UserController::class, 'register']);
+        Route::post('login', [UserController::class, 'login']);
+        Route::post('forget-password', [UserController::class, 'forgetPassword']);
+        Route::post('otp-verify', [UserController::class, 'otpVerify']);
+        Route::post('reset-password', [UserController::class, 'resetPassword']);
+        Route::post('resend-otp', [UserController::class, 'resendOtp']);
+        Route::get("version-control", [HomeController::class, 'versionControl']);
+        Route::get('get-category',[GunDetailController::class,'getCategory']);
+        Route::get('get-menufracturer',[GunDetailController::class,'getMenufracturer']);
+
+
+    });
+
+});
+
+Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyAuthToken', 'userActive']], function () {
+    
+    Route::post('create-edit-profile', [UserController::class, 'createEditProfile']);
+    Route::post('change-password', [UserController::class, 'changePassword']);
+    Route::post('get-profile', [UserController::class, 'getProfile']);
+    Route::post('get-other-profile', [UserController::class, 'getOtherProfile']);
+    Route::post('logout', [UserController::class, 'userLogout']);
+    Route::post('delete-account', [UserController::class, 'deleteAccount']);
+
+    //delete request
+   // Route::post('delete-request', [UserController::class, 'deleteRequest']);
+
+   // M3 API's sss
+   // User post
+   Route::post('create-post', [PostController::class, 'createPost']);
+   Route::post('delete-post', [PostController::class, 'deletePost']);
+   Route::post('my-post-list', [PostController::class, 'myPostList']);
+   Route::post('post-report', [PostController::class, 'postReport']);
+
+   // Follower user
+   // Route::post('follow-user', [UserController::class, 'followUser']);
+   // Route::post('follower-list', [UserController::class, 'followerList']);
+   // Route::post('following-list', [UserController::class, 'followingList']);
+
+    // Search any user
+    // Route::post('search-user', [UserController::class, 'searchUser']);
+
+    /**Category route */
+    Route::post('gun-create',[GunDetailController::class,'gunDetailCreate']);
+    Route::get('get-save-guns',[GunDetailController::class,'getSaveGuns']);
+    Route::post('gun-delete',[GunDetailController::class,'gunDelete']);
+    Route::post('view-gun',[GunDetailController::class,'viewGun']);
+    // Route::post('gun_value_cost',[GunDetailController::class,'countGunValueCost']);
+
+    
+    
+
+
+   
+
+
+});

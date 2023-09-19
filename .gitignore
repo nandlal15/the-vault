@@ -3,7 +3,7 @@
 /public/storage
 /storage/*.key
 /vendor
-/.cfi
+/.rtx
 .env
 .env.backup
 .phpunit.result.cache
@@ -14,3 +14,5 @@ npm-debug.log
 yarn-error.log
 /.idea
 /.vscode
+/config/constants.php
+.htaccess

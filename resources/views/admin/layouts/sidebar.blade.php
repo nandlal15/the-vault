@@ -1,0 +1,92 @@
+<?php
+$adminData = Auth::guard('admin')->user();
+$currentAction = \Route::currentRouteAction();
+[$controller, $action] = explode('@', $currentAction);
+$controller = preg_replace('/.*\\\/', '', $controller);
+
+?>
+
+<!-- partial:partials/_sidebar.html -->
+<nav class="sidebar sidebar-offcanvas" id="sidebar">
+    <div class="user-profile">
+        <div class="user-image">
+            <img src="{{asset( $adminData->profile_picture ) }}">
+        </div>
+        <div class="user-name">
+            {{ $adminData->name }}
+        </div>
+        <div class="user-designation">
+            {{ $adminData->email }}
+        </div>
+    </div>
+    <ul class="nav">
+        <li class="nav-item  {{ \Request::is('admin/home') ? 'active' : '' }}">
+            <a class="nav-link" href="{{ route('admin.dashboard') }}">
+                <i class="icon-box menu-icon"></i>
+                <span class="menu-title">Dashboard</span>
+            </a>
+        </li>
+
+
+
+        <?php $active = $controller == 'UserController' && in_array($action, ['usersList']) ? 'active selected' : ''; ?>
+
+
+        <li class="nav-item">
+          
+             <a class="nav-link" href="{{route('admin.users-list')}}">  <i class="icon-head menu-icon"></i><span class="menu-title">User</span>  </a>
+          
+        </li>   
+
+        <?php $active = $controller == 'GunCategoryController' && in_array($action, ['categorylist']) ? 'active selected' : ''; ?>
+        <li class="nav-item {{ $active }}">
+            <a class="nav-link" href="{{route('admin.category-list')}}">
+               <i class="bi bi-bookmark-star menu-icon"></i>
+                <span class="menu-title">Gun Category</span>
+            </a>
+        </li>
+
+        <?php $active = $controller == 'MenufracturerController' && in_array($action, ['makerslist']) ? 'active selected' : ''; ?>
+        <li class="nav-item {{ $active }}">
+            <a class="nav-link" href="{{route('admin.menufracturer-list')}}">
+               <i class="bi bi-bookmark-star menu-icon"></i>
+                <span class="menu-title">Menufracturer</span>
+            </a>
+        </li>
+
+        <?php $active = $controller == 'AppPageController' && in_array($action, ['appPageList']) ? 'active selected' : ''; ?>
+        <li class="nav-item {{ $active }}">
+            <a class="nav-link" href="{{ route('appPage') }}">
+                <i class="icon-file menu-icon"></i>
+                <span class="menu-title">App Pages</span>
+            </a>
+        </li>
+
+       
+        <?php $active = $controller == 'UserController' && in_array($action, ['deleteRequests']) ? 'active selected' : ''; ?>
+        <!-- <li class="nav-item {{ $active }}">
+            <a class="nav-link" href="{{ route('deleteRequests') }}">
+                <i class="icon-book menu-icon"></i>
+                <span class="menu-title">User Delete Requests</span>
+            </a>
+        </li> -->
+
+        <?php $active = $controller == 'UserController' && in_array($action, ['brodCast']) ? 'active selected' : ''; ?>
+        <li class="nav-item {{ $active }}">
+            <a class="nav-link" href="{{ route('brodCast') }}">
+                <i class="icon-book menu-icon"></i>
+                <span class="menu-title">Brodcast</span>
+            </a>
+        </li>
+
+        <?php $active = $controller == 'SettingController' && in_array($action, ['editSetting']) ? 'active selected' : ''; ?>
+        <li class="nav-item {{ $active }}">
+            <a class="nav-link" href="{{ route('edit_version') }}">
+                <i class="icon-book menu-icon"></i>
+                <span class="menu-title">App Version</span>
+            </a>
+        </li>
+
+    </ul>
+</nav>
+<!-- partial -->

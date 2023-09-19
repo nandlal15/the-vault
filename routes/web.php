@@ -1,6 +1,19 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Front\CustomPageViewController;
+
+use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\HomeController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\AppPageController;
+use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\PostController;
+use App\Http\Controllers\Admin\GunCategoryController;
+use App\Http\Controllers\Admin\MenufracturerController;
+
+
+
 
 /*
 |--------------------------------------------------------------------------
@@ -13,6 +26,102 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+//Reoptimized class loader:
+Route::get('/optimize-clear', function () {
+    $exitCode = Artisan::call('optimize:clear');
+    return '<h1>Reoptimized class loader</h1>';
+});
+
 Route::get('/', function () {
-    return view('welcome');
+    return redirect('/admin/login');
+});
+
+//Auth::routes();
+
+Route::get('page/{slug}', [CustomPageViewController::class,'showPages'])->name('show-custom-page');
+
+// Delete Request Page Route
+Route::any('/delete-request-form', [UserController::class, 'deleteFormRequests'])->name('submitDeleteRequest');
+Route::any('/submit-delete-request', [UserController::class, 'submitDeleteRequest'])->name('submitDeleteRequest');
+
+//Support page route
+Route::get('/support', [CustomPageViewController::class,'support']);
+Route::post('submit-support-form', [CustomPageViewController::class, 'submitSupportForm'])->name('submit_support-form');
+
+
+
+
+
+
+Route::group(['prefix' => 'admin', 'middleware' => 'guest:admin'], function(){
+    Route::any('login', [AuthController::class,'login'])->name('admin.login');
+    Route::get('forgot-password', [AuthController::class, 'forgotPasswordView'])->name('admin.forgetpassword.view');
+    Route::post('forgot-password', [AuthController::class, 'forgotPassword'])->name('admin.forgotpassword');
+    Route::any('reset-password/{token}', [AuthController::class,'resetPassword'])->name('admin.resetpassword');
+});
+
+Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
+
+    Route::get('home', [HomeController::class, 'index'])->name('admin.dashboard');
+    Route::any('profile', [HomeController::class, 'profile'])->name('admin.profile');
+    Route::any('change-password', [HomeController::class, 'changePassword'])->name('admin.changepassword');
+    Route::get('logout', [AuthController::class, 'logout'])->name('admin.logout');
+
+
+
+     //**************** User management *****************
+     Route::get('/users-list', [UserController::class, 'userList'])->name('admin.users-list');
+     Route::any('/users/status', [UserController::class, 'status'])->name('admin.users.status');
+     Route::get('/users/view/{id}', [UserController::class, 'viewUser']);
+     Route::get('/users/edit/{id}', [UserController::class, 'edit']);
+     Route::post('/users/update/{id}', [UserController::class, 'update']);
+
+
+     //******************* App Pages Management ********************
+    Route::get('/appPage', [AppPageController::class, 'appPageList'])->name('appPage');
+    Route::get('/appPage/list', [AppPageController::class, 'showAppPageList'])->name('appPage.list');
+    Route::post('/appPage/detail', [AppPageController::class, 'viewAppPageDetail'])->name('appPage.detail');
+    Route::post('/appPage/edit', [AppPageController::class, 'editAppPage'])->name('appPage.edit');
+
+    // App Version
+    Route::any('/editSetting', [SettingController::class, 'editSetting'])->name('edit_version');
+
+    // Delete Requests
+
+    Route::any('/delete-request-list', [UserController::class, 'deleteRequestslist'])->name('deleteRequests');
+    Route::any('/delete-user-account', [UserController::class, 'deleteUserAccount'])->name('deleteUserAccount');
+
+    // Brodcasts
+    Route::any('/brodcast', [UserController::class, 'brodCast'])->name('brodCast');
+    Route::any('/submit-broadcast', [UserController::class, 'submitBrodcast'])->name('submitBrodcast');
+
+    // posts
+    Route::get('/posts-list', [PostController::class, 'postList'])->name('admin.posts-list');
+    Route::any('/posts/status', [PostController::class, 'status'])->name('admin.posts.status');
+    Route::get('/posts/view/{id}', [PostController::class, 'viewPost']);
+
+    // Report management
+    Route::get('/report-list', [PostController::class, 'reportList'])->name('admin.report-list');
+
+    //**************** User management *****************
+     Route::get('/category-list', [GunCategoryController::class, 'categoryList'])->name('admin.category-list');
+     Route::any('/category/status', [GunCategoryController::class, 'status'])->name('admin.category.status');
+     Route::any('/category/create', [GunCategoryController::class, 'create'])->name('admin.category.create');
+
+     Route::post('/category/store', [GunCategoryController::class, 'store'])->name('admin.category.store');     
+     Route::get('/category/edit/{id}', [GunCategoryController::class, 'edit']);
+     Route::post('/category/update/{id}', [GunCategoryController::class, 'update']);
+     Route::any('/category/delete/{id}', [GunCategoryController::class, 'destroy']); 
+    
+     // menufracture route
+     Route::get('/menufracturer-list', [MenufracturerController::class, 'makersList'])->name('admin.menufracturer-list');
+     Route::any('/menufracturer/status', [MenufracturerController::class, 'status'])->name('admin.menufracturer.status');
+     Route::any('/menufracturer/create', [MenufracturerController::class, 'create'])->name('admin.menufracturer.create');
+     Route::post('/menufracturer/store', [MenufracturerController::class, 'store'])->name('admin.menufracturer.store');     
+     Route::get('/menufracturer/edit/{id}', [MenufracturerController::class, 'edit']);
+     Route::post('/menufracturer/update/{id}', [MenufracturerController::class, 'update']);
+     Route::any('/menufracturer/delete/{id}', [MenufracturerController::class, 'destroy']);
+    
+
+
 });

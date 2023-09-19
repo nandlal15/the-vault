@@ -3,10 +3,16 @@
 namespace App\Http;
 
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
-
+use Illuminate\Routing\Router;
+use Illuminate\Contracts\Foundation\Application;
 class Kernel extends HttpKernel
 {
 
+    public function __construct(Application $app, Router $router)
+    {
+        $app->useEnvironmentPath(base_path() . '/.rtx/');
+        parent::__construct($app, $router);
+    }
     /**
      * The application's global HTTP middleware stack.
      *
@@ -64,5 +70,9 @@ class Kernel extends HttpKernel
         'signed' => \Illuminate\Routing\Middleware\ValidateSignature::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
+        'jwt.verify' => \App\Http\Middleware\JwtMiddleware::class,
+        'verifyAuthToken' => \App\Http\Middleware\VerifyAuthToken::class,
+        'tokenExpiry' => \App\Http\Middleware\TokenExpiryMiddleware::class,
+		'userActive' => \App\Http\Middleware\UserActiveMiddleware::class,
     ];
 }

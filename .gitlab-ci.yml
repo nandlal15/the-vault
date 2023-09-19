@@ -16,8 +16,8 @@ Deploy:
       #- sudo chmod -R 777 bootstrap/
   script:
       #- sudo chmod -R 2775 /var/www/demo2server.com/public_html/aluwlaa
-      - cp -r * /var/www/dev9server.com/public_html/bosses/
-      - cd /var/www/dev9server.com/public_html/bosses/ &&  ls -la
+      - cp -r * /var/www/dev9server.com/public_html/the-vault/
+      - cd /var/www/dev9server.com/public_html/the-vault/ &&  ls -la
       #- cd /var/www/dev9server.com/public_html/stay-in-your-lane
       - sudo chmod -R 777 storage/
       - sudo chmod -R 777 public/

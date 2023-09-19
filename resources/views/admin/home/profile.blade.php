@@ -116,6 +116,9 @@
                         }).then(function(isConfirm) {
                             if (isConfirm) {}
                         });
+                        setTimeout( function(){
+                            window.location.href="{{url('admin/home')}}";
+                        },1000);
 
                     } else {
                         $('#turn-up-error').html('');
@@ -126,6 +129,9 @@
                         }).then(function(isConfirm) {
                             if (isConfirm) {}
                         });
+                        setTimeout( function(){
+                            window.location.href="{{url('admin/home')}}";
+                        },1000);
                     }
                 }
 

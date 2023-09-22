@@ -607,7 +607,7 @@ class UserController extends Controller
                 'country_code'=>'nullable',
                 'address'=>'nullable',
                 'profile_image' => 'nullable|mimes:jpeg,png,jpg,gif,svg',
-                'documentId'=>'nullable|mimes:jpeg,png,jpg,pdf'
+                'document_image'=>'nullable|mimes:jpeg,png,jpg,pdf'
             ]);
             if ($validator->fails()) {
                 return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
@@ -621,10 +621,10 @@ class UserController extends Controller
                 $request->profile_image->move(public_path('uploads/profile/'), $imageName);
                 $user_data->profile_picture = '/public/uploads/profile/' . $imageName;  
             }
-            if ($request->file('documentId')) {
-                $imagePath = $request->file('documentId');
+            if ($request->file('document_image')) {
+                $imagePath = $request->file('document_image');
                 $imageName = time() . '.' . $imagePath->extension();
-                $request->documentId->move(public_path('uploads/document/'), $imageName);
+                $request->document_image->move(public_path('uploads/document/'), $imageName);
                 $user_data->profile_idcard = '/public/uploads/document/' . $imageName;
             }
             

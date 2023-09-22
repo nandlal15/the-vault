@@ -553,7 +553,7 @@ class UserController extends Controller
 
 
     /** User Logout function start*/
-    public function Logout(Request $request)
+    public function userLogout(Request $request)
     {
         try {
 
@@ -603,14 +603,11 @@ class UserController extends Controller
         try {
             $validator = Validator::make($request->all(), [
                 'user_name' => 'required|regex:/^[\pL\s\-]+$/u',
-                'phone_number' => 'nullable',
-                'country_code' => 'nullable',
-                // 'country_code_name' => 'nullable',
-                'dob' => 'nullable',
-                'bio' => 'required|max:100',
-                'address' => 'nullable|string',
+                'phone_number'=>'nullable',
+                'country_code'=>'nullable',
+                'address'=>'nullable',
                 'profile_image' => 'nullable|mimes:jpeg,png,jpg,gif,svg',
-                'photoID'=>'nullable|mimes:jpeg,png,jpg,pdf'
+                'documentId'=>'nullable|mimes:jpeg,png,jpg,pdf'
             ]);
             if ($validator->fails()) {
                 return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
@@ -624,10 +621,10 @@ class UserController extends Controller
                 $request->profile_image->move(public_path('uploads/profile/'), $imageName);
                 $user_data->profile_picture = '/public/uploads/profile/' . $imageName;  
             }
-            if ($request->file('photoID')) {
-                $imagePath = $request->file('photoID');
+            if ($request->file('documentId')) {
+                $imagePath = $request->file('documentId');
                 $imageName = time() . '.' . $imagePath->extension();
-                $request->photoID->move(public_path('uploads/document/'), $imageName);
+                $request->documentId->move(public_path('uploads/document/'), $imageName);
                 $user_data->profile_idcard = '/public/uploads/document/' . $imageName;
             }
             
@@ -638,8 +635,8 @@ class UserController extends Controller
             $user_data->country_code = $request->country_code ? $request->country_code : $user_data->country_code;
             $user_data->dob = $request->dob ? $request->dob : $user_data->dob;
             $user_data->address = $request->address ? $request->address : $user_data->address;
-            $user_data->bio = $request->bio;
-            // $user_data->is_deleted = 0;
+      
+            
             $user_data->save();
             
             return response()->json([

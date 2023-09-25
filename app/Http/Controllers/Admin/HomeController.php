@@ -57,32 +57,12 @@ class HomeController extends Controller
                         $image = $request->file('profile_picture');
                         $random = rand(111111, 999999);
                         $imageName = time() . '.' . $image->extension();
-                        $image->move(public_path('/uploads/admin/'), $imageName);
+                        $image->move(public_path('/public/uploads/admin/'), $imageName);
 
                     
-                    $data->profile_picture = '/uploads/admin/' . $imageName;
+                    $data->profile_picture = '/public/uploads/admin/' . $imageName;
                     $data->save();
-                   }
-                    // $formData = ['name' => $request->get('name')];
-                    // if ($request->hasFile('profile_picture')) {
-                    //     if ($request->file('profile_picture')->isValid()) {
-                    //         $path = "/uploads/admin/";
-
-                    //         if (!file_exists(public_path($path))) {
-                    //             mkdir(public_path($path), 0777, true);
-                    //         }
-
-                    //         //unlink already exist image
-                    //         if (file_exists($data->profile_picture)) {
-                    //             unlink($data->profile_picture);
-                    //         }
-
-                    //         $responseData =  Uploader::doUpload($request->file('profile_picture'), $path, false);
-                    //         $formData['profile_picture'] = $responseData['file'];
-                    //     }
-                    // }
-                    // $data->update($formData);
-
+                   }                   
 
                     return ['status' => 'true', 'message' => __("Profile updated successfully.")];
                 }

@@ -112,7 +112,7 @@ class GunDetailController extends Controller
                     $firearm_image->image = 'public/uploads/firearm_image/' . $imageName;
                     $firearm_image->save();
                 }   
-                $gun_details = GunDetail::where('user_id',$userId)->get();
+                $gun_details = GunDetail::where('user_id',$userId)->where('deleted',0)->get();
                 $gun_details['images'] = FirearmImage::where('user_id', $userId)->select('id', 'image')->get();
                 $total_cost_value = $this->countGunValueCost($userId);                
                 $gun_details['total_cost_value'] = $total_cost_value;

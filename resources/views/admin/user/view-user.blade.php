@@ -38,6 +38,13 @@
                                         <td>{{ \Carbon\Carbon::parse($user->created_at)->format('m/d/Y') }}</td>
                                     </tr>
 
+                                    @if ($user->profile_Idcard)
+                                        <tr>
+                                            <th>Document Id </th>
+                                            <td><img class="sm-img" src="{{ url($user->profile_Idcard) }}"></td>
+                                        </tr>
+                                    @endif
+
                                 </tbody>
                             </table>
 

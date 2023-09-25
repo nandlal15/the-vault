@@ -69,7 +69,7 @@ class GunDetailController extends Controller
                 'condition' => 'required',
                 'firearm_market_value ' => 'nullable',
                 'firearm_cost' => 'required'
-                
+
             ]);
             if ($validator->fails()) {
                 return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
@@ -94,11 +94,7 @@ class GunDetailController extends Controller
                 $gun_details->firearm_cost = $request->firearm_cost;
                 $gun_details->save();
                 foreach ($request->image as $images) {
-                    // $gun_images = FirearmImage::where('firearm_id',$gun_details->id)->where('user_id',$userId)->first();
-                    // if(!$gun_images){
-                        $firearm_image = new FirearmImage();
-                       
-                    // }
+                    $firearm_image = new FirearmImage();
                     $firearm_image->firearm_id = $gun_details->id;
                     $firearm_image->user_id = $userId;
 
@@ -111,10 +107,10 @@ class GunDetailController extends Controller
                     }
                     $firearm_image->image = '/uploads/firearm_image/' . $imageName;
                     $firearm_image->save();
-                }   
-                $gun_details = GunDetail::where('user_id',$userId)->where('deleted_at',0)->get();
+                }
+                $gun_details = GunDetail::where('user_id', $userId)->where('deleted_at', 0)->get();
                 $gun_details['images'] = FirearmImage::where('user_id', $userId)->select('id', 'image')->get();
-                $total_cost_value = $this->countGunValueCost($userId);                
+                $total_cost_value = $this->countGunValueCost($userId);
                 $gun_details['total_cost_value'] = $total_cost_value;
 
                 return response()->json([
@@ -141,7 +137,7 @@ class GunDetailController extends Controller
         try {
             $user_id = JWTAuth::parseToken()->authenticate()->id;
             $guns = GunDetail::where('user_id', $user_id)
-                ->where('deleted_at',0)
+                ->where('deleted_at', 0)
                 ->select('firearms_detail.*') // Select all columns from firearms_detail and the image column from firearm_images
                 ->with('firearm_images')
                 ->paginate(10);
@@ -168,24 +164,24 @@ class GunDetailController extends Controller
     public function gunDelete(Request $request)
     {
         try {
-            $validator = Validator::make($request->all(),[
+            $validator = Validator::make($request->all(), [
                 'gun_id' => 'required',
             ]);
-            if($validator->fails()){
+            if ($validator->fails()) {
                 return response()->json([
-                    'status'=> false,
-                    'message'=> $validator->errors()->first(),
-                    'data'=>[]
+                    'status' => false,
+                    'message' => $validator->errors()->first(),
+                    'data' => []
                 ]);
             }
             $user_id = JWTAuth::parseToken()->authenticate()->id;
-            $gun_delete = GunDetail::where('user_id', $user_id)->where('id', $request->gun_id)->where('deleted_at',0)->first();
-           
+            $gun_delete = GunDetail::where('user_id', $user_id)->where('id', $request->gun_id)->where('deleted_at', 0)->first();
+
             $gun_delete->deleted_at = 1;
             $gun_delete->save();
-           
-          
-            $update_record = GunDetail::where('user_id', $user_id)->where('deleted_at',0)->with('firearm_images')->get();
+
+
+            $update_record = GunDetail::where('user_id', $user_id)->where('deleted_at', 0)->with('firearm_images')->get();
             $total_cost_value = $this->countGunValueCost($user_id);
             $update_record['total_cost_value'] = $total_cost_value;
             return response()->json([
@@ -206,69 +202,39 @@ class GunDetailController extends Controller
     /** user delete gun functions start */
 
     /** gun detail view user function start */
-    public function viewGun(Request $request){
-        try{
-            $validator = Validator::make($request->all(),[
-                'gun_id'=>'required'
+    public function viewGun(Request $request)
+    {
+        try {
+            $validator = Validator::make($request->all(), [
+                'gun_id' => 'required'
             ]);
-            if($validator->fails()){
+            if ($validator->fails()) {
                 return resposne()->json([
-                    'status'=> false,
-                    'message'=>$validator->errors()->first(),
-                    'data'=>[]
-                ]);
-            }  
-            $user_id = JWTAuth::parseToken()->authenticate()->id;                    
-            
-            $view_gun = GunDetail::where('id',$request->gun_id)->where('user_id',$user_id)->where('deleted_at',0)->with('firearm_images')->first();
-           
-            if($view_gun){                
-                return response()->json([   
-                    'status'=> true,
-                    'message'=>'success',
-                    'data'=>$view_gun
+                    'status' => false,
+                    'message' => $validator->errors()->first(),
+                    'data' => []
                 ]);
             }
-            else{
-                return response()->json([
-                        'status'=>false ,
-                        'message'=>'Gun id not found.',
-                        'data'=> []
-                    ]);
-            }
-            
-        
-        }catch(\Exception $e){
-            return response()->json([
-                'status'=> false,
-                'message'=> $e->getMessage(),
-                'data'=>[]
-            ]);
-        }
-    }
-    /** gun detail view user function start */
+            $user_id = JWTAuth::parseToken()->authenticate()->id;
 
-    /** count user cost and value function start */
-    public function countGunValueCost($user_id){
-        try{
-            // $user_id = JWTAuth::parseToken()->authenticate()->id;
-            $gun_value = GunDetail::where('user_id',$user_id)->where('deleted_at',0)->select('firearm_market_value','firearm_cost')->get();
-            
-            $total_value = 0;
-            $total_cost = 0;    
-            foreach ($gun_value as $value) {
-                $total_value += $value->firearm_market_value;
-                $total_cost += $value->firearm_cost;
+            $view_gun = GunDetail::where('id', $request->gun_id)->where('user_id', $user_id)->where('deleted_at', 0)->with('firearm_images')->first();
+
+            if ($view_gun) {
+                return response()->json([
+                    'status' => true,
+                    'message' => 'success',
+                    'data' => $view_gun
+                ]);
+            } else {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Gun id not found.',
+                    'data' => []
+                ]);
             }
-            $firearm_value[]=[
-                'user_id'=>$user_id,
-                'total_market_value'=>$total_value,
-                'total_cost'=>$total_cost,
-            ];
-            // dd($firearm_value);
-            return $firearm_value;
-           
-        }catch(\Exception $e){
+
+
+        } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
                 'message' => $e->getMessage(),
@@ -276,38 +242,77 @@ class GunDetailController extends Controller
             ]);
         }
     }
-    /** count user cost and value function start */ 
+    /** gun detail view user function start */
 
+    /** count user cost and value function start */
+    public function countGunValueCost($user_id)
+    {
+        try {
+            // $user_id = JWTAuth::parseToken()->authenticate()->id;
+            $gun_value = GunDetail::where('user_id', $user_id)->where('deleted_at', 0)->select('firearm_market_value', 'firearm_cost')->get();
 
-     /**firearm delete function start */
-     public function firearmDelete($id){
-        try{
-            $firearmDelete = GunDetail::find($id);
-            if($firearmDelete){
-                $firearmDelete->deleted_at = 1;
-
+            $total_value = 0;
+            $total_cost = 0;
+            foreach ($gun_value as $value) {
+                $total_value += $value->firearm_market_value;
+                $total_cost += $value->firearm_cost;
             }
-            $firearmDelete->save();
-           $gunDetails = GunDetail::where('status',1)->where('deleted_at',0)->get();
-            return response()->json([
-                'status'=>true,
-                'message'=>'Firearm deleted successful.',
-                'data'=> $gunDetails
-            ]);
+            $firearm_value[] = [
+                'user_id' => $user_id,
+                'total_market_value' => $total_value,
+                'total_cost' => $total_cost,
+            ];
+            // dd($firearm_value);
+            return $firearm_value;
 
-        }catch(\Exception $e){
+        } catch (\Exception $e) {
             return response()->json([
-                'status'=> false,
-                'message'=>$e->getMessage(),
-                'data'=> []
+                'status' => false,
+                'message' => $e->getMessage(),
+                'data' => []
             ]);
         }
-     }
+    }
+    /** count user cost and value function start */
 
-     /**firearm delete function end */
+
+    /**firearm transfer function start */
+    public function firearmDelete(Request $request)
+    {
+        try {
+
+            $validator = Validator::make($request->all(),[
+                'transfer_email'=>'required|email',
+            ]);
+            if($validator->fails()){
+                return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
+            }
+
+            $transferUser = User::where('email',$request->transfer_email)->where('status',1)->where('deleted_at',0)->frist();
+            dd($transferUser);
+           
+
+           
+           
+            return response()->json([
+                'status' => true,
+                'message' => 'Firearm deleted successful.',
+                'data' => [],
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage(),
+                'data' => []
+            ]);
+        }
+    }
+
+    /**firearm tranfer function end */
 
 
-    
+
 
 
 

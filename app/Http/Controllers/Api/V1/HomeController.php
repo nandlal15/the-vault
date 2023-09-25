@@ -38,7 +38,6 @@ class HomeController extends Controller
             return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => []]);
         }
     }
-
     public function versionControl()
     {
         try {

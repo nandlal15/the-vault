@@ -57,10 +57,10 @@ class HomeController extends Controller
                         $image = $request->file('profile_picture');
                         $random = rand(111111, 999999);
                         $imageName = time() . '.' . $image->extension();
-                        $image->move(public_path('/public/uploads/admin/'), $imageName);
+                        $image->move(public_path('/uploads/admin/'), $imageName);
 
                     
-                    $data->profile_picture = '/public/uploads/admin/' . $imageName;
+                    $data->profile_picture = '/uploads/admin/' . $imageName;
                     $data->save();
                    }                   
 

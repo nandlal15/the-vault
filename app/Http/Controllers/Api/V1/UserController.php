@@ -789,9 +789,14 @@ class UserController extends Controller
     public function deleteAccount(Request $request)
     {
         try {
+            $message =[
+                'password.requried'=>'Enter your password to delete your account.',
+            ];
+
             $validator = Validator::make($request->all(), [
                 'password' => 'required',
-            ]);
+            ],$message);
+
             if ($validator->fails()) {
                 return response()->json([
                     'status' => false,
@@ -818,6 +823,13 @@ class UserController extends Controller
                     'status' => true,
                     'message' => 'Account deleted successfully.',
                     'data' => $user
+                ]);
+            }
+            else{
+                return response()->json([
+                    'status'=>false,
+                    'message'=>'Your password is incorrect.',
+                    'data'=>[]
                 ]);
             }
 

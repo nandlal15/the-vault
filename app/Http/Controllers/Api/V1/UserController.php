@@ -28,10 +28,10 @@ class UserController extends Controller
     public function checkUser(Request $req)
     {
         try {
-            $message = ['email.required'=>'Please enter your email'];
+            $message = ['email.required' => 'Please enter your email'];
             $validator = Validator::make($req->all(), [
                 'email' => 'required|email',
-            ],$message);
+            ], $message);
 
             if ($validator->fails()) {
                 $response['status'] = false;
@@ -116,13 +116,13 @@ class UserController extends Controller
             $data = $request->all();
 
             $otp_expiry = date('Y-m-d H:i:s', strtotime($this->otpExpiryTime));
-        $message = [
-            'email.required'=> 'Please enter your email',
-            'email.unique'=>'Your email address already exists',
-            'otp.required'=>'Please Enter OTP', 
-            'password.password'=>'Password should contain upper,lower,digit and Special character',       
+            $message = [
+                'email.required' => 'Please enter your email',
+                'email.unique' => 'Your email address already exists',
+                'otp.required' => 'Please Enter OTP',
+                'password.password' => 'Password should contain upper,lower,digit and Special character',
 
-        ];
+            ];
 
             $validator = Validator::make($data, [
                 'email' => 'required|string|email|max:100|unique:users,email',
@@ -603,11 +603,11 @@ class UserController extends Controller
         try {
             $validator = Validator::make($request->all(), [
                 'user_name' => 'required|regex:/^[\pL\s\-]+$/u',
-                'phone_number'=>'nullable',
-                'country_code'=>'nullable',
-                'address'=>'nullable',
+                'phone_number' => 'nullable',
+                'country_code' => 'nullable',
+                'address' => 'nullable',
                 'profile_image' => 'nullable|mimes:jpeg,png,jpg,gif,svg',
-                'document_image'=>'nullable|mimes:jpeg,png,jpg,pdf'
+                'document_image' => 'nullable|mimes:jpeg,png,jpg,pdf'
             ]);
             if ($validator->fails()) {
                 return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
@@ -619,7 +619,7 @@ class UserController extends Controller
                 $imagePath = $request->file('profile_image');
                 $imageName = time() . '.' . $imagePath->extension();
                 $request->profile_image->move(public_path('uploads/profile/'), $imageName);
-                $user_data->profile_picture = '/public/uploads/profile/' . $imageName;  
+                $user_data->profile_picture = '/public/uploads/profile/' . $imageName;
             }
             if ($request->file('document_image')) {
                 $imagePath = $request->file('document_image');
@@ -627,7 +627,7 @@ class UserController extends Controller
                 $request->document_image->move(public_path('uploads/document/'), $imageName);
                 $user_data->profile_idcard = '/public/uploads/document/' . $imageName;
             }
-            
+
 
             $user_data->user_name = $request->user_name;
             $user_data->email = $request->email ? $request->email : $user_data->email;
@@ -635,10 +635,10 @@ class UserController extends Controller
             $user_data->country_code = $request->country_code ? $request->country_code : $user_data->country_code;
             $user_data->dob = $request->dob ? $request->dob : $user_data->dob;
             $user_data->address = $request->address ? $request->address : $user_data->address;
-      
-            
+
+
             $user_data->save();
-            
+
             return response()->json([
                 'status' => true,
                 'message' => "Profile updated successfully.",
@@ -670,7 +670,7 @@ class UserController extends Controller
                     'status' => false,
                     'message' => $validator->errors()->first(),
                     'data' => []
-                ]);   
+                ]);
             } else {
                 $userId = JWTAuth::toUser(JWTAuth::getToken())->id;
 
@@ -683,8 +683,8 @@ class UserController extends Controller
                             'status' => false,
                             'message' => "Old password and new password must not be same.",
                             'data' => []
-                        ]);   
-                       
+                        ]);
+
                     } else if (Hash::check($data['current_password'], $user->password)) {
                         $user->password = Hash::make($data['new_password']);
 
@@ -693,14 +693,14 @@ class UserController extends Controller
                             'status' => true,
                             'message' => "Password changed successfully.",
                             'data' => $user
-                        ]);                 
+                        ]);
                     } else {
                         return response()->json([
                             'status' => false,
                             'message' => "Current password is incorrect.",
                             'data' => []
-                        ]);   
-                        
+                        ]);
+
                     }
                 }
             }
@@ -714,7 +714,7 @@ class UserController extends Controller
     {
         try {
 
-            $user = JWTAuth::parseToken()->authenticate();            
+            $user = JWTAuth::parseToken()->authenticate();
 
             if (!$user) {
                 return response()->json(['status' => false, 'message' => 'User not found.', 'data' => (object) []]);
@@ -730,15 +730,15 @@ class UserController extends Controller
     /** Other User Profile get function start*/
     public function getOtherProfile(Request $request)
     {
-        try {            
+        try {
             $validator = Validator::make($request->all(), [
                 'user_id' => 'required|numeric',
             ]);
-            if ($validator->fails()) {                
+            if ($validator->fails()) {
                 return response()->json([
-                    'status'=>false,
-                    'message'=>$validator->errors()->first(),
-                    'data'=>[]
+                    'status' => false,
+                    'message' => $validator->errors()->first(),
+                    'data' => []
                 ]);
             } else {
 
@@ -789,24 +789,40 @@ class UserController extends Controller
     public function deleteAccount(Request $request)
     {
         try {
-            $user = JWTAuth::parseToken()->authenticate(); 
+            $validator = Validator::make($request->all(), [
+                'password' => 'required',
+            ]);
+            if ($validator->fails()) {
+                return response()->json([
+                    'status' => false,
+                    'message' => $validator->errors()->first(),
+                    'data' => []
+                ]);
+            }
+            $user = JWTAuth::parseToken()->authenticate();
             if (!$user) {
                 return response()->json(['status' => false, 'message' => 'User does not exist.', 'data' => (object) []]);
             }
 
-            //delete user data from all the related table
-            UserDevice::where('user_id', $user->id)->delete();
-            GunDetail::where('user_id',$user->id)->delete();
-            FirearmImage::where('user_id',$user->id)->delete();
-            Notifications::where('user_id', $user->id)->orWhere('sender_id', $user->id)->delete();
+            if (Hash::check($user->password, $request->password)) {
 
-            $user->delete();
+                //delete user data from all the related table
 
-            return response()->json([
-                'status' => true, 
-                'message' => 'Account deleted successfully.', 
-                'data' => $user
-            ]);
+                UserDevice::where('user_id', $user->id)->delete();
+                GunDetail::where('user_id', $user->id)->delete();
+                FirearmImage::where('user_id', $user->id)->delete();
+                Notifications::where('user_id', $user->id)->orWhere('sender_id', $user->id)->delete();
+
+                $user->delete();
+                return response()->json([
+                    'status' => true,
+                    'message' => 'Account deleted successfully.',
+                    'data' => $user
+                ]);
+            }
+
+
+
         } catch (Exception $e) {
             return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
         }
@@ -814,11 +830,11 @@ class UserController extends Controller
     /** User delete account function start*/
 
 
-    
 
 
-   
 
-   
+
+
+
 
 }

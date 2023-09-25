@@ -277,12 +277,13 @@ class GunDetailController extends Controller
 
 
     /**firearm transfer function start */
-    public function firearmDelete(Request $request)
+    public function firearmTransfer(Request $request)
     {
         try {
 
             $validator = Validator::make($request->all(),[
                 'transfer_email'=>'required|email',
+                'firearm_id'=>'required',
             ]);
             if($validator->fails()){
                 return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
@@ -290,15 +291,30 @@ class GunDetailController extends Controller
 
             $transferUser = User::where('email',$request->transfer_email)->where('status',1)->where('deleted_at',0)->frist();
             dd($transferUser);
-           
+            if(!$transferUser && $transferUser == null && $transferUser==''){
+                return response()->json([
+                    'status'=>false,
+                    'message'=>'This User not found.'
+                ]);
+            }
+            else{
+                $user_id = JWTAuth::parseToken()->authenticate()->id;
+                $firearm = GunDetail::where('user_id',$user_id)->where('id',$request->firearm_id)->first();
+                if($firearm){
+                    $firearm->user_id = $transferUser->id;
+                }
+                $firearm->save();
 
+
+                return response()->json([
+                    'status' => true,
+                    'message' => 'Firearm deleted successful.',
+                    'data' => $firearm,
+                ]);
+
+            }          
            
            
-            return response()->json([
-                'status' => true,
-                'message' => 'Firearm deleted successful.',
-                'data' => [],
-            ]);
 
         } catch (\Exception $e) {
             return response()->json([

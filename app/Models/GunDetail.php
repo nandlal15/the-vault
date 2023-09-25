@@ -9,8 +9,8 @@ class GunDetail extends Model
 {
     use HasFactory;
      protected $table = 'firearms_detail';
-
-     public function firearm_images()
+    
+    public function firearm_images()
     {
         return $this->hasMany("App\Models\FirearmImage", 'firearm_id', 'id')->select('id', 'firearm_id', 'image', 'created_at', 'updated_at');
     }

@@ -44,7 +44,7 @@
                                             <td><img class="sm-img" src="{{ url($user->profile_idcard) }}"></td>
                                         </tr>
                                     @endif
-
+    
                                 </tbody>
                             </table>
 

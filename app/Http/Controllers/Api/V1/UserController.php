@@ -764,7 +764,6 @@ class UserController extends Controller
     {
         try {
             $userId = JWTAuth::toUser(JWTAuth::getToken())->id;
-
             $validator = Validator::make($request->all(), [
                 'status_key' => 'required|in:0,1',
             ]);
@@ -808,12 +807,12 @@ class UserController extends Controller
             // dd($user->password);
             if (!$user) {
                 return response()->json(['status' => false, 'message' => 'User does not exist.', 'data' => (object) []]);
-            }
-            //  dd(Hash::check('$2y$10$oajs3TcukRd6N9tsKftFS.ujtn1JBsPjY2s4ydz/dDJRXitGYGA7m', $request->password));
+            }           
             if (Hash::check($request->password,$user->password)) {
 
                 //delete user data from all the related table
-
+               $user->deleted_at = 1;
+               $user->save();
                 UserDevice::where('user_id', $user->id)->delete();
                 GunDetail::where('user_id', $user->id)->delete();
                 FirearmImage::where('user_id', $user->id)->delete();
@@ -822,8 +821,7 @@ class UserController extends Controller
                 $user->delete();
                 return response()->json([
                     'status' => true,
-                    'message' => 'Account deleted successfully.',
-                    'data' => $user
+                    'message' => 'Account deleted successfully.',                
                 ]);
             }
             else{

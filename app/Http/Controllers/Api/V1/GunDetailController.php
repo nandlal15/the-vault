@@ -63,7 +63,7 @@ class GunDetailController extends Controller
             $validator = Validator::make($request->all(), [
                 'firearm_name' => 'required',
                 'firearm_category_id' => 'required',
-                'menufacturer' => 'required',
+                'menufacturer_id' => 'required',
                 'model_name' => 'required',
                 'serial_number' => 'required',
                 'condition' => 'required',

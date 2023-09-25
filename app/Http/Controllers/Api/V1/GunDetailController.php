@@ -106,10 +106,10 @@ class GunDetailController extends Controller
                         $image = $images;
                         $random = rand(111111, 999999);
                         $imageName = time() . '.' . $image->extension();
-                        $image->move(public_path('public/uploads/firearm_image/'), $imageName);
+                        $image->move(public_path('/uploads/firearm_image/'), $imageName);
 
                     }
-                    $firearm_image->image = 'public/uploads/firearm_image/' . $imageName;
+                    $firearm_image->image = '/uploads/firearm_image/' . $imageName;
                     $firearm_image->save();
                 }   
                 $gun_details = GunDetail::where('user_id',$userId)->where('deleted_at',0)->get();

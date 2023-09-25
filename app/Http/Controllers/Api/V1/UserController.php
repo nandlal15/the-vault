@@ -619,13 +619,13 @@ class UserController extends Controller
                 $imagePath = $request->file('profile_image');
                 $imageName = time() . '.' . $imagePath->extension();
                 $request->profile_image->move(public_path('uploads/profile/'), $imageName);
-                $user_data->profile_picture = '/public/uploads/profile/' . $imageName;  
+                $user_data->profile_picture = '/uploads/profile/' . $imageName;  
             }
             if ($request->file('document_image')) {
                 $imagePath = $request->file('document_image');
                 $imageName = time() . '.' . $imagePath->extension();
                 $request->document_image->move(public_path('uploads/document/'), $imageName);
-                $user_data->profile_idcard = '/public/uploads/document/' . $imageName;
+                $user_data->profile_idcard = '/uploads/document/' . $imageName;
             }
             
 

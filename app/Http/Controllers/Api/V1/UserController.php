@@ -790,12 +790,12 @@ class UserController extends Controller
     {
         try {
             $message =[
-                'password.requried'=>'Enter your password to delete your account.',
+                'password.required'=>'Enter your password to delete your account.',
             ];
 
             $validator = Validator::make($request->all(), [
                 'password' => 'required',
-            ],$message);
+            ]);
 
             if ($validator->fails()) {
                 return response()->json([
@@ -805,11 +805,12 @@ class UserController extends Controller
                 ]);
             }
             $user = JWTAuth::parseToken()->authenticate();
+            // dd($user->password);
             if (!$user) {
                 return response()->json(['status' => false, 'message' => 'User does not exist.', 'data' => (object) []]);
             }
-
-            if (Hash::check($user->password, $request->password)) {
+            //  dd(Hash::check('$2y$10$oajs3TcukRd6N9tsKftFS.ujtn1JBsPjY2s4ydz/dDJRXitGYGA7m', $request->password));
+            if (Hash::check($request->password,$user->password)) {
 
                 //delete user data from all the related table
 

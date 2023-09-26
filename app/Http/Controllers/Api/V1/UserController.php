@@ -364,7 +364,7 @@ class UserController extends Controller
             $validator = Validator::make($request->all(), [
                 'email' => 'required|email',
                 'otp' => 'required|min:6|max:6',
-                'password' => 'required',
+                'password' => 'required|max:15|min:8',
             ]);
             if ($validator->fails()) {
                 $response['status'] = false;
@@ -662,8 +662,8 @@ class UserController extends Controller
             $response['data'] = (object) [];
             $data = $request->all();
             $validator = Validator::make($request->all(), [
-                'current_password' => 'required|min:7|max:45',
-                'new_password' => 'required|min:7|max:45',
+                'current_password' => 'required|min:8|max:15',
+                'new_password' => 'required|min:8|max:15|different:current_password',
             ]);
             if ($validator->fails()) {
                 return response()->json([
@@ -775,6 +775,7 @@ class UserController extends Controller
             } else {
                 $user_data = User::find($userId);
                 $user_data->update(["is_two_factor" => (integer) $request->status_key]);
+                // dd($request->status_key);
 
                 return response()->json(['status' => true, 'message' => 'Success.', 'data' => $user_data]);
             }
@@ -788,8 +789,8 @@ class UserController extends Controller
     public function deleteAccount(Request $request)
     {
         try {
-            $message =[
-                'password.required'=>'Enter your password to delete your account.',
+            $message = [
+                'password.required' => 'Enter your password to delete your account.',
             ];
 
             $validator = Validator::make($request->all(), [
@@ -807,12 +808,12 @@ class UserController extends Controller
             // dd($user->password);
             if (!$user) {
                 return response()->json(['status' => false, 'message' => 'User does not exist.', 'data' => (object) []]);
-            }           
-            if (Hash::check($request->password,$user->password)) {
+            }
+            if (Hash::check($request->password, $user->password)) {
 
                 //delete user data from all the related table
-               $user->deleted_at = 1;
-               $user->save();
+                $user->deleted_at = 1;
+                $user->save();
                 UserDevice::where('user_id', $user->id)->delete();
                 GunDetail::where('user_id', $user->id)->delete();
                 FirearmImage::where('user_id', $user->id)->delete();
@@ -821,14 +822,13 @@ class UserController extends Controller
                 $user->delete();
                 return response()->json([
                     'status' => true,
-                    'message' => 'Account deleted successfully.',                
+                    'message' => 'Account deleted successfully.',
                 ]);
-            }
-            else{
+            } else {
                 return response()->json([
-                    'status'=>false,
-                    'message'=>'Your password is incorrect.',
-                    'data'=>[]
+                    'status' => false,
+                    'message' => 'Your password is incorrect.',
+                    'data' => []
                 ]);
             }
 
@@ -839,6 +839,33 @@ class UserController extends Controller
         }
     }
     /** User delete account function start*/
+
+    /** user notification status function start */
+    public function updateNotificationStatus(Request $request)
+    {
+        try {
+            $userId = JWTAuth::toUser(JWTAuth::getToken())->id;
+
+            $validator = Validator::make($request->all(), [
+                'status_key' => 'required|in:0,1',
+            ]);
+            if ($validator->fails()) {
+                $response['status'] = false;
+                $response['message'] = $validator->errors()->first();
+                $response['data'] = (object) [];
+                return response()->json($response);
+            } else {
+
+                $user_data = User::find($userId);
+                $user_data->update(["notification_status" => (integer) $request->status_key]);
+
+                return response()->json(['status' => true, 'message' => 'Notification status updated.', 'data' => $user_data]);
+            }
+        } catch (Exception $e) {
+            return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
+        }
+    }
+    /** user notification status function end */
 
 
 

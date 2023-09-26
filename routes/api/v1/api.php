@@ -63,9 +63,9 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
    Route::post('post-report', [PostController::class, 'postReport']);
 
    // Follower user
-   // Route::post('follow-user', [UserController::class, 'followUser']);
-   // Route::post('follower-list', [UserController::class, 'followerList']);
-   // Route::post('following-list', [UserController::class, 'followingList']);
+   Route::post('two-factor-authenticate', [UserController::class, 'updateTwoFactorStatus']);
+   Route::post('notification-status', [UserController::class, 'updateNotificationStatus']);
+ 
 
     // Search any user
     // Route::post('search-user', [UserController::class, 'searchUser']);
@@ -75,7 +75,7 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
     Route::get('get-save-guns',[GunDetailController::class,'getSaveGuns']);
     Route::post('gun-delete',[GunDetailController::class,'gunDelete']);
     Route::post('view-gun',[GunDetailController::class,'viewGun']);
-    // Route::post('gun_value_cost',[GunDetailController::class,'countGunValueCost']);
+    Route::post('accessory',[GunDetailController::class,'firearmAccessories']);
 
     
     

@@ -100,10 +100,9 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
     Route::any('/posts/status', [PostController::class, 'status'])->name('admin.posts.status');
     Route::get('/posts/view/{id}', [PostController::class, 'viewPost']);
 
-    // Report management
-    Route::get('/report-list', [PostController::class, 'reportList'])->name('admin.report-list');
+   
 
-    //**************** User management *****************
+    //**************** Category management *****************
      Route::get('/category-list', [GunCategoryController::class, 'categoryList'])->name('admin.category-list');
      Route::any('/category/status', [GunCategoryController::class, 'status'])->name('admin.category.status');
      Route::any('/category/create', [GunCategoryController::class, 'create'])->name('admin.category.create');
@@ -113,7 +112,7 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
      Route::post('/category/update/{id}', [GunCategoryController::class, 'update']);
      Route::any('/category/delete/{id}', [GunCategoryController::class, 'destroy']); 
     
-     // menufracture route
+   //**************** Menufracturer management *****************
      Route::get('/menufracturer-list', [MenufracturerController::class, 'makersList'])->name('admin.menufracturer-list');
      Route::any('/menufracturer/status', [MenufracturerController::class, 'status'])->name('admin.menufracturer.status');
      Route::any('/menufracturer/create', [MenufracturerController::class, 'create'])->name('admin.menufracturer.create');

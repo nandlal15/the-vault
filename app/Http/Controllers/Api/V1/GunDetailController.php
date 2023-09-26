@@ -138,7 +138,7 @@ class GunDetailController extends Controller
             return response()->json([
                 'status' => false,
                 'message' => $e->getMessage(),
-                'data' => []
+                'data' => (object)[]
             ]);
         }
 

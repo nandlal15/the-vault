@@ -669,7 +669,7 @@ class UserController extends Controller
                 return response()->json([
                     'status' => false,
                     'message' => $validator->errors()->first(),
-                    'data' => []
+                    'data' => (object) []
                 ]);
             } else {
                 $userId = JWTAuth::toUser(JWTAuth::getToken())->id;
@@ -698,7 +698,7 @@ class UserController extends Controller
                         return response()->json([
                             'status' => false,
                             'message' => "Current password is incorrect.",
-                            'data' => []
+                            'data' => (object) []
                         ]);
 
                     }
@@ -801,7 +801,7 @@ class UserController extends Controller
                 return response()->json([
                     'status' => false,
                     'message' => $validator->errors()->first(),
-                    'data' => []
+                    'data' => (object) []
                 ]);
             }
             $user = JWTAuth::parseToken()->authenticate();
@@ -828,7 +828,7 @@ class UserController extends Controller
                 return response()->json([
                     'status' => false,
                     'message' => 'Your password is incorrect.',
-                    'data' => []
+                    'data' =>(object) []
                 ]);
             }
 

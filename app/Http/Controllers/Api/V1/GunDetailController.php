@@ -64,14 +64,14 @@ class GunDetailController extends Controller
             $validator = Validator::make($request->all(), [
                 'firearm_name' => 'required',
                 'firearm_category_id' => 'required',
-                'menufacturer_id' => 'required',
-                'model_name' => 'required',
-                'serial_number' => 'required',
-                'condition' => 'required',
+                'menufacturer_id' => 'nullable',
+                'model_name' => 'nullable',
+                'serial_number' => 'nullable',
+                'condition' => 'nullable',
                 'firearm_market_value ' => 'nullable',
-                'firearm_cost' => 'required',
+                'firearm_cost' => 'nullable',
                 'accessory'=> 'required|in:0,1',
-                'status'=>'required'
+                'accessory_id[]'=>'required'
 
             ]);
             if ($validator->fails()) {
@@ -112,7 +112,7 @@ class GunDetailController extends Controller
                 }
                 
                 if($request->assessory == 1){
-                    if($request->status == true){
+                    if(isset($request->accessory_id)){
 
                         $accessory = FirearmAccessory::where('user_id',$userId)->orderBy('id','desc')->first();                
                         $accessory->firearm_id = $gun_details->id;

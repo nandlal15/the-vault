@@ -5,7 +5,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\HomeController;
 use App\Http\Controllers\Api\V1\UserController;
-// use App\Http\Controllers\Api\V1\PostController;
+use App\Http\Controllers\Api\V1\PostController;
 use App\Http\Controllers\Api\V1\GunDetailController;
 
 
@@ -59,7 +59,9 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
    // User post
    Route::post('create-post', [PostController::class, 'createPost']);
    Route::post('delete-post', [PostController::class, 'deletePost']);
-   Route::post('my-post-list', [PostController::class, 'myPostList']);
+   Route::post('post-detail', [PostController::class, 'postDetails']);
+   Route::post('post-list', [PostController::class, 'postList']);  
+   Route::post('my-post-list', [PostController::class, 'myPostList']);  
    Route::post('post-report', [PostController::class, 'postReport']);
 
    // Follower user
@@ -71,6 +73,7 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
     // Route::post('search-user', [UserController::class, 'searchUser']);
 
     /**Category route */
+    Route::post('search',[GunDetailController::class,'search']);
     Route::post('gun-create',[GunDetailController::class,'gunDetailCreate']);
     Route::get('get-save-guns',[GunDetailController::class,'getSaveGuns']);
     Route::post('gun-delete',[GunDetailController::class,'gunDelete']);

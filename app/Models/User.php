@@ -28,6 +28,7 @@ class User extends Authenticatable implements JWTSubject
         'verified_at',
         'password',
         'profile_picture',
+        'is_two_factor'
     ];
 
     /**

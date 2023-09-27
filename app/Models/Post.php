@@ -11,8 +11,12 @@ class Post extends Model
     use HasFactory;
     protected $table = 'posts';
     protected $fillable = [
-        'user_id','post_type','post_title','post_description'
-    ];    
+        'user_id','post_type','post_title','post_description',
+    ];
+
+  
+
+    
 
     public function getReportStatusAttribute()
     {
@@ -35,6 +39,13 @@ class Post extends Model
     public function reports()
     {
         return $this->hasMany(Report::class, 'post_id');
+    }
+    public function post_urls()
+    {
+        return $this->hasMany(PostUrl::class, 'post_id');
+    }    public function post_images()
+    {
+        return $this->hasMany(PostImage::class, 'post_id');
     }
 
     

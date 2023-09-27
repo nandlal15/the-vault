@@ -758,10 +758,11 @@ class UserController extends Controller
                 'status_key' => 'required|in:0,1',
             ]);
             if ($validator->fails()) {
-                $response['status'] = false;
-                $response['message'] = $validator->errors()->first();
-                $response['data'] = (object) [];
-                return response()->json($response);
+                
+                return response()->json([
+                    'status' => false,
+                    'message' => $validator->errors()->first(),
+                    'data' => (object) [],]);
             } else {
                 $user_data = User::where('deleted_at',0)->where('status',1)->find($userId);
                 $user_data->update(["is_two_factor" => (integer) $request->status_key]);

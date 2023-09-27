@@ -15,6 +15,38 @@ use Validator;
 
 class GunDetailController extends Controller
 {
+    /** firearm search function start */
+    public function search(Request $request){
+     
+        try{
+            $data = $request->all();
+            $validator = Validator::make($data, [
+            'search' => 'required'
+        ]);
+            if($validator->fails()) {
+               
+                return response()->json([
+                    'status'=>false,
+                    'message'=>$validator->errors()->first(),
+                    'data'=>(object) []
+                ]);
+        }else{
+            
+            
+            $firearms = GunDetail::where('firearm_category_id', 'like', '%' . $data['search'] . '%')->orWhere('model_name', 'like', '%' . $data['search'] . '%')->orWhere('firearm_name', 'like', '%' . $data['search'] . '%')->where('deleted_at',0)->with('firearm_images')->get();
+            // dd($users);
+            return response()->json(['status' => true, 'message' => 'search Users', 'data' => $firearms ]);
+
+
+        }
+
+        } catch (Exception $e) {
+            return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
+        }       
+
+    }
+    /** firearm search function end */
+
     /**get category function start */
     public function getCategory()
     {
@@ -95,28 +127,31 @@ class GunDetailController extends Controller
                 $gun_details->firearm_market_value = $request->firearm_market_value;
                 $gun_details->firearm_cost = $request->firearm_cost;
                 $gun_details->save();
-                
-                foreach ($request->image as $images) {
-                    $firearm_image = new FirearmImage();
-                    $firearm_image->firearm_id = $gun_details->id;
-                    $firearm_image->user_id = $userId;
+                if(!empty($request->image)){
 
-                    if (isset($images)) {
-                        $image = $images;
-                        $imageName = time() . '.' . $image->extension();
-                        $image->move(public_path('/public/uploads/firearm_image/'), $imageName);
-
+                    foreach ($request->image as $images) {
+                        $firearm_image = new FirearmImage();
+                        $firearm_image->firearm_id = $gun_details->id;
+                        $firearm_image->user_id = $userId;
+    
+                        if (isset($images)) {
+                            $image = $images;
+                            $imageName = time() . '.' . $image->extension();
+                            $image->move(public_path('/public/uploads/firearm_image/'), $imageName);
+    
+                        }
+                        $firearm_image->image = '/public/uploads/firearm_image/' . $imageName;
+                        $firearm_image->save();
                     }
-                    $firearm_image->image = '/public/uploads/firearm_image/' . $imageName;
-                    $firearm_image->save();
                 }
                 
                 if($request->assessory == 1){
                     if(isset($request->accessory_id)){
-
-                        $accessory = FirearmAccessory::where('user_id',$userId)->orderBy('id','desc')->first();                
-                        $accessory->firearm_id = $gun_details->id;
-                        $accessory->save(); 
+                        foreach($request->accessory_id as $accessory){
+                            $accessory = FirearmAccessory::where('id',$accessory->id)->first();                
+                            $accessory->firearm_id = $gun_details->id;
+                            $accessory->save(); 
+                        }
                     }
                    
                 }               
@@ -152,10 +187,10 @@ class GunDetailController extends Controller
             $validator = Validator::make($request->all(), [
                 'name' => 'required',                       
                 'menufacturer_id' => 'required',
-                'model_name' => 'required',                
-                'condition' => 'required',
+                'model_name' => 'nullable',                
+                'condition' => 'nullable',
                 'market_value ' => 'nullable',
-                'cost' => 'required', 
+                'cost' => 'nullable', 
                 'image[]'=>'nullable'              
 
             ]);
@@ -175,26 +210,25 @@ class GunDetailController extends Controller
                 $accessory_details->market_value = $request->market_value;
                 $accessory_details->cost = $request->cost;
                 $accessory_details->save();
-                foreach ($request->image as $images) {
-                    $firearm_image = new FirearmImage();
-                    $firearm_image->accessory_id = $accessory_details->id;
-                    $firearm_image->user_id = $userId;
+               
+                if(!empty($request->image)){
 
-                    if (isset($images)) {
-                        $image = $images;
-                        // $random = rand(111111, 999999);
-                        $imageName = time() . '.' . $image->extension();
-                        $image->move(public_path('/public/uploads/firearm_image/'), $imageName);
-
+                    foreach ($request->image as $images) {
+                        $firearm_image = new FirearmImage();
+                        $firearm_image->accessory_id = $accessory_details->id;
+                        $firearm_image->user_id = $userId;
+    
+                        if (isset($images)) {
+                            $image = $images;                          
+                            $imageName = time() . '.' . $image->extension();
+                            $image->move(public_path('/public/uploads/firearm_image/'), $imageName);
+    
+                        }
+                        $firearm_image->image = '/public/uploads/firearm_image/' . $imageName;
+                        $firearm_image->save();
                     }
-                    $firearm_image->image = '/public/uploads/firearm_image/' . $imageName;
-                    $firearm_image->save();
                 }
-                // $accessory_details = FirearmAccessory::where('user_id', $userId)->where('deleted_at', 0)->frist();
-                // $accessory_details['accessory'] = $accessory_details;
-                // $total_cost_value = $this->countGunValueCost($userId);
-                // $accessory_details['total_cost_value'] = $total_cost_value;
-
+             
                 return response()->json([
                     'status' => true,
                     'message' => 'Firearms create successful.',

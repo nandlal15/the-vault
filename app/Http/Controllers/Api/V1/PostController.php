@@ -8,19 +8,30 @@ use App\Models\Post;
 use App\Models\PostImage;
 use App\Models\PostUrl;
 use Validator;
+use JWTAuth;
 
 class PostController extends Controller
 {
     /** create post function start */
-    public function postCreate(Request $request){
+    public function createPost(Request $request){
         try{
-            $validator = Validator::make($request->all(),[
-                'post_type'=>'required|in:News,Rebate',
-                'post_title'=> 'required',
-                'post_url[]'=>'nullable',
-                'post_images[]'=>'nullable',
-                'post_description'=>'required'
-            ]);
+            if($request->post_type == "News"){
+                $validator = Validator::make($request->all(),[
+                    'post_type'=>'required|in:News,Rebate',
+                    'post_title'=> 'required',
+                    'post_url[]'=>'nullable',
+                    'post_images[]'=>'nullable',
+                    'post_description'=>'required'
+                ]);
+            }else{
+                $validator = Validator::make($request->all(),[
+                    'post_type'=>'required|in:News,Rebate',
+                    'post_title'=> 'nullable',
+                    'post_url[]'=>'required',
+                    'post_images[]'=>'nullable',
+                    'post_description'=>'nullable'
+                ]);
+            } 
             if($validator->fails()){
                 return response()->json([
                     'status'=> false,
@@ -28,8 +39,50 @@ class PostController extends Controller
                     'data'=>(object)[],
                 ]);
             }
+            $user_id = JWTAuth::parseToken()->authenticate()->id;
+            $posts = new Post();
+            $posts->user_id = $user_id;
+            $posts->post_type = $request->post_type;
+            $posts->post_title = ($request->post_title) ? $request->post_title:'';
+            $posts->post_description = $request->post_description ? $request->post_description:'';
+            $posts->save();
+            if(!empty($request->post_images)){
+                foreach ($request->post_images as $images) {
+                    $post_images = new PostImage();
+                    
+                    if (isset($images)) {
+                        $post_images->post_id = $posts->id;
+                        $post_images->user_id = $user_id;
+                        $image = $images;
+                        $imageName = time() . '.' . $image->extension();
+                        $image->move(public_path('/public/uploads/post_images/'), $imageName);
+                        
+                    }
+                    $post_images->images = '/public/uploads/post_images/' . $imageName;
+                    $post_images->save();
+                }
+               
+            }
+            
+            foreach($request->post_url as $url){
+                $post_url = new PostUrl();
+                if(isset($url)){                
+                    $post_url->user_id = $user_id;
+                    $post_url->post_id = $posts->id;
+                    $post_url->url = $url ? $url : '';  
+                    $post_url->save();     
+                }
 
-
+            }
+            
+            $posts['post_images'] =PostImage::where('user_id',$user_id)->where('post_id',$posts->id)->get();
+            $posts['post_url'] = PostUrl::where('post_id',$posts->id)->where('post_id',$posts->id)->get();
+            
+            return response()->json([
+                'status'=> true,
+                'message'=> 'Post create successful.',
+                'data'=> $posts,
+            ]);
 
         }catch(\Exception $e){
             return response()->json([
@@ -39,4 +92,155 @@ class PostController extends Controller
             ]);
         }
     }
+    /** create post function end*/
+
+     /** delete post function start*/
+     public function postDetails(Request $request){
+        try{
+            
+            $validator = Validator::make($request->all(), [
+                'post_id' => 'required',
+            ]);
+
+            if($validator->fails()) {
+                return response()->json([
+                    'status'=> false,
+                    'message'=> $validator->errors()->first(),
+                    'data'=>(object)[],
+                ]);
+            }
+           
+            $post = Post::where('id' , $request->post_id)->where('status', 1)->where('deleted_at',0)->with('post_urls','post_images','user')->first(); 
+         
+            if(!$post){
+                 return response()->json(['status' => true, 'message' => 'Post Does not Exist' ]);
+            }  
+           
+            return response()->json([
+                'status' => true, 
+                'message' => 'post details',
+                'data'=> $post 
+            ]);
+
+        }catch (\Exception $e) {
+            return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
+        }
+    }
+    /** delete post function end*/
+
+
+    /** delete post function start*/
+    public function deletePost(Request $request){
+        try{
+            $data = $request->all();
+            $validator = Validator::make($request->all(), [
+                'post_id' => 'required',
+            ]);
+
+            if($validator->fails()) {
+                return response()->json([
+                    'status'=> false,
+                    'message'=> $validator->errors()->first(),
+                    'data'=>(object)[],
+                ]);
+            }
+            $userId = JWTAuth::toUser(JWTAuth::getToken())->id;
+            $post = Post::where('id' , $data['post_id'])->where('user_id' , $userId)->where('status', 1)->where('deleted_at',0)->first();
+            
+         
+            if(!$post){
+                 return response()->json(['status' => true, 'message' => 'Post Does not Exist' ]);
+            }
+
+            $post->delete();
+            
+           
+            return response()->json(['status' => true, 'message' => 'Deleted Successfully!' ]);
+
+        }catch (\Exception $e) {
+            return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
+        }
+    }
+    /** delete post function end*/
+
+    /** globle post list function start*/
+    public function postList(Request $request){
+        try {          
+                $post = Post::where('status',1)->where('deleted_at',0)->with('post_images','post_urls','user')->paginate(10);                
+            
+                return response()->json([
+                    'status' => true, 
+                    'message' => 'posts list', 
+                    'data' => $post
+             ]);
+        } catch (\Exception $e) {
+            return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
+        }
+    }
+    /** globle post list function end*/
+
+    /**user Post list function start */
+    public function myPostList(Request $request){
+        try{
+               
+                $userId = JWTAuth::toUser(JWTAuth::getToken())->id;
+                $posts = Post::where('user_id' , $userId)->where('status', 1)->where('deleted_at',0)->paginate(10);
+                //$postCount = $posts->count();
+                 return response()->json([
+                    'status' => true, 
+                    'message' => 'Your posts list', 
+                    'data' => $posts
+                ]);
+                   
+            
+        }catch (\Exception $e) {
+            return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
+        }
+    }
+    /**user Post list function start */
+
+    /** Post Report function start */
+    public function postReport(Request $request)
+    {
+        try{
+            $data = $request->all();
+            $validator = Validator::make($data, [
+                'post_id' => 'required',
+                'report' => 'required'
+                
+            ]);
+            if($validator->fails()) {
+                $response['status'] = false;
+                $response['message'] = $validator->errors()->first();
+                $response['data'] = (object) [];
+                return response()->json($response);
+            }
+            $userId = JWTAuth::toUser(JWTAuth::getToken())->id;
+           
+             $post = Post:: where('id' ,$data['post_id'])->first();
+             $post_userId = $post->user_id;
+            
+            $report = Report::where('post_id' , $data['post_id'])->where('report_user_id' , $userId)->first();
+           // dd($likes);
+            if($report)
+            {
+                return response()->json(['status' => false, 'message' => 'Report Already Submited']);
+            }else{
+
+                $reportData['post_user_id'] = $post_userId;
+                $reportData['post_id'] = $data['post_id'];
+                $reportData['report_user_id'] = $userId;
+                $reportData['report'] = $data['report'];
+    
+                $report = Report::create($reportData);
+    
+                return response()->json(['status' => true, 'message' => 'your report submited', 'data' => $report ]);
+
+            }
+            
+        }catch (\Exception $e) {
+            return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
+        }
+    }
+    /** Post Report function end*/ 
 }

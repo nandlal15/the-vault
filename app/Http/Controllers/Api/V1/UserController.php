@@ -215,7 +215,7 @@ class UserController extends Controller
                 $error = $validator->errors()->first();
                 return response()->json(['status' => false, 'message' => $error]);
             } else {
-                $user = User::where(['email' => $data['email']])->first();
+                $user = User::where(['email' => $data['email']])->where('deleted_at',0)->first();
 
                 if (!$user) {
                     return response()->json(['status' => false, 'message' => 'User does not exist.', 'data' => (object) []]);
@@ -295,7 +295,7 @@ class UserController extends Controller
                     if ($user->otp_verify == 0 && $user->status == 0) {
                         return response()->json(['status' => false, 'message' => 'Your account is not verified. Please try again.', 'data' => (object) []]);
                     } else if ($user->status == 0) {
-                        return response()->json(['status' => false, 'message' => 'Your account is deactivated. Please contact to admin.', 'data' => (object) []]);
+                        return response()->json(['status' => false, 'message' => 'Your account is deactivated. Please contact to adminstrator.', 'data' => (object) []]);
                     } else {
 
                         $otp_expiry = date('Y-m-d H:i:s', strtotime($this->otpExpiryTime));
@@ -372,7 +372,7 @@ class UserController extends Controller
                 $response['data'] = (object) [];
                 return response()->json($response);
             } else {
-                $user = User::where(['email' => $data['email'], 'status' => 1])->first();
+                $user = User::where(['email' => $data['email'], 'status' => 1])->where('deleted_at',0)->first();
                 if (!$user) {
                     return response()->json(['status' => false, 'message' => 'User does not exist.', 'data' => (object) []]);
                 } else {
@@ -419,14 +419,11 @@ class UserController extends Controller
     protected function resendOtp(Request $request)
     {
         try {
-
-
             $data = $request->all();
             $validator = Validator::make($data, [
                 'email' => 'required|string|email|max:100',
                 'is_resend' => 'required|in:0,1',
             ]);
-
 
             if ($validator->fails()) {
                 $error = $validator->errors()->first();
@@ -438,7 +435,7 @@ class UserController extends Controller
                     $message = "Otp for verification has been sent to your mail. Check your inbox.";
                 }
 
-                $checkEmail = User::where('email', $request->email)->first();
+                $checkEmail = User::where('email', $request->email)->where('deleted_at',0)->first();
                 if (!$checkEmail) {
                     return response()->json(['status' => false, 'message' => 'Email does not exist.', 'data' => (object) []]);
                 } else {
@@ -509,7 +506,7 @@ class UserController extends Controller
 
                 $userId = JWTAuth::toUser(JWTAuth::getToken())->id;
 
-                $user = User::where('status', 1)->find($userId);
+                $user = User::where('status', 1)->where('deleted_at',0)->find($userId);
                 if (!$user) {
                     return response()->json(['status' => false, 'message' => 'User does not exist.', 'data' => (object) []]);
                 }
@@ -674,7 +671,7 @@ class UserController extends Controller
             } else {
                 $userId = JWTAuth::toUser(JWTAuth::getToken())->id;
 
-                $user = User::find($userId);
+                $user = User::where('status',1)->where('deleted_at',0)->where('id',$userId)->first();
                 if (!$user) {
                     return response()->json(['status' => false, 'message' => 'User Not Found.', 'data' => (object) []]);
                 } else {
@@ -742,7 +739,7 @@ class UserController extends Controller
                 ]);
             } else {
 
-                $user = User::where('status', 1)->find($request->user_id);
+                $user = User::where('status', 1)->where('deleted_at',0)->find($request->user_id);
 
                 if (!$user) {
 
@@ -773,7 +770,7 @@ class UserController extends Controller
                 $response['data'] = (object) [];
                 return response()->json($response);
             } else {
-                $user_data = User::find($userId);
+                $user_data = User::where('deleted_at',0)->where('status',1)->find($userId);
                 $user_data->update(["is_two_factor" => (integer) $request->status_key]);
                 // dd($request->status_key);
 
@@ -819,7 +816,7 @@ class UserController extends Controller
                 FirearmImage::where('user_id', $user->id)->delete();
                 Notifications::where('user_id', $user->id)->orWhere('sender_id', $user->id)->delete();
 
-                $user->delete();
+                // $user->delete();
                 return response()->json([
                     'status' => true,
                     'message' => 'Account deleted successfully.',

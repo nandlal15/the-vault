@@ -215,7 +215,7 @@ class UserController extends Controller
                 $error = $validator->errors()->first();
                 return response()->json(['status' => false, 'message' => $error]);
             } else {
-                $user = User::where(['email' => $data['email']])->where('deleted_at',0)->first();
+                $user = User::where(['email' => $data['email']])->where('deleted_at', 0)->where('status', 1)->first();
 
                 if (!$user) {
                     return response()->json(['status' => false, 'message' => 'User does not exist.', 'data' => (object) []]);

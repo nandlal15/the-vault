@@ -48,18 +48,13 @@ class PostController extends Controller
             $posts->save();
             if(!empty($request->post_images)){
                 foreach ($request->post_images as $images) {
-                    $post_images = new PostImage();
-                    
-                    if (isset($images)) {
-                        $post_images->post_id = $posts->id;
-                        $post_images->user_id = $user_id;
-                        $image = $images;
-                        $imageName = time() . '.' . $image->extension();
-                        $image->move(public_path('/public/uploads/post_images/'), $imageName);
-                        
-                    }
-                    $post_images->images = '/public/uploads/post_images/' . $imageName;
-                    $post_images->save();
+                    $post_images = new PostImage();  $validator = Validator::make($request->all(),[
+                        'post_type'=>'required|in:News,Rebate',
+                        'post_title'=> 'nullable',
+                        'post_url[]'=>'required',
+                        'post_images[]'=>'nullable',
+                        'post_description'=>'nullable'
+                    ]);
                 }
                
             }
@@ -95,11 +90,12 @@ class PostController extends Controller
     /** create post function end*/
 
      /** delete post function start*/
-     public function postDetails(Request $request){
+    public function postDetails(Request $request){
         try{
             
             $validator = Validator::make($request->all(), [
                 'post_id' => 'required',
+                'post_type'=>'required'
             ]);
 
             if($validator->fails()) {
@@ -110,7 +106,7 @@ class PostController extends Controller
                 ]);
             }
            
-            $post = Post::where('id' , $request->post_id)->where('status', 1)->where('deleted_at',0)->with('post_urls','post_images','user')->first(); 
+            $post = Post::where('id' , $request->post_id)->where('post_type',$request->post_type)->where('status', 1)->where('deleted_at',0)->with('post_urls','post_images','user')->first(); 
          
             if(!$post){
                  return response()->json(['status' => true, 'message' => 'Post Does not Exist' ]);
@@ -134,6 +130,7 @@ class PostController extends Controller
         try{
             $data = $request->all();
             $validator = Validator::make($request->all(), [
+                'post_type'=>'required',
                 'post_id' => 'required',
             ]);
 
@@ -145,14 +142,17 @@ class PostController extends Controller
                 ]);
             }
             $userId = JWTAuth::toUser(JWTAuth::getToken())->id;
-            $post = Post::where('id' , $data['post_id'])->where('user_id' , $userId)->where('status', 1)->where('deleted_at',0)->first();
-            
+            $post = Post::where('id' , $data['post_id'])->where('post_type',$request->post_type)->where('user_id' , $userId)->where('status', 1)->where('deleted_at',0)->first();
          
             if(!$post){
                  return response()->json(['status' => true, 'message' => 'Post Does not Exist' ]);
             }
 
-            $post->delete();
+            $post->deleted_at = 1;
+            $post->save();
+            if($post->save()){
+                
+            }
             
            
             return response()->json(['status' => true, 'message' => 'Deleted Successfully!' ]);
@@ -165,14 +165,35 @@ class PostController extends Controller
 
     /** globle post list function start*/
     public function postList(Request $request){
-        try {          
-                $post = Post::where('status',1)->where('deleted_at',0)->with('post_images','post_urls','user')->paginate(10);                
+        try {    
             
-                return response()->json([
-                    'status' => true, 
-                    'message' => 'posts list', 
-                    'data' => $post
-             ]);
+                $validator = Validator::make($request->all(),[
+                    'post_type'=>'required|in:News,Rebate',
+                 
+                ]);
+                if($validator->fails()){
+                    return response()->json([
+                        'status'=> false,
+                        'message'=> $validator->errors()->first(),
+                        'data'=>(object)[],
+                    ]);
+                }
+                $post = Post::where('status',1)->where('post_type',$request->post_type)->where('deleted_at',0)->with('post_images','post_urls','user')->paginate(10);
+                if(!$post){
+                    return response()->json([
+                        'status' => false, 
+                        'message' => 'posts list not found,', 
+                        'data' => (object)[]
+                    ]);
+                }     
+                else{
+                    return response()->json([
+                        'status' => true, 
+                        'message' => 'posts list', 
+                        'data' => $post
+                 ]);
+                }           
+            
         } catch (\Exception $e) {
             return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
         }
@@ -182,17 +203,34 @@ class PostController extends Controller
     /**user Post list function start */
     public function myPostList(Request $request){
         try{
-               
-                $userId = JWTAuth::toUser(JWTAuth::getToken())->id;
-                $posts = Post::where('user_id' , $userId)->where('status', 1)->where('deleted_at',0)->paginate(10);
-                //$postCount = $posts->count();
-                 return response()->json([
-                    'status' => true, 
-                    'message' => 'Your posts list', 
-                    'data' => $posts
-                ]);
+                $validator = Validator::make($request->all(),[
+                    'post_type'=>'required|in:News,Rebate',                    
                    
-            
+                ]);
+                if($validator->fails()){
+                    return response()->json([
+                        'status'=> false,
+                        'message'=> $validator->errors()->first(),
+                        'data'=>(object)[],
+                    ]);
+                }
+                $userId = JWTAuth::toUser(JWTAuth::getToken())->id;
+                $posts = Post::where('user_id' , $userId)->where('post_type',$request->post_type)->where('status', 1)->where('deleted_at',0)->paginate(10);
+                if(!$posts){
+                    return response()->json([
+                        'status' => false, 
+                        'message' => 'posts list not found.', 
+                        'data' => (object)[]
+                    ]);
+                }
+                else{
+                    return response()->json([
+                        'status' => true, 
+                        'message' => 'Your posts list', 
+                        'data' => $posts
+                    ]);
+                } 
+           
         }catch (\Exception $e) {
             return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
         }

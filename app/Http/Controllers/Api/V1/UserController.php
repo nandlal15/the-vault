@@ -829,8 +829,6 @@ class UserController extends Controller
                 ]);
             }
 
-
-
         } catch (Exception $e) {
             return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
         }

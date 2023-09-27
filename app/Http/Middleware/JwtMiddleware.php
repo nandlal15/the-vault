@@ -20,12 +20,11 @@ class JwtMiddleware extends BaseMiddleware
     public function handle($request, Closure $next)
     {
         try {
-
             
             $user = JWTAuth::parseToken()->authenticate();
             $token = JWTAuth::getToken();
                 $user = JWTAuth::toUser($token);
-                if(empty($user->status))
+                if(empty($user->status) && $user->status == 0)
                 {
                     // dd($user);
                     return response()->json([

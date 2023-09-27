@@ -34,7 +34,7 @@ class UserActiveMiddleware
                         $response['message'] = 'Your account has been deactivated, please contact to administrator.';
 
 						// JWTAuth::invalidate(JWTAuth::getToken());
-						UserDevice::where(['user_id'=>$userId])->delete();
+						// UserDevice::where(['user_id'=>$userId])->delete();
                         return response()->json($response,201);
                     }
                 }else{

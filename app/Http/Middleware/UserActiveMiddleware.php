@@ -35,7 +35,7 @@ class UserActiveMiddleware
 
 						// JWTAuth::invalidate(JWTAuth::getToken());
 						// UserDevice::where(['user_id'=>$userId])->delete();
-                        return response()->json($response,201);
+                        return response()->json($response,401);
                     }
                 }else{
                     $response['status'] = false;

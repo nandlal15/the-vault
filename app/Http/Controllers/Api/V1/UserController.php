@@ -40,14 +40,7 @@ class UserController extends Controller
                 return response()->json($response);
             } else {
 
-                $formData = $req->all();
-
-                //check for mobile number
-                // $checkMobile = User::where(['country_code' => $req->country_code, 'mobile' => $req->mobile])->count('id');
-
-                // if ($checkMobile > 0) {
-                //     return response()->json(['status' => false, 'message' => 'Mobile number already exist.', 'data' => (object)[]]);
-                // }
+                $formData = $req->all();           
 
                 $checkEmail = User::where('email', '=', $req->email)->first();
                 if ($checkEmail) {
@@ -55,7 +48,7 @@ class UserController extends Controller
                 } else {
 
                     $otp_expiry = date('Y-m-d H:i:s', strtotime($this->otpExpiryTime));
-                    $otp = mt_rand(100000, 999999);
+                    // $otp = mt_rand(100000, 999999);
                     $otp = 123456;
 
 
@@ -215,7 +208,7 @@ class UserController extends Controller
                 $error = $validator->errors()->first();
                 return response()->json(['status' => false, 'message' => $error]);
             } else {
-                $user = User::where(['email' => $data['email']])->where('deleted_at', 0)->where('status', 1)->first();
+                $user = User::where(['email' => $data['email']])->where('deleted_at', 0)->first();
 
                 if (!$user) {
                     return response()->json(['status' => false, 'message' => 'User does not exist.', 'data' => (object) []]);
@@ -861,12 +854,6 @@ class UserController extends Controller
         }
     }
     /** user notification status function end */
-
-
-
-
-
-
 
 
 

@@ -766,9 +766,17 @@ class UserController extends Controller
             } else {
                 $user_data = User::where('deleted_at',0)->where('status',1)->find($userId);
                 $user_data->update(["is_two_factor" => (integer) $request->status_key]);
+
+                if($request->status_key == 1){
+                    
+                    return response()->json(['status' => true, 'message' => 'Two factor Authentication enable.', 'data' => $user_data]);
+                }
+                else{
+                    return response()->json(['status' => true, 'message' => 'Two factor Authentication disable.', 'data' => $user_data]);
+
+                }
                 // dd($request->status_key);
 
-                return response()->json(['status' => true, 'message' => 'Success.', 'data' => $user_data]);
             }
         } catch (\Exception $e) {
             return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => []]);
@@ -847,8 +855,14 @@ class UserController extends Controller
 
                 $user_data = User::find($userId);
                 $user_data->update(["notification_status" => (integer) $request->status_key]);
+                if($request->status_key == 1){
 
-                return response()->json(['status' => true, 'message' => 'Notification status updated.', 'data' => $user_data]);
+                    return response()->json(['status' => true, 'message' => 'Notification enable.', 'data' => $user_data]);
+                }
+                else{
+                    return response()->json(['status' => true, 'message' => 'Notification disable.', 'data' => $user_data]);
+
+                }
             }
         } catch (Exception $e) {
             return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);

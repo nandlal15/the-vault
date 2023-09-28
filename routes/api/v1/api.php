@@ -58,6 +58,7 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
    // M3 API's sss
    // User post
    Route::post('create-post', [PostController::class, 'createPost']);
+   Route::post('update-post', [PostController::class, 'updatePost']);
    Route::post('search-post', [PostController::class, 'postSearch']);
    Route::post('delete-post', [PostController::class, 'deletePost']);
    Route::post('post-detail', [PostController::class, 'postDetails']);

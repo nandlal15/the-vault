@@ -15,21 +15,22 @@ class PostController extends Controller
     /** create post function start */
     public function createPost(Request $request)
     {
+        dd($request->all());
         try {
             if ($request->post_type == "news") {
                 $validator = Validator::make($request->all(), [
                     'post_type' => 'required|in:news,rebate',
                     'post_title' => 'required',
-                    'post_url[]' => 'nullable',
-                    'post_images[]' => 'nullable',
+                    'post_url.*' => 'nullable',
+                    'post_images.*' => 'nullable',
                     'post_description' => 'required'
                 ]);
             } else {
                 $validator = Validator::make($request->all(), [
                     'post_type' => 'required|in:news,rebate',
                     'post_title' => 'nullable',
-                    'post_url[]' => 'required',
-                    'post_images[]' => 'nullable',
+                    'post_url.*' => 'required',
+                    'post_images.*' => 'nullable',
                     'post_description' => 'nullable'
                 ]);
             }
@@ -40,7 +41,6 @@ class PostController extends Controller
                     'data' => (object) [],
                 ]);
             }
-            dd($request->all());
             $user_id = JWTAuth::parseToken()->authenticate()->id;
             $posts = new Post();
             $posts->user_id = $user_id;

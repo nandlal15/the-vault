@@ -172,7 +172,7 @@ class PostController extends Controller
     /** delete post function start*/
     public function deletePost(Request $request)
     {
-        // try {
+        try {
             $data = $request->all();
             $validator = Validator::make($request->all(), [
                 'post_type' => 'required',
@@ -186,7 +186,7 @@ class PostController extends Controller
                     'data' => (object) [],
                 ]);
             }
-            $userId = JWTAuth::toUser(JWTAuth::getToken())->id;
+            $userId = JWTAuth::parseToken()->authenticate()->id;
 
             $post = Post::where('id', $data['post_id'])->where('post_type', $request->post_type)->where('user_id', $userId)->where('status', 1)->where('deleted_at', 0)->first();
 
@@ -195,8 +195,8 @@ class PostController extends Controller
             }
             else{
 
-                // $post->deleted_at = 1;
-                $post->update(['deleted_at'=>1,]);
+                $post->deleted_at = 1;
+                $post->save();
             }
 
             $post_image = PostImage::where('post_id', $request->post_id)->get();
@@ -222,11 +222,11 @@ class PostController extends Controller
                     $url->save();
                 }
             }
-            return response()->json(['status' => true, 'message' => 'Deleted Successfully!']);
+            return response()->json(['status' => true, 'message' => 'Post Deleted Successfully.']);
 
-        // } catch (\Exception $e) {
-        //     return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
-        // }
+        } catch (\Exception $e) {
+            return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
+        }
     }
     /** delete post function end*/
 

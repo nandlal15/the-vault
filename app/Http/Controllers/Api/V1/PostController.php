@@ -79,20 +79,7 @@ class PostController extends Controller
                     $post_url->save();
                 }
             }
-            // if(!empty($request->post_url)){
-            //     $urlArray = explode(", ", $request->post_url);
-            //     foreach ($urlArray as $url) {
-            //         $post_url = new PostUrl();
-            //         if (isset($url)) {
-            //             $post_url->user_id = $user_id;
-            //             $post_url->post_id = $posts->id;
-            //             $post_url->url = $url ? $url : '';
-            //             $post_url->save();
-            //         }
-    
-            //     }
-            // }
-
+          
             $posts['post_images'] = PostImage::where('user_id', $user_id)->where('post_id', $posts->id)->get();
             $posts['post_url'] = PostUrl::where('post_id', $posts->id)->where('post_id', $posts->id)->get();
 
@@ -127,7 +114,7 @@ class PostController extends Controller
                     'data' => (object) [],
                 ]);
             }
-            $post_search = Post::where('post_title', $request->post_search)->where('post_type',$request->post_type)->where('status', 1)->where('deleted_at', 0)->get();
+            $post_search = Post::where('post_title', $request->post_search)->where('post_type',$request->post_type)->where('status', 1)->with('user','post_images','post_urls')->where('deleted_at', 0)->get();
             // dd($post_search);          
           
             return response()->json([
@@ -205,14 +192,36 @@ class PostController extends Controller
             if (!$post) {
                 return response()->json(['status' => true, 'message' => 'Post Does not Exist']);
             }
+            else{
 
-            $post->deleted_at = 1;
-            $post->save();
-            $post_image = PostImage::where('id', $request->post_id)->get();
-            foreach ($post_image as $image) {
-                $image->deleted_at = 1;
+                $post->deleted_at = 1;
+                $post->save();
             }
-            $post_image->save();
+
+            $post_image = PostImage::where('post_id', $request->post_id)->where('post_type', $request->post_type)->get();
+            if (!$post_image) {
+                return response()->json(['status' => true, 'message' => 'Post Images Does not Exist']);
+            }
+            else{
+
+                foreach ($post_image as $image) {
+                    $image->deleted_at = 1;
+                }
+                $post_image->save();
+            }
+
+            $post_urls = PostUrl::where('post_id', $request->post_id)->where('post_type', $request->post_type)->get();
+            
+            if (!$post_urls) {
+                return response()->json(['status' => true, 'message' => 'Post Url Does not Exist']);
+            }
+            else{
+                foreach($post_urls as $url){
+                    $url->deleted_at = 1;
+                }
+                $post_urls->save();
+            }
+
 
 
 

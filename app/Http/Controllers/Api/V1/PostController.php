@@ -108,7 +108,7 @@ class PostController extends Controller
             }
             $post_search = Post::where('post_title', $request->post_search)->where('post_type',$request->post_type)->where('status', 1)->where('deleted_at', 0)->get();
             // dd($post_search);
-            if(!$post_search && $post_search == null){
+            if(!$post_search && $post_search == null && empty($post_search) && $post_search == ''){
                 return response()->json([
                     'status' => false,
                     'message' => 'post not found',

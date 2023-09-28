@@ -40,6 +40,7 @@ class PostController extends Controller
                     'data' => (object) [],
                 ]);
             }
+            dd($request->all());
             $user_id = JWTAuth::parseToken()->authenticate()->id;
             $posts = new Post();
             $posts->user_id = $user_id;

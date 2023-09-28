@@ -16,7 +16,7 @@ class PostController extends Controller
     public function createPost(Request $request)
     {
         // dd($request->all());
-        try {
+        // try {
             if ($request->post_type == "news") {
                 $validator = Validator::make($request->all(), [
                     'post_type' => 'required|in:news,rebate',
@@ -48,6 +48,7 @@ class PostController extends Controller
             $posts->post_title = ($request->post_title) ? $request->post_title : '';
             $posts->post_description = $request->post_description ? $request->post_description : '';
             $posts->save();
+
             if (!empty($request->post_images)) {
                 foreach ($request->post_images as $images) {
                     $post_images = new PostImage();
@@ -86,13 +87,13 @@ class PostController extends Controller
                 'data' => $posts,
             ]);
 
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => false,
-                'message' => $e->getMessage(),
-                'data' => (object) [],
-            ]);
-        }
+        // } catch (\Exception $e) {
+        //     return response()->json([
+        //         'status' => false,
+        //         'message' => $e->getMessage(),
+        //         'data' => (object) [],
+        //     ]);
+        // }
     }
     /** create post function end*/
 

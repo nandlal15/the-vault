@@ -16,7 +16,7 @@ class PostController extends Controller
     public function createPost(Request $request)
     {
         // dd($request->all());
-        // try {
+        try {
             if ($request->post_type == "news") {
                 $validator = Validator::make($request->all(), [
                     'post_type' => 'required|in:news,rebate',
@@ -50,6 +50,7 @@ class PostController extends Controller
             $posts->save();
 
             if (!empty($request->post_images)) {
+                dd('hello');    
                 foreach ($request->post_images as $images) {
                     $post_images = new PostImage();
                     $post_images->user_id = $user_id;
@@ -57,10 +58,10 @@ class PostController extends Controller
                     if (isset($images)) {
                         $image = $images;
                         $imageName = time() . '.' . $image->extension();
-                        $image->move(public_path('/public/uploads/firearm_image/'), $imageName);
+                        $image->move(public_path('/public/uploads/post_images/'), $imageName);
 
                     }
-                    $post_images->images = '/public/uploads/firearm_image/' . $imageName;
+                    $post_images->images = '/public/uploads/post_images/' . $imageName;
                     $post_images->save();
                    
                 }
@@ -73,7 +74,7 @@ class PostController extends Controller
                     $post_url = new PostUrl();
                     $post_url->user_id = $user_id;
                     $post_url->post_id = $posts->id;
-                    $post_url->url = $url; // No need for the conditional operator here
+                    $post_url->url = $url; 
                     $post_url->save();
                 }
             }
@@ -100,13 +101,13 @@ class PostController extends Controller
                 'data' => $posts,
             ]);
 
-        // } catch (\Exception $e) {
-        //     return response()->json([
-        //         'status' => false,
-        //         'message' => $e->getMessage(),
-        //         'data' => (object) [],
-        //     ]);
-        // }
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage(),
+                'data' => (object) [],
+            ]);
+        }
     }
     /** create post function end*/
 

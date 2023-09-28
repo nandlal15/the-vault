@@ -22,7 +22,7 @@ class PostController extends Controller
                     'post_type' => 'required|in:news,rebate',
                     'post_title' => 'required',
                     'post_url.*' => 'nullable',
-                    'post_images.*' => 'nullable',
+                    'post_images[]' => 'nullable',
                     'post_description' => 'required'
                 ]);
             } else {
@@ -30,7 +30,7 @@ class PostController extends Controller
                     'post_type' => 'required|in:news,rebate',
                     'post_title' => 'nullable',
                     'post_url.*' => 'required',
-                    'post_images.*' => 'nullable',
+                    'post_images[]' => 'nullable',
                     'post_description' => 'nullable'
                 ]);
             }
@@ -50,7 +50,8 @@ class PostController extends Controller
             $posts->save();
 
             if (!empty($request->post_images)) {
-                dd('hello');    
+                // dd($request->post_images);    
+                // echo "pre"; print_r($request->post_images);exit;
                 foreach ($request->post_images as $images) {
                     $post_images = new PostImage();
                     $post_images->user_id = $user_id;

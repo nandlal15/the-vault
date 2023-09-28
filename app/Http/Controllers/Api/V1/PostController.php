@@ -107,18 +107,18 @@ class PostController extends Controller
                 ]);
             }
             $post_search = Post::where('post_title', $request->post_search)->where('post_type',$request->post_type)->where('status', 1)->where('deleted_at', 0)->get();
-            if($post_search){
+            if(!$post_search && $post_search == null){
                 return response()->json([
-                    'status' => true,
-                    'message' => 'post found',
-                    'data' => $post_search
+                    'status' => false,
+                    'message' => 'post not found',
+                    'data' => (object) []
                 ]);
             }
             else{
                 return response()->json([
-                    'status' => false,
-                    'message' => 'post not found',
-                    'data' => (object) [],
+                    'status' => true,
+                    'message' => 'post found',
+                    'data' => $post_search,
                 ]);
             }
 

@@ -58,7 +58,7 @@ class PostController extends Controller
                         $image->move(public_path('/public/uploads/firearm_image/'), $imageName);
 
                     }
-                    $post_images->image = '/public/uploads/firearm_image/' . $imageName;
+                    $post_images->images = '/public/uploads/firearm_image/' . $imageName;
                     $post_images->save();
                    
                 }

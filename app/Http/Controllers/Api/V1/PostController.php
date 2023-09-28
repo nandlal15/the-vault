@@ -15,7 +15,7 @@ class PostController extends Controller
     /** create post function start */
     public function createPost(Request $request)
     {
-        dd($request->all());
+        // dd($request->all());
         try {
             if ($request->post_type == "news") {
                 $validator = Validator::make($request->all(), [

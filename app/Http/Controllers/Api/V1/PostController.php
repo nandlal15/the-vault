@@ -172,7 +172,7 @@ class PostController extends Controller
     /** delete post function start*/
     public function deletePost(Request $request)
     {
-        try {
+        // try {
             $data = $request->all();
             $validator = Validator::make($request->all(), [
                 'post_type' => 'required',
@@ -187,6 +187,7 @@ class PostController extends Controller
                 ]);
             }
             $userId = JWTAuth::toUser(JWTAuth::getToken())->id;
+
             $post = Post::where('id', $data['post_id'])->where('post_type', $request->post_type)->where('user_id', $userId)->where('status', 1)->where('deleted_at', 0)->first();
 
             if (!$post) {
@@ -194,8 +195,8 @@ class PostController extends Controller
             }
             else{
 
-                $post->deleted_at = 1;
-                $post->save();
+                // $post->deleted_at = 1;
+                $post->update(['deleted_at'=>1,]);
             }
 
             $post_image = PostImage::where('post_id', $request->post_id)->get();
@@ -206,8 +207,8 @@ class PostController extends Controller
 
                 foreach ($post_image as $image) {
                     $image->deleted_at = 1;
+                    $image->save();
                 }
-                $post_image->save();
             }
 
             $post_urls = PostUrl::where('post_id', $request->post_id)->get();
@@ -218,23 +219,14 @@ class PostController extends Controller
             else{
                 foreach($post_urls as $url){
                     $url->deleted_at = 1;
+                    $url->save();
                 }
-                $post_urls->save();
             }
-
-
-
-
-
-
-
-
-
             return response()->json(['status' => true, 'message' => 'Deleted Successfully!']);
 
-        } catch (\Exception $e) {
-            return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
-        }
+        // } catch (\Exception $e) {
+        //     return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
+        // }
     }
     /** delete post function end*/
 

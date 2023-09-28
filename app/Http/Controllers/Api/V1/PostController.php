@@ -66,16 +66,18 @@ class PostController extends Controller
                 }
 
             }
-
-            foreach ($request->post_url as $url) {
-                $post_url = new PostUrl();
-                if (isset($url)) {
-                    $post_url->user_id = $user_id;
-                    $post_url->post_id = $posts->id;
-                    $post_url->url = $url ? $url : '';
-                    $post_url->save();
+            if(!empty($request->post_url)){
+                $urlArray = explode(", ", $request->post_url);
+                foreach ($urlArray as $url) {
+                    $post_url = new PostUrl();
+                    if (isset($url)) {
+                        $post_url->user_id = $user_id;
+                        $post_url->post_id = $posts->id;
+                        $post_url->url = $url ? $url : '';
+                        $post_url->save();
+                    }
+    
                 }
-
             }
 
             $posts['post_images'] = PostImage::where('user_id', $user_id)->where('post_id', $posts->id)->get();

@@ -50,13 +50,17 @@ class PostController extends Controller
             if (!empty($request->post_images)) {
                 foreach ($request->post_images as $images) {
                     $post_images = new PostImage();
-                    $validator = Validator::make($request->all(), [
-                        'post_type' => 'required|in:News,Rebate',
-                        'post_title' => 'nullable',
-                        'post_url[]' => 'required',
-                        'post_images[]' => 'nullable',
-                        'post_description' => 'nullable'
-                    ]);
+                    $post_images->user_id = $user_id;
+                    $post_images->post_id = $posts->id;
+                    if (isset($images)) {
+                        $image = $images;
+                        $imageName = time() . '.' . $image->extension();
+                        $image->move(public_path('/public/uploads/firearm_image/'), $imageName);
+
+                    }
+                    $post_images->image = '/public/uploads/firearm_image/' . $imageName;
+                    $post_images->save();
+                   
                 }
 
             }

@@ -106,7 +106,8 @@ class PostController extends Controller
                     'data' => (object) [],
                 ]);
             }
-            $post_search = Post::where('post_title', $request->post_search)->where('post_type',$request->post_type)->where('status', 1)->where('deleted_at', 0)->get();
+            $post_search = Post::where('post_title', $request->post_search)->where('post_type',$request->post_type)->where('status', 1)->where('deleted_at', 0)->paginate(10);
+            dd($post_search);
             if(!$post_search && $post_search == null){
                 return response()->json([
                     'status' => false,

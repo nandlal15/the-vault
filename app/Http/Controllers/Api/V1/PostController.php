@@ -198,7 +198,7 @@ class PostController extends Controller
                 $post->save();
             }
 
-            $post_image = PostImage::where('post_id', $request->post_id)->where('post_type', $request->post_type)->get();
+            $post_image = PostImage::where('post_id', $request->post_id)->get();
             if (!$post_image) {
                 return response()->json(['status' => true, 'message' => 'Post Images Does not Exist']);
             }
@@ -210,7 +210,7 @@ class PostController extends Controller
                 $post_image->save();
             }
 
-            $post_urls = PostUrl::where('post_id', $request->post_id)->where('post_type', $request->post_type)->get();
+            $post_urls = PostUrl::where('post_id', $request->post_id)->get();
             
             if (!$post_urls) {
                 return response()->json(['status' => true, 'message' => 'Post Url Does not Exist']);

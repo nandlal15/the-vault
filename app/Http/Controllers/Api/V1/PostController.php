@@ -20,7 +20,7 @@ class PostController extends Controller
                 $validator = Validator::make($request->all(), [
                     'post_type' => 'required|in:news,rebate',
                     'post_title' => 'required',
-                    'post_url[]' => 'nullable',
+                    'post_url' => 'nullable',
                     'post_images[]' => 'nullable',
                     'post_description' => 'required'
                 ]);
@@ -28,7 +28,7 @@ class PostController extends Controller
                 $validator = Validator::make($request->all(), [
                     'post_type' => 'required|in:news,rebate',
                     'post_title' => 'nullable',
-                    'post_url[]' => 'required',
+                    'post_url' => 'required',
                     'post_images[]' => 'nullable',
                     'post_description' => 'nullable'
                 ]);

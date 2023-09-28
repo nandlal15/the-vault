@@ -16,7 +16,7 @@ class PostController extends Controller
     public function createPost(Request $request)
     {
         try {
-            if ($request->post_type == "News") {
+            if ($request->post_type == "news") {
                 $validator = Validator::make($request->all(), [
                     'post_type' => 'required|in:news,rebate',
                     'post_title' => 'required',
@@ -26,7 +26,7 @@ class PostController extends Controller
                 ]);
             } else {
                 $validator = Validator::make($request->all(), [
-                    'post_type' => 'required|in:News,Rebate',
+                    'post_type' => 'required|in:news,rebate',
                     'post_title' => 'nullable',
                     'post_url[]' => 'required',
                     'post_images[]' => 'nullable',

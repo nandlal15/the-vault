@@ -18,7 +18,7 @@ class PostController extends Controller
         try {
             if ($request->post_type == "News") {
                 $validator = Validator::make($request->all(), [
-                    'post_type' => 'required|in:News,Rebate',
+                    'post_type' => 'required|in:news,rebate',
                     'post_title' => 'required',
                     'post_url[]' => 'nullable',
                     'post_images[]' => 'nullable',
@@ -97,6 +97,7 @@ class PostController extends Controller
         try {
             $validator = Validator::make($request->all(), [
                 'post_search' => 'required',
+                'post_type'=>'required',
             ]);
             if ($validator->fails()) {
                 return response()->json([
@@ -105,7 +106,7 @@ class PostController extends Controller
                     'data' => (object) [],
                 ]);
             }
-            $post_search = Post::where('post_title', $request->post_search)->where('status', 1)->where('deleted_at', 0)->get();
+            $post_search = Post::where('post_title', $request->post_search)->where('post_type',$request->post_type)->where('status', 1)->where('deleted_at', 0)->get();
             if($post_search){
                 return response()->json([
                     'status' => true,

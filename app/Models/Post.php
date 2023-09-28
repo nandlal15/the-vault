@@ -33,7 +33,7 @@ class Post extends Model
 
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->select('users.user_name','users.id','users.profile_picture');
     }
 
     public function reports()
@@ -42,10 +42,10 @@ class Post extends Model
     }
     public function post_urls()
     {
-        return $this->hasMany(PostUrl::class, 'post_id');
+        return $this->hasMany(PostUrl::class, 'post_id')->select('post_urls.id','post_urls.url');
     }    public function post_images()
     {
-        return $this->hasMany(PostImage::class, 'post_id');
+        return $this->hasMany(PostImage::class, 'post_id')->select('post_images.id','post_images.images');
     }
 
     

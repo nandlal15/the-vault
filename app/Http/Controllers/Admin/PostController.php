@@ -64,7 +64,8 @@ class PostController extends Controller
         // ->select('posts.*', 'post_images.images')
         // ->get()->toArray();
         $post=Post::find($id);
-        $post_images = PostImage::where('post_id',$id)->get();       
+        $post_images = PostImage::where('post_id',$id)->get();
+        dd($post_images);       
         $reports = Report::with('user')->where('post_id' , $id)->get();
        
         if ($post) {

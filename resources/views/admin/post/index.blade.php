@@ -72,10 +72,13 @@
                     searchable: false
                 },
                 {
-                    data: 'post_name',
+                    data: 'post_title',
                     searchable: true
                 },
-                
+                {
+                    data: 'post_type',
+                    searchable: false
+                },
                 {
                     data: 'post_image',
                     render: function(data, type, row) {

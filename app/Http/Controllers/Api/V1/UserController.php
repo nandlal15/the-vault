@@ -843,7 +843,7 @@ class UserController extends Controller
                
                 UserDevice::where('user_id', $user->id)->delete();
                 GunDetail::where('user_id', $user->id)->delete();
-                FirearmAccessory::where('user_id',$user->id)->delete();
+                // FirearmAccessory::where('user_id',$user->id)->delete();
                 FirearmImage::where('user_id', $user->id)->delete();
                 Post::where('user_id', $user->id)->delete();                
                 Notifications::where('user_id', $user->id)->orWhere('sender_id', $user->id)->delete();

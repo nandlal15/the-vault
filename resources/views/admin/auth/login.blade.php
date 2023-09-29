@@ -25,6 +25,28 @@
         <link rel="stylesheet" href="{{ asset('assets/common/css/style.css') }}">
         <!-- endinject -->
         <link rel="shortcut icon" href="{{ asset('assets/common/images/logo.png') }}" />
+    <style>
+        .text-primary {
+             color: #001a14 !important;
+        }
+
+        .form-check .form-check-label input[type="checkbox"] + .input-helper:before {
+            border: solid  #001a14 ;
+        }
+
+        .btn-info {
+            color: #fff;
+            background:linear-gradient(180deg, rgba(51,52,52,1) 20%, rgba(76,99,92,1) 100%);
+            border-color: gray;
+        }
+        .btn-info:hover {
+        color: #fff;
+        background: linear-gradient(180deg, rgba(76,99,92,1) 20%, rgba(51,52,52,1) 100%);
+        
+        }
+
+
+    </style>
     </head>
 
 <body>

@@ -1,5 +1,7 @@
 @extends('admin.layouts.app')
 @section('content')
+
+{{dd($post)}}
     <div class="row">
         <div class="col-md-12">
             <div class="tile p-0">
@@ -10,22 +12,30 @@
                             <table class="table table-bordered">
 
                                 <tbody>
-                                    @if ($post->post_image)
-                                        <tr>
-                                            <th>Post Image</th>
-                                            <td><img class="lg-img" src="{{ url($post->post_image) }}"></td>
-                                        </tr>
-                                    @endif
-                                    <tr>
-                                        <th>Description</th>
-                                        <td>{{ $post->post_description }}</td>
+                                    <th>Post Name</th>
+                                    <td>{{ $post->post_name }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Post Type</th>
+                                    <td>{{ $post->post_type }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Description</th>
+                                    <td>{{ $post->post_description }}</td>
+                                </tr>
+                                
+                                <tr>
+                                    <th>Post Image</th>
+                                @if ($post->post_image)
+                                        <td><img class="lg-img" src="{{ url($post->post_image) }}"></td>
                                     </tr>
-
-                                    <tr>
-                                        <th>Status</th>
-                                        <td>{{ $post->status? 'Active' : 'Inactive' }}</td>
-                                    </tr>
-
+                                @endif
+                                <tr>
+                                <tr>
+                                    <th>Status</th>
+                                    <td>{{ $post->status? 'Active' : 'Inactive' }}</td>
+                                </tr>
+                                
                                 </tbody>
                             </table>
                             

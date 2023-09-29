@@ -22,7 +22,7 @@
                                         <th>#</th>
                                         <th>Post Name</th>
                                         <th>Post Type</th>
-                                        <th>Post Image</th>
+                                        <th>Post Description</th>
                                         <th>Status</th>
                                         <th>Action</th>
                                     </tr>
@@ -79,13 +79,17 @@
                 {
                     data: 'post_type',
                     searchable: false
-                },
+                }, 
                 {
-                    data: 'post_image',
-                    render: function(data, type, row) {
-                     return '<div><img src="{{url(base_url())}}/' + data + '" alt="Post Image" width="100" height="100"></div>';
-                    }
-                },                
+                    data: 'post_description',
+                    searchable: false
+                },
+                // {
+                //     data: 'post_image',
+                //     render: function(data, type, row) {
+                //      return '<div><img src="{{url(base_url())}}/' + data + '" alt="Post Image" width="100" height="100"></div>';
+                //     }
+                // },                
                 {
                     data: 'status',
                     searchable: false

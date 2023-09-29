@@ -65,7 +65,8 @@ class PostController extends Controller
             ['name' => $title, 'relation' => 'Current', 'url' => '']
         ];
 
-         $post = Post::find($id);
+         $post = Post::where('id',$id)->with('post_images')->first();
+         dd($post);
          $reports = Report::with('user')->where('post_id' , $id)->get();
        // dd($reports);
         if ($post) {

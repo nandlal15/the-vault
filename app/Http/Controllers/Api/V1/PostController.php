@@ -59,7 +59,7 @@ class PostController extends Controller
                     if (isset($images)) {
                         $image = $images;
                         $imageName = time() . '.' . $image->extension();
-                        $image->move(public_path('/public/uploads/post_images/'), $imageName);
+                        $image->move(public_path('/uploads/post_images/'), $imageName);
 
                     }
                     $post_images->images = '/public/uploads/post_images/' . $imageName;

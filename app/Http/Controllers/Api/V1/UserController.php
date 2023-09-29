@@ -172,11 +172,7 @@ class UserController extends Controller
 
 
                     $jwtToken = JWTAuth::fromUser($user);
-
-
-                    $user->isdont_askon = (int) $data['isdont_askon'];
-                    $user->is_two_factor = 0;
-
+                    $user->isdont_askon = (int) $data['isdont_askon'];                    
 
                     $message = "Sign-up successful.";
                     return response()->json(['status' => true, 'message' => $message, 'data' => $user, 'token' => $jwtToken]);

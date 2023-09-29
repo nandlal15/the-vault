@@ -40,17 +40,9 @@ Route::get('/', function () {
 
 Route::get('page/{slug}', [CustomPageViewController::class,'showPages'])->name('show-custom-page');
 
-// Delete Request Page Route
-Route::any('/delete-request-form', [UserController::class, 'deleteFormRequests'])->name('submitDeleteRequest');
-Route::any('/submit-delete-request', [UserController::class, 'submitDeleteRequest'])->name('submitDeleteRequest');
-
 //Support page route
 Route::get('/support', [CustomPageViewController::class,'support']);
 Route::post('submit-support-form', [CustomPageViewController::class, 'submitSupportForm'])->name('submit_support-form');
-
-
-
-
 
 
 Route::group(['prefix' => 'admin', 'middleware' => 'guest:admin'], function(){
@@ -84,12 +76,7 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
     Route::post('/appPage/edit', [AppPageController::class, 'editAppPage'])->name('appPage.edit');
 
     // App Version
-    Route::any('/editSetting', [SettingController::class, 'editSetting'])->name('edit_version');
-
-    // Delete Requests
-
-    Route::any('/delete-request-list', [UserController::class, 'deleteRequestslist'])->name('deleteRequests');
-    Route::any('/delete-user-account', [UserController::class, 'deleteUserAccount'])->name('deleteUserAccount');
+    Route::any('/editSetting', [SettingController::class, 'editSetting'])->name('edit_version');  
 
     // Brodcasts
     Route::any('/brodcast', [UserController::class, 'brodCast'])->name('brodCast');

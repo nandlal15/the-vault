@@ -67,16 +67,8 @@ $controller = preg_replace('/.*\\\/', '', $controller);
                 <i class="icon-file menu-icon"></i>
                 <span class="menu-title">App Pages</span>
             </a>
-        </li>
-
-       
-        <?php $active = $controller == 'UserController' && in_array($action, ['deleteRequests']) ? 'active selected' : ''; ?>
-        <!-- <li class="nav-item {{ $active }}">
-            <a class="nav-link" href="{{ route('deleteRequests') }}">
-                <i class="icon-book menu-icon"></i>
-                <span class="menu-title">User Delete Requests</span>
-            </a>
-        </li> -->
+        </li>      
+        
 
         <?php $active = $controller == 'UserController' && in_array($action, ['brodCast']) ? 'active selected' : ''; ?>
         <li class="nav-item {{ $active }}">

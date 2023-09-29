@@ -37,13 +37,11 @@ Route::get('/', function () {
 });
 
 //Auth::routes();
-
 Route::get('page/{slug}', [CustomPageViewController::class,'showPages'])->name('show-custom-page');
 
 //Support page route
 Route::get('/support', [CustomPageViewController::class,'support']);
 Route::post('submit-support-form', [CustomPageViewController::class, 'submitSupportForm'])->name('submit_support-form');
-
 
 Route::group(['prefix' => 'admin', 'middleware' => 'guest:admin'], function(){
     Route::any('login', [AuthController::class,'login'])->name('admin.login');
@@ -76,7 +74,10 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
     Route::post('/appPage/edit', [AppPageController::class, 'editAppPage'])->name('appPage.edit');
 
     // App Version
-    Route::any('/editSetting', [SettingController::class, 'editSetting'])->name('edit_version');  
+    Route::any('/editSetting', [SettingController::class, 'editSetting'])->name('edit_version');
+
+
+  
 
     // Brodcasts
     Route::any('/brodcast', [UserController::class, 'brodCast'])->name('brodCast');

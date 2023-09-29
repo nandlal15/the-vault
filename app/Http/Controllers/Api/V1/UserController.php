@@ -8,9 +8,9 @@ use App\Models\GunDetail;
 use App\Models\Notifications;
 use Illuminate\Http\Request;
 use App\Models\UserDevice;
-use App\Models\BlockUser;
+use App\Models\FirearmAccessory;
 use App\Models\UserOtp;
-use App\Models\Setting;
+use App\Models\Post;
 use App\Lib\Uploader;
 use App\Models\User;
 use App\Lib\Email;
@@ -40,7 +40,7 @@ class UserController extends Controller
                 return response()->json($response);
             } else {
 
-                $formData = $req->all();           
+                $formData = $req->all();
 
                 $checkEmail = User::where('email', '=', $req->email)->first();
                 if ($checkEmail) {
@@ -124,7 +124,7 @@ class UserController extends Controller
                 'device_token' => 'required',
                 'device_id' => 'required',
                 'otp' => 'required|min:6|max:6',
-                // 'is_two_factor' => 'required', //next build per uncommented that code
+                'is_two_factor' => 'required', 
                 'isdont_askon' => 'required',
             ]);
 
@@ -156,7 +156,7 @@ class UserController extends Controller
                     $formData['verified_at'] = $date;
                     $formData['otp_verify'] = 1;
                     $formData['status'] = 1;
-                    $formData['is_two_factor'] = $data['isdont_askon'];
+                    $formData['is_two_factor'] = $data['is_two_factor'];
 
                     $user = User::create($formData);
 
@@ -167,7 +167,7 @@ class UserController extends Controller
                         "device_type" => $data['device_type'],
                         "device_token" => $data['device_token'],
                         "device_id" => $data['device_id'],
-                        // 'isdont_askon' => $data['isdont_askon'], // that code  uncement next build
+                        'isdont_askon' => $data['isdont_askon'], 
                     ]);
 
 
@@ -210,7 +210,7 @@ class UserController extends Controller
                 $error = $validator->errors()->first();
                 return response()->json(['status' => false, 'message' => $error]);
             } else {
-                $user = User::where(['email' => $data['email']])->where('deleted_at', 0)->first();
+                $user = User::where(['email' => $data['email']])->first();
 
                 if (!$user) {
                     return response()->json(['status' => false, 'message' => 'User does not exist.', 'data' => (object) []]);
@@ -242,11 +242,19 @@ class UserController extends Controller
                         //get device detail
                         $device = UserDevice::where(['user_id' => $user->id, 'device_type' => $data['device_type'], 'device_id' => $data['device_id']])->first();
 
-                        $user->isdont_askon = $device->isdont_askon;
+
+                        //if isdont_askon = 1 then dont send otp
+                        //if isdont_askon = 0 then send otp
+
+                        if($user->is_two_factor == 1){
+                            $user->isdont_askon = $device->isdont_askon;
+                            $device->update(['isdont_askon' => 1]);
+                        }else{
+                            $user->isdont_askon = 1;
+                        }
 
                         return response()->json([
-                            'status' => true,
-                            //'expires' => auth('api')->factory()->getTTL() * 6000, // time to expiration
+                            'status' => true,                          
                             'message' => 'Login successful',
                             'data' => $user,
                             'type' => 'bearer',
@@ -367,7 +375,7 @@ class UserController extends Controller
                 $response['data'] = (object) [];
                 return response()->json($response);
             } else {
-                $user = User::where(['email' => $data['email'], 'status' => 1])->where('deleted_at',0)->first();
+                $user = User::where(['email' => $data['email'], 'status' => 1])->where('deleted_at', 0)->first();
                 if (!$user) {
                     return response()->json(['status' => false, 'message' => 'User does not exist.', 'data' => (object) []]);
                 } else {
@@ -430,7 +438,7 @@ class UserController extends Controller
                     $message = "Otp for verification has been sent to your mail. Check your inbox.";
                 }
 
-                $checkEmail = User::where('email', $request->email)->where('deleted_at',0)->first();
+                $checkEmail = User::where('email', $request->email)->where('deleted_at', 0)->first();
                 if (!$checkEmail) {
                     return response()->json(['status' => false, 'message' => 'Email does not exist.', 'data' => (object) []]);
                 } else {
@@ -481,64 +489,83 @@ class UserController extends Controller
     }
     /** Resend Otp function end*/
 
-    /** Verify Two Factor Auth function start*/
-    protected function verifyTwoFactorAuth(Request $request)
+    /** Verify Two Factor function start*/
+    public function verifyTwoFactor(Request $request)
     {
         try {
-
-            $data = $request->all();
-            $date = date('Y-m-d h:i:s', time());
-            $validator = Validator::make($data, [
-                'device_id' => 'required|string|max:255',
-                'isdont_askon' => 'required|in:0,1',
-                'otp' => 'required|min:6|max:6',
+            $validator = Validator::make($request->all(), [
+                'otp' => 'required',
+                'email' => 'required|email',
+                'device_id' => 'required',
+                'device_type' => 'required',
+                'device_token' => 'required',
             ]);
 
             if ($validator->fails()) {
-                $error = $validator->errors()->first();
-                return response()->json(['status' => false, 'message' => $error]);
-            } else {
 
-                $userId = JWTAuth::toUser(JWTAuth::getToken())->id;
+                return response()->json(array('status' => false, 'message' => $validator->errors()->first()));
+            }
+            $formData = $request->all();
 
-                $user = User::where('status', 1)->where('deleted_at',0)->find($userId);
-                if (!$user) {
-                    return response()->json(['status' => false, 'message' => 'User does not exist.', 'data' => (object) []]);
-                }
+            if ($formData['email'] && UserOtp::where(['email' => $request->email])->exists() == false) {
+                return response()->json([
+                    'status' => false,
+                    'message' => "Invalid Email.",
+                ]);
+            }
 
-                $userOtp = UserOtp::where(['email' => $user->email, 'otp' => $request->otp])->first();
+            //vaildate OTP
+            if ($formData['otp'] && UserOtp::where(['otp_code' => $request->otp, 'email' => $request->email])->exists() == true) {
 
-                if ($userOtp) {
+                $user = User::whereEmail($request->email)->first();
+                if ($user) {
 
-                    $current_time = date('Y-m-d H:i:s');
-                    $otp_expiry = date('Y-m-d H:i:s', strtotime($userOtp->opt_expiry));
+                    $token = JWTAuth::fromUser($user);
+                    $user = User::whereId($user->id)->first();
+                    $is_avilable = UserDevice::where('user_id', $user->id)->where('device_id', $request->device_id)->first();
 
-                    if (strtotime($current_time) > strtotime($otp_expiry)) {
-                        $message = "OTP expired please resend OTP.";
-                        return response()->json(['status' => false, 'message' => $message, 'data' => (object) []]);
-                    }
+                    if ($is_avilable) {
 
+                        $device = UserDevice::where('user_id', $user->id)->where('device_id', $request->device_id)->first();
+                        $device->device_type = $request->device_type;
+                        $device->device_token = $request->device_token;
+                        $device->save();
 
-
-                    $chkDevice = UserDevice::where(['user_id' => $userId, 'device_id' => $request->device_id])->first();
-                    if ($chkDevice) {
-                        $chkDevice->isdont_askon = $request->isdont_askon;
-                        $chkDevice->save();
-
-                        //delete OTP.
-                        UserOtp::where('email', $user->email)->delete();
-
-                        return response()->json(['status' => true, 'message' => 'Success', 'data' => $chkDevice]);
                     } else {
-                        return response()->json(['status' => false, 'message' => 'User data not found.', 'data' => (object) []]);
+
+                        $device = new UserDevice();
+                        $device->user_id = $user->id;
+                        $device->device_id = $request->device_id;
+                        $device->device_type = $request->device_type;
+                        $device->device_token = $request->device_token;
+                        $device->save();
                     }
+
+                    return response()->json([
+                        "status" => true,
+                        'message' => 'Two-factor authentication verified successfully.',
+                        "data" => $user,
+                        "security_token" => $token
+                    ]);
                 } else {
-                    $message = "Invalid OTP, please try again.";
-                    return response()->json(['status' => false, 'message' => $message, 'data' => (object) []]);
+                    return response()->json([
+                        "status" => false,
+                        'message' => "User Not found."
+                    ]);
                 }
+            } else {
+                return response()->json([
+                    "status" => false,
+                    'message' => "Invalid OTP."
+                ]);
+
             }
         } catch (\Exception $e) {
-            return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage(),
+                'data' => (object) []
+            ]);
         }
     }
     /** Verify Two Factor Auth function end*/
@@ -666,7 +693,7 @@ class UserController extends Controller
             } else {
                 $userId = JWTAuth::toUser(JWTAuth::getToken())->id;
 
-                $user = User::where('status',1)->where('deleted_at',0)->where('id',$userId)->first();
+                $user = User::where('status', 1)->where('deleted_at', 0)->where('id', $userId)->first();
                 if (!$user) {
                     return response()->json(['status' => false, 'message' => 'User Not Found.', 'data' => (object) []]);
                 } else {
@@ -734,7 +761,7 @@ class UserController extends Controller
                 ]);
             } else {
 
-                $user = User::where('status', 1)->where('deleted_at',0)->find($request->user_id);
+                $user = User::where('status', 1)->where('deleted_at', 0)->find($request->user_id);
 
                 if (!$user) {
 
@@ -760,20 +787,20 @@ class UserController extends Controller
                 'status_key' => 'required|in:0,1',
             ]);
             if ($validator->fails()) {
-                
+
                 return response()->json([
                     'status' => false,
                     'message' => $validator->errors()->first(),
-                    'data' => (object) [],]);
+                    'data' => (object) [],
+                ]);
             } else {
-                $user_data = User::where('deleted_at',0)->where('status',1)->find($userId);
+                $user_data = User::where('deleted_at', 0)->where('status', 1)->find($userId);
                 $user_data->update(["is_two_factor" => (integer) $request->status_key]);
 
-                if($request->status_key == 1){
-                    
+                if ($request->status_key == 1) {
+
                     return response()->json(['status' => true, 'message' => 'Two factor Authentication enable.', 'data' => $user_data]);
-                }
-                else{
+                } else {
                     return response()->json(['status' => true, 'message' => 'Two factor Authentication disable.', 'data' => $user_data]);
 
                 }
@@ -812,15 +839,16 @@ class UserController extends Controller
             }
             if (Hash::check($request->password, $user->password)) {
 
-                //delete user data from all the related table
-                $user->deleted_at = 1;
-                $user->save();
+                //delete user data from all the related table              
+               
                 UserDevice::where('user_id', $user->id)->delete();
                 GunDetail::where('user_id', $user->id)->delete();
+                FirearmAccessory::where('user_id',$user->id)->delete();
                 FirearmImage::where('user_id', $user->id)->delete();
+                Post::where('user_id', $user->id)->delete();                
                 Notifications::where('user_id', $user->id)->orWhere('sender_id', $user->id)->delete();
 
-                // $user->delete();
+                $user->delete();
                 return response()->json([
                     'status' => true,
                     'message' => 'Account deleted successfully.',
@@ -829,7 +857,7 @@ class UserController extends Controller
                 return response()->json([
                     'status' => false,
                     'message' => 'Your password is incorrect.',
-                    'data' =>(object) []
+                    'data' => (object) []
                 ]);
             }
 
@@ -857,11 +885,10 @@ class UserController extends Controller
 
                 $user_data = User::find($userId);
                 $user_data->update(["notification_status" => (integer) $request->status_key]);
-                if($request->status_key == 1){
+                if ($request->status_key == 1) {
 
                     return response()->json(['status' => true, 'message' => 'Notification enable.', 'data' => $user_data]);
-                }
-                else{
+                } else {
                     return response()->json(['status' => true, 'message' => 'Notification disable.', 'data' => $user_data]);
 
                 }

@@ -20,6 +20,7 @@
                                 <thead>
                                     <tr>
                                         <th>#</th>
+                                        <th>Post Name</th>
                                         <th>Post Image</th>
                                         <th>Status</th>
                                         <th>Action</th>
@@ -70,14 +71,17 @@
                     data: 'DT_RowIndex',
                     searchable: false
                 },
+                {
+                    data: 'post_name',
+                    searchable: true
+                },
                 
                 {
                     data: 'post_image',
                     render: function(data, type, row) {
                      return '<div><img src="{{url(base_url())}}/' + data + '" alt="Post Image" width="100" height="100"></div>';
                     }
-                },
-                
+                },                
                 {
                     data: 'status',
                     searchable: false
@@ -89,8 +93,6 @@
                 }
             ],
         });
-
-
 
         /*change user status activate and deactivate*/
 

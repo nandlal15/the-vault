@@ -26,10 +26,11 @@ Route::group(['namespace' => 'Api'], function () {
     Route::post('get-auth-token', [HomeController::class, 'getAuthToken']);
 
     Route::group(['middleware' => ['verifyAuthToken']], function () {
-
+        
         Route::post('check-user', [UserController::class, 'checkUser']);
         Route::post('register', [UserController::class, 'register']);
         Route::post('login', [UserController::class, 'login']);
+        Route::post('verify-two-factor', [UserController::class, 'verifyTwoFactor']);
         Route::post('forget-password', [UserController::class, 'forgetPassword']);
         Route::post('otp-verify', [UserController::class, 'otpVerify']);
         Route::post('reset-password', [UserController::class, 'resetPassword']);
@@ -53,7 +54,8 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
     Route::post('delete-account', [UserController::class, 'deleteAccount']);
     Route::post('two-factor-authenticate', [UserController::class, 'updateTwoFactorStatus']);
     Route::post('notification-status', [UserController::class, 'updateNotificationStatus']);
-
+    
+    
     //delete request
    // Route::post('delete-request', [UserController::class, 'deleteRequest']);
 

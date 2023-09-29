@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\PostImage;
 use Illuminate\Http\Request;
 use App\Models\Post;
 use App\Models\Report;
@@ -14,31 +15,24 @@ class PostController extends Controller
 {
     public function postList(Request $request)
     {
-
         $title = "Post List";
         $breadcrumbs = [
             ['name' => $title, 'relation' => 'Current', 'url' => '']
         ];
-      // dd($request);
+    
         if ($request->ajax()) {
-            $data = Post::latest()->get();
-            // dd($data);
+            $data = Post::latest()->get();    
             $table = DataTables::of($data)
 
                 ->addIndexColumn()
                 ->addColumn('action', function ($row) {
-                    $btn = '<div class="action-width"><a href="' . url('admin/posts/view/' . $row->id) . '" target="_blank"><button class="btn btn-primary btn-sm updateData"><i class="icon-eye" aria-hidden="true"></i></button></a></div>';
+                    $btn = '<div class="action-width"><a href="' . url('admin/posts/view/' . $row->id) . '"><button class="btn btn-primary btn-sm updateData"><i class="icon-eye" aria-hidden="true"></i></button></a></div>';
                     return $btn;
                 })
                 ->editColumn('status', function ($row) {
                     $status = ($row->status == 1) ? 'checked="checked"' : '';
-                    return '<label class="switch"><input type="checkbox" ' . $status . ' class="status_togBtn" data-id=' . $row->id . ' id="togBtn"><div class="slider round"> <span class="on">Active</span>  <span class="off">Inactive</span></div></label>';
-
-                   // return '<label class="switch"><input type="checkbox" ' . $status . ' class="togbtn" data-id=' . $row->id . ' id="togBtn"><div class="slider round"> <span class="on">Active</span>  <span class="off">Inactive</span></div></label>';
-                })
-                // ->editColumn('created_at', function ($row) {
-                //     return '<td>' . $row->created_at->format('m/d/Y') . '</td>';
-                // })
+                    return '<label class="switch"><input type="checkbox" ' . $status . ' class="status_togBtn" data-id=' . $row->id . ' id="togBtn"><div class="slider round"> <span class="on">Active</span>  <span class="off">Inactive</span></div></label>';                  
+                })               
 
                 ->rawColumns(['action', 'status'])
                 ->make(true);
@@ -65,59 +59,22 @@ class PostController extends Controller
             ['name' => $title, 'relation' => 'Current', 'url' => '']
         ];
 
-         $post = Post::where('id',$id)->with('post_images')->first();
-         dd($post);
-         $reports = Report::with('user')->where('post_id' , $id)->get();
-       // dd($reports);
+        // $post = Post::where('posts.id', $id)
+        // ->leftJoin('post_images', 'post_images.post_id', '=', 'posts.id')
+        // ->select('posts.*', 'post_images.images')
+        // ->get()->toArray();
+        $post=Post::find($id);
+        $post_images = PostImage::where('post_id',$id)->get();       
+        $reports = Report::with('user')->where('post_id' , $id)->get();
+       
         if ($post) {
-            return view('admin/post/view-post', compact('title', 'breadcrumbs', 'post' , 'reports'));
+            return view('admin/post/view-post', compact('title', 'breadcrumbs', 'post' ,'post_images', 'reports'));
         } else {
-            // return abort(404, 'Page not found.');
+           
             return redirect('admin/posts-list')->with('error_msg', "post does not exist.");
         }
 
     }
-
-    public function reportList(Request $request)
-    {
-        
-        //dd('test');
-        $title = "Report List";
-        $breadcrumbs = [
-            ['name' => $title, 'relation' => 'Current', 'url' => '']
-        ];
-      // $data = Post::withCount('reports')->latest()->get();
-       //dd($data);
-
-        if ($request->ajax()) {
-            //$data = Post::latest()->get();
-            $data = Post::withCount('reports')->latest()->get();
-            //dd($data);
-            $table = DataTables::of($data)
-
-                ->addIndexColumn()
-                ->addColumn('action', function ($row) {
-                    $btn = '<div class="action-width"><a href="' . url('admin/posts/view/' . $row->id) . '" target="_blank"><button class="btn btn-primary btn-sm updateData"><i class="icon-eye" aria-hidden="true"></i></button></a></div>';
-                    return $btn;
-                })
-                ->editColumn('status', function ($row) {
-                    $status = ($row->status == 1) ? 'checked="checked"' : '';
-                    return '<label class="switch"><input type="checkbox" ' . $status . ' class="status_togBtn" data-id=' . $row->id . ' id="togBtn"><div class="slider round"> <span class="on">Active</span>  <span class="off">Inactive</span></div></label>';
-
-                   // return '<label class="switch"><input type="checkbox" ' . $status . ' class="togbtn" data-id=' . $row->id . ' id="togBtn"><div class="slider round"> <span class="on">Active</span>  <span class="off">Inactive</span></div></label>';
-                })
-                // ->editColumn('created_at', function ($row) {
-                //     return '<td>' . $row->created_at->format('m/d/Y') . '</td>';
-                // })
-
-                ->rawColumns(['action', 'status'])
-                ->make(true);
-
-            return $table;
-        }
-
-        return view('admin/report/index', compact('title', 'breadcrumbs'));
-
-    }
+    
 
 }

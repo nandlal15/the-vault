@@ -219,7 +219,7 @@ class UserController extends Controller
                     return response()->json(['status' => false, 'message' => 'Your account is not verified.', 'data' => (object) []], 201);
                 }
                 if ($user->status == 0) {
-                    return response()->json(['status' => false, 'message' => 'Your account has been deactivated please contact administrator', 'data' => (object) []], 201);
+                    return response()->json(['status' => false, 'message' => 'Your account has been deactivated by admin, Please contact to administrator', 'data' => (object) []], 201);
                 }
 
                 if (Hash::check($data['password'], $user->password)) {
@@ -489,6 +489,55 @@ class UserController extends Controller
     }
     /** Resend Otp function end*/
 
+     /** otp verify function start */
+     public function otpVerify(Request $request)
+     {
+        // dd('test');
+         try{
+             $data = $request->all();
+             $validator = Validator::make($request->all(), [
+                'email' => 'required|email',
+                'otp' => 'required'
+             ]);
+             if ($validator->fails()) {
+       
+                 return response()->json([
+                    'status'=> false,
+                    'message' => $validator->errors()->first(),
+                    'data'=> (object) [],
+                 ]);
+             }else{
+                $user = User::where(['email'=> $data['email'], 'status' => 1])->first();
+                 $userOtp = UserOtp::where(['email' => $user->email, 'otp' => $request->otp])->first();
+ 
+                if ($userOtp) {
+                
+                    $current_time = date('Y-m-d H:i:s');
+                    $otp_expiry = date('Y-m-d H:i:s', strtotime($userOtp->opt_expiry));
+
+                    if (strtotime($current_time) > strtotime($otp_expiry)) {
+                        $message = "OTP expired please resend OTP.";
+                        return response()->json(['status' => false, 'message' => $message, 'data' => (object) []]);
+                    } else {
+
+                        //delete OTP.
+                        UserOtp::where('email', $user->email)->delete();
+                        
+                        return response()->json(['status' => true, 'message' => 'Otp is verified.', 'data' => $user]);
+                    }
+                } else {
+                    $message = "Invalid OTP, please try again.";
+                    return response()->json(['status' => false, 'message' => $message, 'data' => (object) []]);
+                }
+             }
+ 
+         } catch (\Exception $e) {
+             return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
+         }
+     }
+     /** otp verify function end */
+ 
+
     /** Verify Two Factor function start*/
     public function verifyTwoFactor(Request $request)
     {
@@ -716,7 +765,7 @@ class UserController extends Controller
                     } else {
                         return response()->json([
                             'status' => false,
-                            'message' => "Current password is incorrect.",
+                            'message' => "Old password is incorrect.",
                             'data' => (object) []
                         ]);
 
@@ -898,6 +947,8 @@ class UserController extends Controller
         }
     }
     /** user notification status function end */
+
+    
 
 
 

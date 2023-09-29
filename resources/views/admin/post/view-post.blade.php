@@ -29,41 +29,39 @@
                             </tbody>
                         </table>
                     </div>
-                </div> 
                 </div>
+            </div>
         </div>
     </div>
 </div>
-                
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-body">
-                            <h4>Post Images </h4>
-                            <div class="row">
-                                <div class="col-md-12">
-                                    <table class="table table-striped table-bordered">
 
-                                        <tbody>
-                                            <tr>
-                                                @foreach ($post_images as $data)
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <h4>Post Images </h4>
+                <div class="row">
+                    <div class="col-md-12">
+                        <table class="table table-striped table-bordered">
 
-                                                <td><img src="{!! url($data->images)   !!}" height="100"
-                                                        width="80" /> </td>
+                            <tbody>
+                                <tr>
+                                    @foreach ($post_images as $data)
 
-                                                @endforeach
+                                    <td><img src="{!! url($data->images)   !!}" height="100" width="80" /> </td>
 
-                                            </tr>
-                                        </tbody>
+                                    @endforeach
 
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
+                                </tr>
+                            </tbody>
+
+                        </table>
                     </div>
                 </div>
             </div>
-            <a href="{{ URL::previous() }}"><button type="button"
-                                class="btn btn-primary mt-4">Back</button></a>
-          
+        </div>
+    </div>
+</div>
+<a href="{{ URL::previous() }}"><button type="button" class="btn btn-primary mt-4">Back</button></a>
+
 @endsection

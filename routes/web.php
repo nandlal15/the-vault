@@ -94,7 +94,6 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
      Route::get('/category-list', [GunCategoryController::class, 'categoryList'])->name('admin.category-list');
      Route::any('/category/status', [GunCategoryController::class, 'status'])->name('admin.category.status');
      Route::any('/category/create', [GunCategoryController::class, 'create'])->name('admin.category.create');
-
      Route::post('/category/store', [GunCategoryController::class, 'store'])->name('admin.category.store');     
      Route::get('/category/edit/{id}', [GunCategoryController::class, 'edit']);
      Route::post('/category/update/{id}', [GunCategoryController::class, 'update']);

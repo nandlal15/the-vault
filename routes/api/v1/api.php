@@ -51,6 +51,8 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
     Route::post('get-other-profile', [UserController::class, 'getOtherProfile']);
     Route::post('logout', [UserController::class, 'userLogout']);
     Route::post('delete-account', [UserController::class, 'deleteAccount']);
+    Route::post('two-factor-authenticate', [UserController::class, 'updateTwoFactorStatus']);
+    Route::post('notification-status', [UserController::class, 'updateNotificationStatus']);
 
     //delete request
    // Route::post('delete-request', [UserController::class, 'deleteRequest']);
@@ -66,9 +68,7 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
    Route::post('my-post-list', [PostController::class, 'myPostList']);  
    Route::post('post-report', [PostController::class, 'postReport']);
 
-   // Follower user
-   Route::post('two-factor-authenticate', [UserController::class, 'updateTwoFactorStatus']);
-   Route::post('notification-status', [UserController::class, 'updateNotificationStatus']);
+   
  
 
     // Search any user
@@ -76,11 +76,14 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
 
     /**Category route */
     Route::post('search',[GunDetailController::class,'search']);
-    Route::post('gun-create',[GunDetailController::class,'gunDetailCreate']);
-    Route::get('get-save-guns',[GunDetailController::class,'getSaveGuns']);
-    Route::post('gun-delete',[GunDetailController::class,'gunDelete']);
-    Route::post('view-gun',[GunDetailController::class,'viewGun']);
+    Route::post('create-firearms',[GunDetailController::class,'gunDetailCreate']);
+    Route::get('get-firearms',[GunDetailController::class,'getSaveGuns']);
+    Route::post('delete-firearms',[GunDetailController::class,'gunDelete']);
+    Route::post('view-firearms',[GunDetailController::class,'viewGun']);
     Route::post('accessory',[GunDetailController::class,'firearmAccessories']);
+    Route::post('transfer-firearms',[GunDetailController::class,'firearmTransfer']);
+    Route::post('get-cost-value',[GunDetailController::class,'countGunValueCost']);
+    Route::post('delete-firearm-revert',[GunDetailController::class,'firearmDeletedRevert']);
 
     
     

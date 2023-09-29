@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Post;
 use App\Models\PostImage;
-use App\Models\PostUrl;
+use App\Models\Report;
 use Validator;
 use JWTAuth;
 
@@ -14,7 +14,7 @@ class PostController extends Controller
 {
     /** create post function start */
     public function createPost(Request $request)
-    {      
+    {
         try {
             if ($request->post_type == "news") {
                 $validator = Validator::make($request->all(), [
@@ -51,7 +51,7 @@ class PostController extends Controller
             $posts->save();
 
             if (!empty($request->post_images)) {
-              
+
                 foreach ($request->post_images as $images) {
                     $post_images = new PostImage();
                     $post_images->user_id = $user_id;
@@ -64,13 +64,13 @@ class PostController extends Controller
                     }
                     $post_images->images = '/public/uploads/post_images/' . $imageName;
                     $post_images->save();
-                   
+
                 }
 
-            }        
-          
+            }
+
             $posts['post_images'] = PostImage::where('user_id', $user_id)->where('post_id', $posts->id)->get();
-         
+
             return response()->json([
                 'status' => true,
                 'message' => 'Post create successful.',
@@ -93,7 +93,7 @@ class PostController extends Controller
         try {
             $validator = Validator::make($request->all(), [
                 'post_search' => 'required',
-                'post_type'=>'required',
+                'post_type' => 'required',
             ]);
             if ($validator->fails()) {
                 return response()->json([
@@ -102,14 +102,14 @@ class PostController extends Controller
                     'data' => (object) [],
                 ]);
             }
-            $post_search = Post::where('post_title', $request->post_search)->where('post_type',$request->post_type)->where('status', 1)->with('user','post_images')->where('deleted_at', 0)->get();
+            $post_search = Post::where('post_title', $request->post_search)->where('post_type', $request->post_type)->where('status', 1)->with('user', 'post_images')->where('deleted_at', 0)->get();
             // dd($post_search);          
-          
+
             return response()->json([
                 'status' => true,
                 'message' => 'post found',
                 'data' => $post_search,
-            ]);           
+            ]);
 
         } catch (\Exception $e) {
             return response()->json([
@@ -180,8 +180,7 @@ class PostController extends Controller
 
             if (!$post) {
                 return response()->json(['status' => true, 'message' => 'Post Does not Exist']);
-            }
-            else{
+            } else {
 
                 $post->deleted_at = 1;
                 $post->save();
@@ -190,8 +189,7 @@ class PostController extends Controller
             $post_image = PostImage::where('post_id', $request->post_id)->get();
             if (!$post_image) {
                 return response()->json(['status' => true, 'message' => 'Post Images Does not Exist']);
-            }
-            else{
+            } else {
 
                 foreach ($post_image as $image) {
                     $image->deleted_at = 1;
@@ -199,7 +197,7 @@ class PostController extends Controller
                 }
             }
 
-          
+
             return response()->json(['status' => true, 'message' => 'Post Deleted Successfully.']);
 
         } catch (\Exception $e) {
@@ -224,7 +222,7 @@ class PostController extends Controller
                     'data' => (object) [],
                 ]);
             }
-            $post = Post::where('status', 1)->where('post_type', $request->post_type)->where('deleted_at', 0)->with('post_images','user')->paginate(10);
+            $post = Post::where('status', 1)->where('post_type', $request->post_type)->where('deleted_at', 0)->with('post_images', 'user')->paginate(10);
             if (!$post) {
                 return response()->json([
                     'status' => false,
@@ -278,9 +276,10 @@ class PostController extends Controller
 
         } catch (\Exception $e) {
             return response()->json([
-                'status' => false, 
-                'message' => $e->getMessage(), 
-                'data' => (object) []]);
+                'status' => false,
+                'message' => $e->getMessage(),
+                'data' => (object) []
+            ]);
         }
     }
     /**user Post list function start */
@@ -291,8 +290,9 @@ class PostController extends Controller
         try {
             $data = $request->all();
             $validator = Validator::make($data, [
+                'post_type'=>'required',
                 'post_id' => 'required',
-                'report' => 'required'
+                'description' => 'required'
 
             ]);
             if ($validator->fails()) {
@@ -302,21 +302,22 @@ class PostController extends Controller
                     'data' => (object) [],
                 ]);
             }
-            $userId = JWTAuth::toUser(JWTAuth::getToken())->id;
+            $user_id = JWTAuth::toUser(JWTAuth::getToken())->id;
 
             $post = Post::where('id', $data['post_id'])->first();
-            $post_userId = $post->user_id;
+            $post_user_id = $post->user_id;
 
-            $report = Report::where('post_id', $data['post_id'])->where('report_user_id', $userId)->first();
+            $report = Report::where('post_id', $data['post_id'])->where('user_id', $user_id)->first();
             // dd($likes);
             if ($report) {
                 return response()->json(['status' => false, 'message' => 'Report Already Submited']);
             } else {
 
-                $reportData['post_user_id'] = $post_userId;
+                $reportData['post_user_id'] = $post_user_id;
                 $reportData['post_id'] = $data['post_id'];
-                $reportData['report_user_id'] = $userId;
-                $reportData['report'] = $data['report'];
+                $reportData['post_type'] = $data['post_type'];
+                $reportData['user_id'] = $user_id;
+                $reportData['description'] = $data['description'];
 
                 $report = Report::create($reportData);
 
@@ -333,20 +334,20 @@ class PostController extends Controller
     /**edit post function start */
     public function updatePost(Request $request)
     {
-        try{
+        try {
             if ($request->post_type == "news") {
                 $validator = Validator::make($request->all(), [
                     'post_type' => 'nullable|in:news,rebate',
                     'post_description' => 'required',
                     'post_url.*' => 'nullable',
-                    'post_id'=>'required'
+                    'post_id' => 'required'
                 ]);
             } else {
                 $validator = Validator::make($request->all(), [
-                    'post_type' => 'nullable|in:news,rebate',                   
-                    'post_url.*' => 'required',                    
+                    'post_type' => 'nullable|in:news,rebate',
+                    'post_url.*' => 'required',
                     'post_description' => 'nullable',
-                    'post_id'=>'required'
+                    'post_id' => 'required'
                 ]);
             }
 
@@ -358,26 +359,30 @@ class PostController extends Controller
                 ]);
             }
 
+            $json = json_encode($request->post_url);
+
             $user_id = JWTAuth::parseToken()->authenticate()->id;
-            $post_update = Post::where('id',$request->post_id)->where('user_id',$user_id)->first();         ;
+            $post_update = Post::where('id', $request->post_id)->where('user_id', $user_id)->first();
+            ;
             $post_update->post_description = $request->post_description ? $request->post_description : '';
-            $post_update->url = json_encode($request->post_url);
+            $post_update->url = $json;
             $post_update->save();
-            
+
             return response()->json([
                 'status' => true,
-                'message' => 'post updated successful.', 
+                'message' => 'post updated successful.',
                 'data' => $post_update
-            ]);            
+            ]);
 
-        }catch(\Exception $e){
+        } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
-                'message' => $e->getMessage(), 
+                'message' => $e->getMessage(),
                 'data' => (object) []
             ]);
         }
     }
+    /**edit post function end */
 
 
 

@@ -124,6 +124,7 @@ class UserController extends Controller
                 'device_token' => 'required',
                 'device_id' => 'required',
                 'otp' => 'required|min:6|max:6',
+                // 'is_two_factor' => 'required', //next build per uncommented that code
                 'isdont_askon' => 'required',
             ]);
 
@@ -155,6 +156,7 @@ class UserController extends Controller
                     $formData['verified_at'] = $date;
                     $formData['otp_verify'] = 1;
                     $formData['status'] = 1;
+                    $formData['is_two_factor'] = $data['isdont_askon'];
 
                     $user = User::create($formData);
 
@@ -165,7 +167,7 @@ class UserController extends Controller
                         "device_type" => $data['device_type'],
                         "device_token" => $data['device_token'],
                         "device_id" => $data['device_id'],
-                        'isdont_askon' => $data['isdont_askon'],
+                        // 'isdont_askon' => $data['isdont_askon'], // that code  uncement next build
                     ]);
 
 

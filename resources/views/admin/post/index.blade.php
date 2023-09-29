@@ -21,6 +21,7 @@
                                     <tr>
                                         <th>#</th>
                                         <th>Post Name</th>
+                                        <th>Post Type</th>
                                         <th>Post Image</th>
                                         <th>Status</th>
                                         <th>Action</th>

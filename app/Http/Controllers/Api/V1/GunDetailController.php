@@ -425,6 +425,7 @@ class GunDetailController extends Controller
                 $firearm = GunDetail::where('user_id', $user_id)->where('id', $request->firearm_id)->first();
                 if ($firearm) {
                     $firearm->user_id = $transferUser->id;
+                    $firearm->is_transfer = 1;
                 }
                 if ($firearm->save()) {
                     $firearm_history = new FirearmHistory();

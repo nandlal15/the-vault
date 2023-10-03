@@ -21,9 +21,33 @@
                                     <th>Description</th>
                                     <td>{{ $post->post_description }}</td>
                                 </tr>
+                             
                                 <tr>
                                     <th>Status</th>
                                     <td>{{ $post->status? 'Active' : 'Inactive' }}</td>
+                                </tr>
+
+                                   <tr>
+                                    <th>Url</th>
+                                    <td >
+                                        <?php
+                                      
+                                        if($post->url){
+                                            $url = json_decode($post->url);
+                                            $post_url = explode(',',$url);
+                                            // dd($url);
+                                            foreach ($post_url as $url) {                                                
+                                    ?>
+
+                                   <a href="{{ $url }}" target="_blank" style="color:blue;">{{ $url }}</a> <br><br>
+
+
+
+                                <?php    
+                                            }
+                                        } 
+                                        ?>
+                                   </td>
                                 </tr>
 
                             </tbody>

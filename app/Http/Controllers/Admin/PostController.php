@@ -39,8 +39,57 @@ class PostController extends Controller
 
             return $table;
         }
-        return view('admin/post/index', compact('title', 'breadcrumbs'));
+        return view('admin/posts/index', compact('title', 'breadcrumbs'));
     }
+
+     /** create function start*/
+     public function create(Request $request) {
+
+         $title = "Post Create";
+        $breadcrumbs = [
+            ['name' => $title, 'relation' => 'Current', 'url' => '']
+        ];
+        return view('admin.posts.create',compact('title', 'breadcrumbs'));
+    }
+    /** create function start*/
+
+    /** Category Store function Start */
+    public function store(Request $request){
+      
+        // print_r($request->all());die;
+        try {
+            
+            $message = [
+               'category_name.required'=> 'please enter the gun category',              
+            ];
+           
+           $validator = Validator::make($request->all(),[
+              'category_name'=> 'required|string|min:5|max:100',              
+            ],$message);
+           
+            if($validator->fails()){
+               $errors = $validator->errors();
+               return back()->withErrors($errors)->withInput();
+            } 
+            else {
+                $firearmcategory = new GunCategory();
+                $firearmcategory->category_name = $request->category_name;           
+                $firearmcategory->save();        
+                return json_encode(['status' => true, 'message' => __("Firearm Category add successfully.")]);
+       
+            }       
+        
+        } catch(\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage(),
+                'data' => []
+            ]);
+
+        }
+
+    }
+    /** Category Store function End */
 
     public function status(Request $request)
     {

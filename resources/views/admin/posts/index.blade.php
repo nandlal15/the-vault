@@ -9,12 +9,19 @@
     display: contents;
 }
  </style>
+
+<div class="row">
+    <div class="col-md-12">
+      <a class="btn btn-primary btn-lg float-right mb-2" href="{{ url('admin/posts/create')}}">Add</a>
+    </div>
+</div>
 <div class="row">
     <div class="col-md-12">
         <div class="tile">
             <div class="card">
                 <div class="card-body">
                     <div class="tile-body">
+
                         <div class="table-responsive">
                             <table class="table table-hover table-bordered" id="postTable">
                                 <thead>

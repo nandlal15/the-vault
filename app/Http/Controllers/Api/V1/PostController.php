@@ -128,7 +128,7 @@ class PostController extends Controller
 
             $validator = Validator::make($request->all(), [
                 'post_id' => 'required',
-                'post_type' => 'required'
+                // 'post_type' => 'required'
             ]);
 
             if ($validator->fails()) {
@@ -139,7 +139,7 @@ class PostController extends Controller
                 ]);
             }
 
-            $post = Post::where('id', $request->post_id)->where('post_type', $request->post_type)->where('status', 1)->where('deleted_at', 0)->with('post_images', 'user')->first();
+            $post = Post::where('id', $request->post_id)->where('status', 1)->where('deleted_at', 0)->with('post_images', 'user')->first();
 
             if (!$post) {
                 return response()->json(['status' => true, 'message' => 'Post Does not Exist']);
@@ -163,7 +163,7 @@ class PostController extends Controller
         try {
             $data = $request->all();
             $validator = Validator::make($request->all(), [
-                'post_type' => 'required',
+              
                 'post_id' => 'required',
             ]);
 
@@ -176,7 +176,7 @@ class PostController extends Controller
             }
             $userId = JWTAuth::parseToken()->authenticate()->id;
 
-            $post = Post::where('id', $data['post_id'])->where('post_type', $request->post_type)->where('user_id', $userId)->where('status', 1)->where('deleted_at', 0)->first();
+            $post = Post::where('id', $data['post_id'])->where('user_id', $userId)->where('status', 1)->where('deleted_at', 0)->first();
 
             if (!$post) {
                 return response()->json(['status' => true, 'message' => 'Post Does not Exist']);
@@ -337,14 +337,14 @@ class PostController extends Controller
         try {
             if ($request->post_type == "news") {
                 $validator = Validator::make($request->all(), [
-                    'post_type' => 'nullable|in:news,rebate',
+                    // 'post_type' => 'nullable|in:news,rebate',
                     'post_description' => 'required',
                     'post_url.*' => 'nullable',
                     'post_id' => 'required'
                 ]);
             } else {
                 $validator = Validator::make($request->all(), [
-                    'post_type' => 'nullable|in:news,rebate',
+                    // 'post_type' => 'nullable|in:news,rebate',
                     'post_url.*' => 'required',
                     'post_description' => 'nullable',
                     'post_id' => 'required'

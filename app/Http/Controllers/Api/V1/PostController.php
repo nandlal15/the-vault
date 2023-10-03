@@ -289,8 +289,7 @@ class PostController extends Controller
     {
         try {
             $data = $request->all();
-            $validator = Validator::make($data, [
-                'post_type'=>'required',
+            $validator = Validator::make($data, [               
                 'post_id' => 'required',
                 'description' => 'required'
 
@@ -314,8 +313,7 @@ class PostController extends Controller
             } else {
 
                 $reportData['post_user_id'] = $post_user_id;
-                $reportData['post_id'] = $data['post_id'];
-                $reportData['post_type'] = $data['post_type'];
+                $reportData['post_id'] = $data['post_id'];                
                 $reportData['user_id'] = $user_id;
                 $reportData['description'] = $data['description'];
 
@@ -336,15 +334,14 @@ class PostController extends Controller
     {
         try {
             if ($request->post_type == "news") {
-                $validator = Validator::make($request->all(), [
-                    // 'post_type' => 'nullable|in:news,rebate',
+                $validator = Validator::make($request->all(), [                   
                     'post_description' => 'required',
                     'post_url.*' => 'nullable',
                     'post_id' => 'required'
                 ]);
             } else {
                 $validator = Validator::make($request->all(), [
-                    // 'post_type' => 'nullable|in:news,rebate',
+                  
                     'post_url.*' => 'required',
                     'post_description' => 'nullable',
                     'post_id' => 'required'

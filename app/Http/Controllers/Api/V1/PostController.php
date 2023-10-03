@@ -93,7 +93,7 @@ class PostController extends Controller
         try {
             $validator = Validator::make($request->all(), [
                 'post_search' => 'required',
-                'post_type' => 'required',
+                // 'post_type' => 'required',
             ]);
             if ($validator->fails()) {
                 return response()->json([
@@ -102,7 +102,7 @@ class PostController extends Controller
                     'data' => (object) [],
                 ]);
             }
-            $post_search = Post::where('post_title', $request->post_search)->where('post_type', $request->post_type)->where('status', 1)->with('user', 'post_images')->where('deleted_at', 0)->get();
+            $post_search = Post::where('post_title', $request->post_search)->where('status', 1)->with('user', 'post_images')->where('deleted_at', 0)->get();
             // dd($post_search);          
 
             return response()->json([

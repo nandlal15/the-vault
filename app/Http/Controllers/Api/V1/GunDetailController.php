@@ -407,7 +407,7 @@ class GunDetailController extends Controller
             $validator = Validator::make($request->all(), [
                 'transfer_email' => 'required|email',
                 'firearm_id' => 'required',
-                'type'=> 'required|in:sold,transfer'
+                'type' => 'required|in:sold,transfer'
             ]);
             if ($validator->fails()) {
                 return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
@@ -483,11 +483,12 @@ class GunDetailController extends Controller
     /**  firearm deleted revert function end  */
 
     /** firearm history function start */
-    public function getFirearmHistory(){
-        try{
+    public function getFirearmHistory()
+    {
+        try {
             $user = JWTAuth::parseToken()->authenticate();
-            $firearm_history = FirearmHistory::where('user_id',$user->id)
-            ->leftJoin->paginate(10);
+            $firearm_history = FirearmHistory::where('user_id', $user->id)
+                ->leftJoin->paginate(10);
 
 
         } catch (\Exception $e) {
@@ -500,6 +501,102 @@ class GunDetailController extends Controller
 
     }
     /**firearm history function end */
+
+    /** firearm filter function start */
+    public function firearmFilter(Request $request)
+    {
+        try {
+            
+            $query = GunDetail::where('status',1)->where('deleted_at',0)->with('firearm_images','firearm_accessories')->get();
+            if($request->category_id){
+                $query->where('firearm_category_id', $request->category_id);
+            }
+            if($request->menufacturer_id){
+                $query->where('menufacturer_id',$request->menufacturer_id);
+            }
+            if($request->model_name){
+                $query->where('model_name',$request->model_name);
+            }
+            if($request->firearm_condition){
+                $query->where('firearm_condition',$request->firearm_condition);
+            }
+            if($request->market_value){
+                if($request->market_value_status == 1){
+
+                    $query->where('firearm_market_value','<=', $request->market_value);
+                }else{
+
+                    $query->where('firearm_market_value', '>=', $request->market_value);
+                }
+               
+            }
+            if($request->firearm_cost){
+              if($request->cost_status == 1){
+
+                  $query->where('firearm_cost','<=', $request->firearm_cost);
+              }else{
+
+                  $query->where('firearm_cost', '>=', $request->firearm_cost);
+              }
+            }
+
+            $filters_firearm = $query->get();
+            // dd($filters_firearm);
+            return response()->json([
+                'status'=>true,
+                'message'=>'filter recored',
+                'data'=> $filters_firearm
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage(),
+                'data' => []
+            ]);
+        }
+
+    }
+    /** firearm filter function end */
+
+    /** user location function start */
+    public function locationNearByMe(Request $request){
+        try{
+            $validator = Validator::make($request->all(), [
+                'latitude' => 'required',
+                'longitude' => 'required',
+                
+            ]);
+            if ($validator->fails()) {
+                return response()->json(['status'=>false,'message'=> $validator->errors()->first()]);
+
+            }
+            $user_id = JWTAuth::parseToken()->authenticate()->id;
+            $users = User::where('id',$user_id)->where('status',1)->where('deleted_at',0)->update(['latitude'=>$request->latitude, 'longitude'=>$request->longitude]);
+            // $lat = $request->latitude;
+            // $long = $request->longitude;
+            // $query = User::where('status',1)->where('deleted_at',0)->whereNotNull('latitude')->where('longitude')->select('id','user_name','profile_picture',);
+
+            
+            return response()->json([
+                'status'=>true,
+                'message'=>'filter recored',
+                'data'=> $users
+            ]);
+
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage(),
+                'data' => []
+            ]);
+        }
+
+    }
+    /** user location function end */
+
+
 
 
 

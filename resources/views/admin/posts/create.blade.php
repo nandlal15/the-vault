@@ -22,7 +22,7 @@
                 <div class="card">
                     <div class="card-body">
                         <form method="POST" action="{{ route('admin.posts.store') }}" class="forms-sample"
-                            accept-charset="UTF-8" id="menufracturerform" enctype="multipart/form-data">
+                            accept-charset="UTF-8" id="postform" enctype="multipart/form-data">
                             @csrf
                             <div class="form-group">
                                 <label for="post_title">Post Title</label>
@@ -42,15 +42,15 @@
                             <div class="form-group">
                                 <label for="post_image">Post Images</label>
                                 <input type="file" class="form-control" 
-                                    id="post_image" placeholder="Post Description" name="post_image">
+                                    id="post_image[]" placeholder="Post Description" name="post_image" multipal>
                             </div>   
-                            <div class="form-group">
+                            <div class="form-group" style="margin-bottom:5px" id="url">
                                 <label for="post_url">url</label>
-                                <input type="text" class="form-control" 
-                                    id="post_url" placeholder="http://www.google.com/" name="post_url">
+                                <input type="text" class="form-control mt" 
+                                    id="post_url[]" placeholder="http://www.google.com" name="post_url">
                             </div>                                         
                             <div>
-                            <a href="" class="btn btn-primary mr-2" style="font-size:30px; margin-bottom:10px; padding:4px 12px">+</a>                              
+                            <a href="" class="btn btn-primary mr-2" style="font-size:30px; margin-bottom:30px; padding:4px 12px" id="new_url">+</a>                              
                            </div>
                             
                             
@@ -71,8 +71,42 @@
 @section('scripts')
     <script>
 
+// $('#new_url').on("click",function(e){
+//     e.preventDefault();
+//     let inputCounter = 1;
+//     const input = "<input type='text' class='form-control' placeholder = 'http://www.google.com' style='margin-top:10px;'> ";
+
+//     input.id = 'post_url' + inputCounter;    
     
-$(document).on( 'submit','#menufracturerform',function(e) {
+//     inputCounter++;
+//     console.log(input);
+//     $('#url').append(input);
+
+// });
+$(document).ready(function() {
+    // let inputCounter = 1; // Declare inputCounter outside of the click handler
+    
+    $('#new_url').on("click", function(e) {
+        e.preventDefault();
+        
+        const input = $("<input>")
+            .attr("type", "text")
+            .attr("class", "form-control")
+            .attr("placeholder", "http://www.google.com")
+            .attr("style", "margin-top:10px;")
+            // .attr("id", 'post_url' + inputCounter); // Set the ID
+        
+        // inputCounter++;
+        
+        console.log(input.prop("outerHTML")); // Log the HTML of the created input
+        
+        $('#url').append(input);
+    });
+});
+
+
+    
+$(document).on( 'submit','#postform',function(e) {
             e.preventDefault();           
            
         $.ajax({
@@ -121,50 +155,6 @@ $(document).on( 'submit','#menufracturerform',function(e) {
      });
     });
 
-
-        
-        // $(function() {
-
-        //     $('#categoryform').ajaxForm({
-        //         beforeSubmit: function() {
-        //             $(".error").remove();
-        //             disable("#submit-btn", true);
-        //             $("body").LoadingOverlay("show");
-        //         },
-        //         error: function(err) {
-        //             $("body").LoadingOverlay("hide");
-        //             handleError(err);
-        //             disable("#submit-btn", false);
-        //         },
-
-        //         success: function(response) {
-        //             disable("#submit-btn", false);
-        //             $("body").LoadingOverlay("hide");
-        //             if (response.status == 'true') {
-        //                 // $('#turn-up-error').html('');
-        //                 swal({
-        //                     title: response.message,
-        //                     icon: "success",
-        //                     dangerMode: false,
-        //                 }).then(function(isConfirm) {
-        //                     if (isConfirm) {}
-        //                 });
-        //                 window.location.href = response.redirect_url;
-
-        //             } else {
-        //                 // $('#turn-up-error').html('');
-        //                 swal({
-        //                     title: response.message,
-        //                     icon: "error",
-        //                     dangerMode: true,
-        //                 }).then(function(isConfirm) {
-        //                     if (isConfirm) {}
-        //                 });
-        //             }
-        //         }
-
-        //     });
-        // });
 
 
     </script>

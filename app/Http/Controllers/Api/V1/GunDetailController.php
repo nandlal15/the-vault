@@ -232,7 +232,7 @@ class GunDetailController extends Controller
                         $firearm_image->save();
                     }
                 }
-                $accessory_details['images']= FirearmImage::where('accessory_id',$accessory_details->id)->select('id','image','accessory_id')->get();
+                $accessory_details['images']= FirearmImage::where('user_id',$userId)->where('accessory_id',$accessory_details->id)->select('id','image','accessory_id')->get();
                 return response()->json([
                     'status' => true,
                     'message' => 'Firearms create successful.',

@@ -222,7 +222,7 @@ class GunDetailController extends Controller
                         $firearm_image = new FirearmImage();
                         if(isset($request->firearm_id)){
 
-                            $firearm_image->firearm_id = $request->firearm_id ?? '';
+                            $firearm_image->firearm_id = $request->firearm_id ? $request->firearm_id : '';
                         }
                         $firearm_image->accessory_id = $accessory_details->id;
                         $firearm_image->user_id = $userId;
@@ -236,7 +236,7 @@ class GunDetailController extends Controller
                         $firearm_image->save();
                     }
                 }
-                $accessory_details['images']= FirearmImage::where('user_id',$userId)->where('accessory_id',$accessory_details->id)->select('id','image','accessory_id')->get();
+                $accessory_details['images']= FirearmImage::where('user_id',$userId)->where('accessory_id',$accessory_details->id)->select('id','image','accessory_id','user_id')->get();
                 return response()->json([
                     'status' => true,
                     'message' => 'Firearms create successful.',

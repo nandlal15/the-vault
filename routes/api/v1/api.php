@@ -37,7 +37,7 @@ Route::group(['namespace' => 'Api'], function () {
         Route::post('resend-otp', [UserController::class, 'resendOtp']);
         Route::get("version-control", [HomeController::class, 'versionControl']);
         Route::get('get-category',[GunDetailController::class,'getCategory']);
-        Route::get('get-menufracturer',[GunDetailController::class,'getMenufracturer']);
+        Route::get('get-manufacturer',[GunDetailController::class,'getMenufracturer']);
 
 
     });

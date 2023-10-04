@@ -489,7 +489,7 @@ class GunDetailController extends Controller
         try {
             $user = JWTAuth::parseToken()->authenticate();
             $firearm_history = FirearmHistory::where('user_id', $user->id)
-                ->leftJoin->paginate(10);
+                ->paginate(10);
 
 
         } catch (\Exception $e) {

@@ -10,6 +10,7 @@ use App\Models\Menufracturer;
 use App\Models\FirearmImage;
 use App\Models\FirearmAccessory;
 use App\Models\FirearmHistory;
+use App\Models\User;
 use JWTAuth;
 use Validator;
 
@@ -42,7 +43,7 @@ class GunDetailController extends Controller
 
             }
 
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
         }
 
@@ -259,7 +260,7 @@ class GunDetailController extends Controller
                 ->where('deleted_at', 0)
                 ->select('firearms_detail.*') // Select all columns from firearms_detail and the image column from firearm_images
                 ->with('firearm_images')
-                ->orderBy('desc')
+                ->orderBy('id','desc')
                 ->paginate(10);
             $total_cost_value = $this->countGunValueCost($user_id);
             $guns['total_cost_value'] = $total_cost_value;
@@ -488,12 +489,35 @@ class GunDetailController extends Controller
     /**  firearm deleted revert function end  */
 
     /** firearm history function start */
-    public function getFirearmHistory()
+    public function getFirearmHistory(Request $request)
     {
         try {
+            $validator = Validator::make($request->all(),[
+                'type'=> 'required|in:delete,transfer'
+            ]);
+            if ($validator->fails()) {
+                return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
+            }
+            
             $user = JWTAuth::parseToken()->authenticate();
-            $firearm_history = FirearmHistory::where('user_id', $user->id)
-                ->paginate(10);
+
+            if($request->type == "delete"){
+
+                $firearm_history = GunDetail::where('user_id', $user->id)->where('deleted_at',1)
+                    ->paginate(10);
+                
+            }
+            else{
+                $firearm_history = FirearmHistory::where('user_id',$user->id)->paginate(10);
+            }
+
+            $firearm_history['user'] = User::where('user_id',$firearm_history->user_id)->select('id','user_name','profile_picture')->first();
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Firearm get successful.',
+                'data' => $firearm_history,
+            ]);
 
 
         } catch (\Exception $e) {

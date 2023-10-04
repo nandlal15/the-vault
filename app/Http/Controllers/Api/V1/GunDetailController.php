@@ -115,7 +115,7 @@ class GunDetailController extends Controller
                 $userId = JWTAuth::parseToken()->authenticate()->id;
                 $gun_details = GunDetail::where('user_id', $userId)->where('serial_number', $request->serial_number)->first();
                 if (!$gun_details && $gun_details == null && $gun_details == '') {
-                    
+
                     $gun_details = new GunDetail();
                     $gun_details->user_id = $userId;
                 }
@@ -147,7 +147,6 @@ class GunDetailController extends Controller
                     }
                 }
 
-
                 if (isset($request->accessory_id)) {
                     foreach ($request->accessory_id as $accessory) {
                         $accessory = FirearmAccessory::where('id', $accessory->id)->first();
@@ -156,11 +155,9 @@ class GunDetailController extends Controller
                     }
                 }
 
-
-
                 $gun_details = GunDetail::where('user_id', $userId)->where('deleted_at', 0)->get();
                 $gun_details['images'] = FirearmImage::where('user_id', $userId)->select('id', 'image')->get();
-                $gun_details['$accessory'] = FirearmAccessory::where('user_id', $userId)->get();
+                $gun_details['accessory'] = FirearmAccessory::where('user_id', $userId)->get();
                 $total_cost_value = $this->countGunValueCost($userId);
                 $gun_details['total_cost_value'] = $total_cost_value;
 
@@ -262,6 +259,7 @@ class GunDetailController extends Controller
                 ->where('deleted_at', 0)
                 ->select('firearms_detail.*') // Select all columns from firearms_detail and the image column from firearm_images
                 ->with('firearm_images')
+                ->orderBy('desc')
                 ->paginate(10);
             $total_cost_value = $this->countGunValueCost($user_id);
             $guns['total_cost_value'] = $total_cost_value;
@@ -568,6 +566,7 @@ class GunDetailController extends Controller
 
     /** user location function start */
     public function locationNearByMe(Request $request){
+
         try{
             $validator = Validator::make($request->all(), [
                 'latitude' => 'required',
@@ -603,7 +602,26 @@ class GunDetailController extends Controller
     }
     /** user location function end */
 
-    /** lookup vlue */
+    /** lookup value function start*/
+    public function lookupValue(){
+        try{
+
+            $lookup_value = 'https://www.guns.com/firearms ,https://www.gunmade.com/gun-prices/';
+            return response()->json([
+                'status' => true,
+                'message' => 'look up value url',
+                'data' => $lookup_value
+            ]);
+
+        }catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage(),
+                'data' => (object)[]
+            ]);
+        }
+    }
+    /** lookup value function start*/
 
 
 

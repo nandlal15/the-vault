@@ -545,7 +545,7 @@ class GunDetailController extends Controller
               }
             }
 
-            $filters_firearm = $query->get();
+            $filters_firearm = $query->orderBy('desc')->get();
             // dd($filters_firearm);
             return response()->json([
                 'status'=>true,
@@ -579,10 +579,7 @@ class GunDetailController extends Controller
             }
             $user_id = JWTAuth::parseToken()->authenticate()->id;
             $users = User::where('id',$user_id)->where('status',1)->where('deleted_at',0)->update(['latitude'=>$request->latitude, 'longitude'=>$request->longitude]);
-            // $lat = $request->latitude;
-            // $long = $request->longitude;
-            // $query = User::where('status',1)->where('deleted_at',0)->whereNotNull('latitude')->where('longitude')->select('id','user_name','profile_picture',);
-
+          
             
             return response()->json([
                 'status'=>true,

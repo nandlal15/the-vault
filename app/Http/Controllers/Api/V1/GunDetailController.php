@@ -606,7 +606,7 @@ class GunDetailController extends Controller
     public function lookupValue(){
         try{
 
-            $lookup_value = 'https://www.guns.com/firearms ,https://www.gunmade.com/gun-prices/';
+            $lookup_value = 'https://www.guns.com/firearms';
             return response()->json([
                 'status' => true,
                 'message' => 'look up value url',

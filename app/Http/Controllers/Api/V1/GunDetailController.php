@@ -114,39 +114,46 @@ class GunDetailController extends Controller
             } else {
 
                 $userId = JWTAuth::parseToken()->authenticate()->id;
-                $gun_details = GunDetail::where('user_id', $userId)->where('serial_number', $request->serial_number)->first();
+                $gun_details = GunDetail::where('user_id', $userId)->where('serial_number', $request->serial_number)->first();                
+
                 if (!$gun_details && $gun_details == null && $gun_details == '') {
 
                     $gun_details = new GunDetail();
                     $gun_details->user_id = $userId;
-                }
-
-                $gun_details->firearm_name = $request->firearm_name;
-                $gun_details->firearm_category_id = $request->firearm_category_id;
-                $gun_details->manufacturer_id = $request->menufacturer_id;
-                $gun_details->model_name = $request->model_name;
-                $gun_details->serial_number = $request->serial_number;
-                $gun_details->firearm_condition = $request->condition;
-                $gun_details->firearm_market_value = $request->firearm_market_value;
-                $gun_details->firearm_cost = $request->firearm_cost;
-                $gun_details->save();
-                if (!empty($request->image)) {
-
-                    foreach ($request->image as $images) {
-                        $firearm_image = new FirearmImage();
-                        $firearm_image->firearm_id = $gun_details->id;
-                        $firearm_image->user_id = $userId;
-
-                        if (isset($images)) {
-                            $image = $images;
-                            $imageName = time() . '.' . $image->extension();
-                            $image->move(public_path('/public/uploads/firearm_image/'), $imageName);
-
+                    $gun_details->firearm_name = $request->firearm_name;
+                    $gun_details->firearm_category_id = $request->firearm_category_id;
+                    $gun_details->manufacturer_id = $request->menufacturer_id;
+                    $gun_details->model_name = $request->model_name;
+                    $gun_details->serial_number = $request->serial_number;
+                    $gun_details->firearm_condition = $request->condition;
+                    $gun_details->firearm_market_value = $request->firearm_market_value;
+                    $gun_details->firearm_cost = $request->firearm_cost;
+                    $gun_details->save();
+                    if (!empty($request->image)) {
+    
+                        foreach ($request->image as $images) {
+                            $firearm_image = new FirearmImage();
+                            $firearm_image->firearm_id = $gun_details->id;
+                            $firearm_image->user_id = $userId;
+    
+                            if (isset($images)) {
+                                $image = $images;
+                                $imageName = time() . '.' . $image->extension();
+                                $image->move(public_path('/public/uploads/firearm_image/'), $imageName);
+    
+                            }
+                            $firearm_image->image = '/public/uploads/firearm_image/' . $imageName;
+                            $firearm_image->save();
                         }
-                        $firearm_image->image = '/public/uploads/firearm_image/' . $imageName;
-                        $firearm_image->save();
                     }
                 }
+                else{
+                    return response()->json([
+                        'status'=> false,
+                        'message'=>'serial number record already exists.'
+                    ]);
+                }
+
 
                 if (isset($request->accessory_id)) {
                     foreach ($request->accessory_id as $accessory) {
@@ -155,7 +162,15 @@ class GunDetailController extends Controller
                         $accessory->save();
                     }
                 }
-                
+                $gun_details = GunDetail::leftJoin('firearm_categories','firearm_categories.id','=','firearms_detail.firearm_category_id')
+                ->leftJoin('firearm_menufracturers','firearm_menufracturers.id','=','firearms_detail.manufacturer_id')
+                ->select(
+                    'firearm_categories.category_name',
+                    'firearm_categories.id as firearm_category_id',
+                    'firearms_detail.*',
+                    'firearm_menufracturers.id as manufacturer_id',
+                    'firearm_menufracturers.manufacturer_name'
+                )->where('user_id',$userId)->where('serial_number',$request->serial_number)->first();
                 $gun_details['images'] = FirearmImage::where('user_id', $userId)->where('firearm_id',$gun_details->id)->select('id', 'image')->get();
                 $gun_details['accessory'] = FirearmAccessory::where('user_id', $userId)->where('firearm_id',$gun_details->id)->get();
             

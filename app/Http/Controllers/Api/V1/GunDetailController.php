@@ -155,11 +155,7 @@ class GunDetailController extends Controller
                         $accessory->save();
                     }
                 }
-
-                $gun_details = GunDetail::where('user_id', $userId)->where('deleted_at', 0)->get();
-                $gun_details['images'] = FirearmImage::where('user_id', $userId)->select('id', 'image')->get();
-                $gun_details['accessory'] = FirearmAccessory::where('user_id', $userId)->get();
-            
+                $gun_details['images'] =  $firearm_image;
 
                 return response()->json([
                     'status' => true,
@@ -273,22 +269,8 @@ class GunDetailController extends Controller
                     'firearm_menufracturers.id as manufacturer_id',
                     'firearm_menufracturers.manufacturer_name'
                 )
-                ->paginate(10);
-                
-            //     $guns = GunDetail::where('user_id', $user_id)
-            //     ->where('deleted_at', 0)
-            //     ->with('firearm_images', 'firearm_accessories')
-            //     ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
-            //     ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
-            //     ->select(
-            //     'firearm_categories.category_name',
-            //     'firearm_categories.id as firearm_category_id',
-            //     'firearms_detail.*',
-            //     'firearm_menufracturers.id as manufacturer_id',
-            //     'firearm_menufracturers.manufacturer_name'
-            // )
-            // ->orderBy('firearms_detail.id', 'desc') // Specify the table alias or column name for ordering
-            // ->paginate(10);
+                ->paginate(10);          
+           
 
 
 

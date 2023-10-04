@@ -157,7 +157,7 @@ class GunDetailController extends Controller
                 }
                 
                 $gun_details['images'] = FirearmImage::where('user_id', $userId)->where('firearm_id',$gun_details->id)->select('id', 'image')->get();
-                $gun_details['accessory'] = FirearmAccessory::where('user_id', $userId)->where('firearm_id',$gun_details->firearm_id)->get();
+                $gun_details['accessory'] = FirearmAccessory::where('user_id', $userId)->where('firearm_id',$gun_details->id)->get();
             
 
                 return response()->json([

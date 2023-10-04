@@ -103,10 +103,9 @@ class GunDetailController extends Controller
                 'serial_number' => 'nullable',
                 'condition' => 'nullable',
                 'firearm_market_value ' => 'nullable',
-                'firearm_cost' => 'nullable',
-                'accessory' => 'required|in:0,1',
-                'accessory_id[]' => 'required',
-                'images[]'=>'required'
+                'firearm_cost' => 'nullable',                
+                'accessory_id' => 'nullable',
+                'images'=>'required'
 
             ]);
             if ($validator->fails()) {
@@ -600,6 +599,8 @@ class GunDetailController extends Controller
 
     }
     /** user location function end */
+
+    /** lookup vlue */
 
 
 

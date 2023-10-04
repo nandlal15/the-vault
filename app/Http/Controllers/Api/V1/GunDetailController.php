@@ -130,6 +130,7 @@ class GunDetailController extends Controller
                 $gun_details->firearm_market_value = $request->firearm_market_value;
                 $gun_details->firearm_cost = $request->firearm_cost;
                 $gun_details->save();
+                $firearm_image="";
                 if (!empty($request->image)) {
 
                     foreach ($request->image as $images) {

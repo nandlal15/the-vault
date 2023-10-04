@@ -261,9 +261,8 @@ class GunDetailController extends Controller
            
             $user_id = JWTAuth::parseToken()->authenticate()->id;
             $guns = GunDetail::where('user_id', $user_id)
-                ->where('deleted_at', 0)
-                ->select('firearms_detail.*') // Select all columns from firearms_detail and the image column from firearm_images
-                ->with('firearm_images')
+                ->where('deleted_at', 0)                
+                ->with('firearm_images','firearm_accessories')
                 ->orderBy('id','desc')
                 ->paginate(10);
             $total_cost_value = $this->countGunValueCost($user_id);
@@ -343,7 +342,7 @@ class GunDetailController extends Controller
             }
             $user_id = JWTAuth::parseToken()->authenticate()->id;
 
-            $view_gun = GunDetail::where('id', $request->gun_id)->where('user_id', $user_id)->where('deleted_at', 0)->with('firearm_images')->first();
+            $view_gun = GunDetail::where('id', $request->gun_id)->where('user_id', $user_id)->where('deleted_at', 0)->with('firearm_images','firearm_accessories')->first();
 
             if ($view_gun) {
                 return response()->json([

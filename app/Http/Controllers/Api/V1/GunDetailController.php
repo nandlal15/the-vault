@@ -115,7 +115,7 @@ class GunDetailController extends Controller
                 $userId = JWTAuth::parseToken()->authenticate()->id;
                 $gun_details = GunDetail::where('user_id', $userId)->where('serial_number', $request->serial_number)->first();
                 if (!$gun_details && $gun_details == null && $gun_details == '') {
-
+                    
                     $gun_details = new GunDetail();
                     $gun_details->user_id = $userId;
                 }

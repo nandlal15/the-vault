@@ -239,7 +239,7 @@ class GunDetailController extends Controller
                 $accessory_details['images']= FirearmImage::where('user_id',$userId)->where('accessory_id',$accessory_details->id)->select('id','image','accessory_id','user_id')->get();
                 return response()->json([
                     'status' => true,
-                    'message' => 'Firearms create successful.',
+                    'message' => 'Firearms accessory create successful.',
                     'data' => $accessory_details
                 ]);
 

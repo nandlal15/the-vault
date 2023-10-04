@@ -260,13 +260,28 @@ class GunDetailController extends Controller
         try {
 
             $user_id = JWTAuth::parseToken()->authenticate()->id;
-            $guns = GunDetail::where('user_id', $user_id)
+            // $guns = GunDetail::where('user_id', $user_id)
+            //     ->where('deleted_at', 0)
+            //     ->with('firearm_images', 'firearm_accessories')
+            //     ->orderBy('id', 'desc')
+            //     ->leftJoin('firearm_categories','firearm_categories.id','=','firearms_detail.firearm_category_id')
+            //     ->leftJoin('firearm_menufracturers','firearm_menufracturers.id','=','firearms_detail.manufacturer_id')
+            //     ->select('firearm_categories.category_name','firearm_categories.id','firearms_detail.*','firearm_menufracturers.id','firearm_menufracturers.manufacturer_name')
+            //     ->paginate(10);
+
+                $guns = GunDetail::where('user_id', $user_id)
                 ->where('deleted_at', 0)
                 ->with('firearm_images', 'firearm_accessories')
-                ->orderBy('id', 'desc')
-                ->leftJoin('firearm_categories','firearm_categories.id','=','firearms_detail.firearm_category_id')
-                ->leftJoin('firearm_menufracturers','firearm_menufracturers.id','=','firearms_detail.manufacturer_id')
-                ->select('firearm_categories.category_name','firearm_categories.id','firearms_detail.*','firearm_menufracturers.id','firearm_menufracturers.manufacturer_name')
+                ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
+                ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
+                ->select(
+                'firearm_categories.category_name',
+                'firearm_categories.id as category_id',
+                'firearms_detail.*',
+                'firearm_menufracturers.id as manufacturer_id',
+                'firearm_menufracturers.manufacturer_name'
+                )
+                ->orderBy('firearms_detail.id', 'desc') // Specify the table alias or column name for ordering
                 ->paginate(10);
 
 

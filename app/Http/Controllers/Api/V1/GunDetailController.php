@@ -220,6 +220,10 @@ class GunDetailController extends Controller
 
                     foreach ($request->image as $images) {
                         $firearm_image = new FirearmImage();
+                        if(isset($request->firearm_id)){
+
+                            $firearm_image->firearm_id = $request->firearm_id ?? '';
+                        }
                         $firearm_image->accessory_id = $accessory_details->id;
                         $firearm_image->user_id = $userId;
 

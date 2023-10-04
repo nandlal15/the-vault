@@ -130,7 +130,6 @@ class GunDetailController extends Controller
                 $gun_details->firearm_market_value = $request->firearm_market_value;
                 $gun_details->firearm_cost = $request->firearm_cost;
                 $gun_details->save();
-                $firearm_image="";
                 if (!empty($request->image)) {
 
                     foreach ($request->image as $images) {
@@ -156,7 +155,10 @@ class GunDetailController extends Controller
                         $accessory->save();
                     }
                 }
-                $gun_details['images'] =  $firearm_image;
+                
+                $gun_details['images'] = FirearmImage::where('user_id', $userId)->select('id', 'image')->get();
+                $gun_details['accessory'] = FirearmAccessory::where('user_id', $userId)->get();
+            
 
                 return response()->json([
                     'status' => true,

@@ -194,7 +194,8 @@ class GunDetailController extends Controller
                 'condition' => 'nullable',
                 'market_value ' => 'nullable',
                 'cost' => 'nullable',
-                'image[]' => 'nullable'
+                'images[]' => 'nullable',
+                'firearm_id'=>'nullable'
 
             ]);
             if ($validator->fails()) {
@@ -203,11 +204,14 @@ class GunDetailController extends Controller
 
                 $userId = JWTAuth::parseToken()->authenticate()->id;
 
-
                 $accessory_details = new FirearmAccessory();
+                if(isset($request->firearm_id)){
+                    $accessory_details->firearm_id = $request->firearm_id;
+                }
+                
                 $accessory_details->user_id = $userId;
                 $accessory_details->name = $request->name;
-                $accessory_details->menufacturer_id = $request->menufacturer_id;
+                $accessory_details->manufacturer_id = $request->menufacturer_id;
                 $accessory_details->model_name = $request->model_name;
                 $accessory_details->accessory_condition = $request->condition;
                 $accessory_details->market_value = $request->market_value;
@@ -225,7 +229,6 @@ class GunDetailController extends Controller
                             $image = $images;
                             $imageName = time() . '.' . $image->extension();
                             $image->move(public_path('/public/uploads/firearm_image/'), $imageName);
-
                         }
                         $firearm_image->image = '/public/uploads/firearm_image/' . $imageName;
                         $firearm_image->save();

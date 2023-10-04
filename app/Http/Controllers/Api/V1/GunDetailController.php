@@ -106,7 +106,7 @@ class GunDetailController extends Controller
                 'firearm_market_value ' => 'nullable',
                 'firearm_cost' => 'nullable',
                 'accessory_id' => 'nullable',
-                'images[]' => 'nullable'
+                'images' => 'nullable'
 
             ]);
             if ($validator->fails()) {
@@ -149,10 +149,13 @@ class GunDetailController extends Controller
                         }
                     }
                 } else {
-                    return response()->json([
-                        'status' => false,
-                        'message' => 'serial number record already exists.'
-                    ]);
+                    if(isset($request->serial_number) && !empty($request->serial_number)){
+
+                        return response()->json([
+                            'status' => false,
+                            'message' => 'serial number record already exists.'
+                        ]);
+                    }
                 }
 
 
@@ -252,7 +255,7 @@ class GunDetailController extends Controller
                 $accessory_details = FirearmAccessory::leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearm_accessories.manufacturer_id')->select('firearm_accessories.*', 'firearm_menufracturers.manufacturer_name')->where('user_id', $userId)->latest()->first();
 
                 $accessory_details['images'] = FirearmImage::where('user_id', $userId)->where('accessory_id', $accessory_details->id)->select('id', 'image', 'accessory_id', 'user_id')->get();
-                
+
                 return response()->json([
                     'status' => true,
                     'message' => 'Firearms accessory create successful.',
@@ -556,6 +559,7 @@ class GunDetailController extends Controller
             }
 
             $firearm_history['user'] = User::where('user_id', $firearm_history->user_id)->select('id', 'user_name', 'profile_picture')->first();
+            // $firearm_history['transfer_user']=User::where();
 
             return response()->json([
                 'status' => true,

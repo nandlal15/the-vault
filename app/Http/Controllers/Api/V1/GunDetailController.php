@@ -106,7 +106,7 @@ class GunDetailController extends Controller
                 'firearm_market_value ' => 'nullable',
                 'firearm_cost' => 'nullable',
                 'accessory_id' => 'nullable',
-                'images' => 'required'
+                'images[]' => 'nullable'
 
             ]);
             if ($validator->fails()) {
@@ -129,21 +129,23 @@ class GunDetailController extends Controller
                     $gun_details->firearm_market_value = $request->firearm_market_value;
                     $gun_details->firearm_cost = $request->firearm_cost;
                     $gun_details->save();
-                    if (!empty($request->image)) {
-    
-                        foreach ($request->image as $images) {
+                    if (!empty($request->images)) {  
+                        foreach ($request->images as $images) {
+                            // dd('hello');  
+                            
                             $firearm_image = new FirearmImage();
                             $firearm_image->firearm_id = $gun_details->id;
                             $firearm_image->user_id = $userId;
-    
+                            
                             if (isset($images)) {
                                 $image = $images;
                                 $imageName = time() . '.' . $image->extension();
                                 $image->move(public_path('/public/uploads/firearm_image/'), $imageName);
-    
+                                
                             }
                             $firearm_image->image = '/public/uploads/firearm_image/' . $imageName;
                             $firearm_image->save();
+                            // dd($firearm_image);
                         }
                     }
                 }
@@ -165,13 +167,12 @@ class GunDetailController extends Controller
                 $gun_details = GunDetail::leftJoin('firearm_categories','firearm_categories.id','=','firearms_detail.firearm_category_id')
                 ->leftJoin('firearm_menufracturers','firearm_menufracturers.id','=','firearms_detail.manufacturer_id')
                 ->select(
-                    'firearm_categories.category_name',
-                    'firearm_categories.id as firearm_category_id',
-                    'firearms_detail.*',
-                    'firearm_menufracturers.id as manufacturer_id',
-                    'firearm_menufracturers.manufacturer_name'
+                    'firearm_categories.category_name',                   
+                    'firearm_menufracturers.manufacturer_name',
+                    'firearms_detail.*',                    
                 )->where('user_id',$userId)->where('serial_number',$request->serial_number)->first();
                 $gun_details['images'] = FirearmImage::where('user_id', $userId)->where('firearm_id',$gun_details->id)->select('id', 'image')->get();
+                
                 $gun_details['accessory'] = FirearmAccessory::where('user_id', $userId)->where('firearm_id',$gun_details->id)->get();
             
 

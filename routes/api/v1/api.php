@@ -88,11 +88,4 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
     Route::post('delete-firearm-revert',[GunDetailController::class,'firearmDeletedRevert']);
     Route::post('firearm-filter',[GunDetailController::class,'firearmFilter']);
 
-    
-    
-
-
-   
-
-
 });

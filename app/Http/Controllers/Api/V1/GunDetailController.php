@@ -56,7 +56,7 @@ class GunDetailController extends Controller
             $category = GunCategory::where('status', '1')->get();
             return response()->json([
                 'status' => true,
-                'message' => "Category list.",
+                'message' => "category list.",
                 'data' => $category
             ]);
 
@@ -77,7 +77,7 @@ class GunDetailController extends Controller
             $category = Menufracturer::where('status', '1')->get();
             return response()->json([
                 'status' => true,
-                'message' => "Menufracturer list.",
+                'message' => "manufacturer list.",
                 'data' => $category
             ]);
 
@@ -105,7 +105,8 @@ class GunDetailController extends Controller
                 'firearm_market_value ' => 'nullable',
                 'firearm_cost' => 'nullable',
                 'accessory' => 'required|in:0,1',
-                'accessory_id[]' => 'required'
+                'accessory_id[]' => 'required',
+                'images[]'=>'required'
 
             ]);
             if ($validator->fails()) {
@@ -253,6 +254,7 @@ class GunDetailController extends Controller
     public function getSaveGuns(Request $request)
     {
         try {
+           
             $user_id = JWTAuth::parseToken()->authenticate()->id;
             $guns = GunDetail::where('user_id', $user_id)
                 ->where('deleted_at', 0)
@@ -382,11 +384,13 @@ class GunDetailController extends Controller
                 'total_cost' => $total_cost,
             ];
 
-            return response()->json([
-                'status' => true,
-                'message' => 'firearm cost and value get successfully.',
-                'data' => $firearm_value
-            ]);
+            return $firearm_value;
+
+            // return response()->json([
+            //     'status' => true,
+            //     'message' => 'firearm cost and value get successfully.',
+            //     'data' => $firearm_value
+            // ]);
 
         } catch (\Exception $e) {
             return response()->json([

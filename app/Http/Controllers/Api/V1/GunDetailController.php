@@ -204,7 +204,7 @@ class GunDetailController extends Controller
 
                 $accessory_details = new FirearmAccessory();
                 if(isset($request->firearm_id)){
-                    $accessory_details->firearm_id = $request->firearm_id;
+                    $accessory_details->firearm_id = $request->firearm_id ? $request->firearm_id:'';
                 }
                 
                 $accessory_details->user_id = $userId;

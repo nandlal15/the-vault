@@ -159,8 +159,7 @@ class GunDetailController extends Controller
                 $gun_details = GunDetail::where('user_id', $userId)->where('deleted_at', 0)->get();
                 $gun_details['images'] = FirearmImage::where('user_id', $userId)->select('id', 'image')->get();
                 $gun_details['accessory'] = FirearmAccessory::where('user_id', $userId)->get();
-                $total_cost_value = $this->countGunValueCost($userId);
-                $gun_details['total_cost_value'] = $total_cost_value;
+            
 
                 return response()->json([
                     'status' => true,

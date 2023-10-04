@@ -264,12 +264,7 @@ class GunDetailController extends Controller
                 ->where('deleted_at', 0)                
                 ->with('firearm_images','firearm_accessories')
                 ->orderBy('id','desc')
-                ->paginate(10);
-                
-
-            // $total_cost_value = $this->countGunValueCost($user_id); // cost and value get 
-
-            // $guns['total_cost_value'] = $total_cost_value;
+                ->paginate(10);            
 
             return response()->json([
                 'status' => true,
@@ -373,10 +368,10 @@ class GunDetailController extends Controller
     /** gun detail view user function start */
 
     /** count user cost and value function start */
-    public function countGunValueCost($user_id)
+    public function countGunValueCost(Request $request)
     {
         try {
-            // $user_id = JWTAuth::parseToken()->authenticate()->id;
+            $user_id = JWTAuth::parseToken()->authenticate()->id;
             $gun_value = GunDetail::where('user_id', $user_id)->where('deleted_at', 0)->select('firearm_market_value', 'firearm_cost')->get();
 
             $total_value = 0;
@@ -391,13 +386,13 @@ class GunDetailController extends Controller
                 'total_cost' => $total_cost,
             ];
 
-            return $firearm_value;
+            // return $firearm_value;
 
-            // return response()->json([
-            //     'status' => true,
-            //     'message' => 'firearm cost and value get successfully.',
-            //     'data' => $firearm_value
-            // ]);
+            return response()->json([
+                'status' => true,
+                'message' => 'firearm cost and value get successfully.',
+                'data' => $firearm_value
+            ]);
 
         } catch (\Exception $e) {
             return response()->json([

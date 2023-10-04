@@ -265,8 +265,11 @@ class GunDetailController extends Controller
                 ->with('firearm_images','firearm_accessories')
                 ->orderBy('id','desc')
                 ->paginate(10);
-            $total_cost_value = $this->countGunValueCost($user_id);
-            $guns['total_cost_value'] = $total_cost_value;
+                
+
+            // $total_cost_value = $this->countGunValueCost($user_id); // cost and value get 
+
+            // $guns['total_cost_value'] = $total_cost_value;
 
             return response()->json([
                 'status' => true,

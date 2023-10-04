@@ -267,8 +267,29 @@ class GunDetailController extends Controller
                 ->orderBy('id', 'desc')
                 ->leftJoin('firearm_categories','firearm_categories.id','=','firearms_detail.firearm_category_id')
                 ->leftJoin('firearm_menufracturers','firearm_menufracturers.id','=','firearms_detail.manufacturer_id')
-                ->select('firearm_categories.category_name','firearm_categories.id','firearm_menufracturers.id','firearm_menufracturers.manufacturer_name','firearms_detail.*',)
-                ->paginate(10);          
+                ->select(
+                    'firearm_categories.category_name',
+                    'firearm_categories.id as firearm_category_id',
+                    'firearms_detail.*',
+                    'firearm_menufracturers.id as manufacturer_id',
+                    'firearm_menufracturers.manufacturer_name'
+                )
+                ->paginate(10);
+                
+            //     $guns = GunDetail::where('user_id', $user_id)
+            //     ->where('deleted_at', 0)
+            //     ->with('firearm_images', 'firearm_accessories')
+            //     ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
+            //     ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
+            //     ->select(
+            //     'firearm_categories.category_name',
+            //     'firearm_categories.id as firearm_category_id',
+            //     'firearms_detail.*',
+            //     'firearm_menufracturers.id as manufacturer_id',
+            //     'firearm_menufracturers.manufacturer_name'
+            // )
+            // ->orderBy('firearms_detail.id', 'desc') // Specify the table alias or column name for ordering
+            // ->paginate(10);
 
 
 

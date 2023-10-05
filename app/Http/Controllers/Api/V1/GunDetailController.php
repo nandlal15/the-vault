@@ -101,7 +101,8 @@ class GunDetailController extends Controller
                 'firearm_category_id' => 'required',
                 'menufacturer_id' => 'nullable',
                 'model_name' => 'nullable',
-                'serial_number' => 'nullable|unique:firearms_detail,serial_number',
+                // 'serial_number' => 'nullable|unique:firearms_detail,serial_number',
+                'serial_number' => 'nullable',
                 'condition' => 'nullable',
                 'firearm_market_value ' => 'nullable',
                 'firearm_cost' => 'nullable',
@@ -148,18 +149,23 @@ class GunDetailController extends Controller
                             // dd($firearm_image);
                         }
                     }
-                    if (isset($request->accessory_id)) {                      
-                     
-                        foreach ($request->accessory_id as $accessory) {                           
-                           
-                            $accessory = FirearmAccessory::where('id',$accessory)->first();                          
-                            $accessory->firearm_id = $gun_details->id;
-                            $accessory->save();
+                        if (isset($request->accessory_id)) {   
+
+                            
+                            foreach ($request->accessory_id as $accessory) {                         
+                                
+                                $accessory = FirearmAccessory::find($accessory);                         
+                              
+                                if ($accessory) {
+                                    $accessory->firearm_id = $gun_details->id;
+                                    $accessory->save();
+                                }
+                            }
                         }
-                    }
 
 
-                } else {
+                }
+                 else {
                     if(isset($request->serial_number) && !empty($request->serial_number)){
 
                         return response()->json([
@@ -169,7 +175,6 @@ class GunDetailController extends Controller
                     }
                 }
 
-
                 $gun_details = GunDetail::leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
                     ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
                     ->select(
@@ -178,10 +183,10 @@ class GunDetailController extends Controller
                         'firearms_detail.*',
                     )->where('user_id', $userId)->where('serial_number', $request->serial_number)->first();
 
-                $gun_details['images'] = FirearmImage::where('user_id', $userId)->where('firearm_id', $gun_details->id)->select('id', 'image')->get();
+                $gun_details['images'] = FirearmImage::where('user_id', $userId)->where('firearm_id', $gun_details->id)->select('id', 'image')->get();   
+                        
 
-                $gun_details['accessory'] = FirearmAccessory::where('user_id', $userId)->where('firearm_id', $gun_details->id)->get();
-
+                $gun_details['accessory'] = FirearmAccessory::where('user_id',$userId)->where('firearm_id',$gun_details->id)->get();               
 
                 return response()->json([
                     'status' => true,

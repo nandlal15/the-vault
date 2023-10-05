@@ -29,7 +29,7 @@ Deploy:
       # - php artisan vendor:publish --tag=datatables
       # - php artisan vendor:publish --provider="Intervention\Image\ImageServiceProviderLaravelRecent"
       # - composer dump-autoload
-       - php artisan optimize:clear
+        - php artisan optimize:clear
 
       #- cd /var/www/dev9server.com/public_html/stayin/chat
       #- npm install

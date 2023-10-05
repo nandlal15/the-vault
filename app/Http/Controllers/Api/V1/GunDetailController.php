@@ -760,7 +760,7 @@ class GunDetailController extends Controller
                     
                         foreach ($request->file('images') as $index => $image) {
                             $imageName = time() . '.' . $image->getClientOriginalExtension();
-                            $image->move(public_path('/public/uploads/firearm_image/'), $imageName);
+                            $image->move(public_path('/uploads/firearm_image/'), $imageName);
                     
                             if ($index < count($firearmsImages)) {
                                 $firearmsImage = $firearmsImages[$index];
@@ -856,7 +856,7 @@ class GunDetailController extends Controller
                     
                         foreach ($request->file('images') as $index => $image) {
                             $imageName = time() . '.' . $image->getClientOriginalExtension();
-                            $image->move(public_path('/public/uploads/firearm_image/'), $imageName);
+                            $image->move(public_path('/uploads/firearm_image/'), $imageName);
                     
                             if ($index < count($firearm_image)) {
                                 $firearm_image = $firearm_image[$index];
@@ -872,17 +872,17 @@ class GunDetailController extends Controller
                         }
                     }
 
+                    $accessory_details = FirearmAccessory::leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearm_accessories.manufacturer_id')->select('firearm_accessories.*', 'firearm_menufracturers.manufacturer_name')->where('user_id', $userId)->first();
+    
+                    $accessory_details['images'] = FirearmImage::where('user_id', $userId)->where('accessory_id', $accessory_details->id)->select('id', 'image', 'accessory_id', 'user_id')->get();
+    
+                    return response()->json([
+                        'status' => true,
+                        'message' => 'Firearms accessory updated successful.',
+                        'data' => $accessory_details
+                    ]);
                 }          
 
-                $accessory_details = FirearmAccessory::leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearm_accessories.manufacturer_id')->select('firearm_accessories.*', 'firearm_menufracturers.manufacturer_name')->where('user_id', $userId)->latest()->first();
-
-                $accessory_details['images'] = FirearmImage::where('user_id', $userId)->where('accessory_id', $accessory_details->id)->select('id', 'image', 'accessory_id', 'user_id')->get();
-
-                return response()->json([
-                    'status' => true,
-                    'message' => 'Firearms accessory updated successful.',
-                    'data' => $accessory_details
-                ]);
 
             }
         } catch (\Exception $e) {

@@ -78,16 +78,19 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
 
     /**Category route */
     Route::post('search',[GunDetailController::class,'search']);
-    Route::post('create-firearms',[GunDetailController::class,'gunDetailCreate']);
+    Route::post('create-firearms',[GunDetailController::class,'firearmsCreate']);
     Route::get('get-firearms',[GunDetailController::class,'getSaveGuns']);
     Route::post('delete-firearms',[GunDetailController::class,'gunDelete']);
+    Route::post('delete-accessory',[GunDetailController::class,'accessoryDelete']);
     Route::post('view-firearms',[GunDetailController::class,'viewGun']);
-    Route::post('accessory',[GunDetailController::class,'firearmAccessories']);
+    Route::post('accessory-create',[GunDetailController::class,'firearmAccessories']);
     Route::post('transfer-firearms',[GunDetailController::class,'firearmTransfer']);
     Route::any('get-cost-value',[GunDetailController::class,'countGunValueCost']);
     Route::any('get-history',[GunDetailController::class,'getFirearmHistory']);
     Route::post('delete-firearm-revert',[GunDetailController::class,'firearmDeletedRevert']);
     Route::post('firearm-filter',[GunDetailController::class,'firearmFilter']);
+    Route::post('firearm-update',[GunDetailController::class,'fireamUpdate']);
+    Route::post('accessory-update',[GunDetailController::class,'accessoryUpdate']);
 
     Route::any('lookup-value',[GunDetailController::class,'lookupValue']);
 

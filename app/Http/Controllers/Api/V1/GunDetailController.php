@@ -148,9 +148,11 @@ class GunDetailController extends Controller
                             // dd($firearm_image);
                         }
                     }
-                    if (isset($request->accessory_id)) {
-                        foreach ($request->accessory_id as $accessory) {
-                            $accessory = FirearmAccessory::where('id', $accessory->id)->first();
+                    if (isset($request->accessory_id)) {                      
+                     
+                        foreach ($request->accessory_id as $accessory) {                           
+                           
+                            $accessory = FirearmAccessory::where('id',$accessory)->first();                          
                             $accessory->firearm_id = $gun_details->id;
                             $accessory->save();
                         }
@@ -748,27 +750,31 @@ class GunDetailController extends Controller
                     $gun_details->firearm_cost = $request->firearm_cost;
                     $gun_details->save();
                       
+                   
+
                     if ($request->hasFile('images')) {
-                        $firearmsImages = FirearmImage::where('user_id',$userId)->where('firearm_id',$request->firearm_id)->where('accessory_id',null)->get();
-                        if(isset($firearmsImages)){
-                            dd($firearmsImages->toArray());
-                            
-                            foreach ($request->images as $image) {
-                                
-                               
-                                $firearmsImages->firearm_id = $gun_details->id;
-                                $firearmsImages->user_id = $userId;
-                                if (isset($images)) {
-                                    $image = $images;
-                                    $imageName = time() . '.' . $image->extension();
-                                    $image->move(public_path('/public/uploads/firearm_image/'), $imageName);
-    
-                                }
-                                $firearmsImages->image = '/public/uploads/firearm_image/' . $imageName;
-                                $firearmsImages->save();                            
+                        $firearmsImages = FirearmImage::where('user_id', $userId)
+                            ->where('firearm_id', $request->firearm_id)
+                            ->where('accessory_id', null)
+                            ->get();
+                    
+                        foreach ($request->file('images') as $index => $image) {
+                            $imageName = time() . '.' . $image->getClientOriginalExtension();
+                            $image->move(public_path('/public/uploads/firearm_image/'), $imageName);
+                    
+                            if ($index < count($firearmsImages)) {
+                                $firearmsImage = $firearmsImages[$index];
+                                $firearmsImage->image = '/public/uploads/firearm_image/' . $imageName;
+                                $firearmsImage->save();
+                            } else {
+                                $firearmsImage = new FirearmImage;
+                                $firearmsImage->user_id = $userId;
+                                $firearmsImage->firearm_id = $request->firearm_id;
+                                $firearmsImage->image = '/public/uploads/firearm_image/' . $imageName;
+                                $firearmsImage->save();
                             }
                         }
-                    } 
+                    }
                 
                 } 
 

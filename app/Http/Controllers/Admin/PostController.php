@@ -110,10 +110,6 @@ class PostController extends Controller
             ['name' => $title, 'relation' => 'Current', 'url' => '']
         ];
 
-        // $post = Post::where('posts.id', $id)
-        // ->leftJoin('post_images', 'post_images.post_id', '=', 'posts.id')
-        // ->select('posts.*', 'post_images.images')
-        // ->get()->toArray();
         $post=Post::find($id);
         $post_images = PostImage::where('post_id',$id)->get();
         // dd($post_images);       

@@ -32,7 +32,7 @@
                                 <thead>
                                     <tr>
                                         <th>#</th>
-                                        <th>Menufracturer Name</th>                               
+                                        <th>Manufacturer Name</th>                               
                                         <th>Status</th>
                                         <th>Action</th>
                                     </tr>
@@ -83,7 +83,7 @@
                     searchable: false
                 },
                 {
-                    data: 'menufracturer_name'
+                    data: 'manufacturer_name'
                 },
                
                 {

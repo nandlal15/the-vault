@@ -135,7 +135,8 @@ class GunDetailController extends Controller
                     $gun_details->save();
 
                     if ($request->hasFile('images')) {
-                        foreach ($request->images as $images) {
+                        $images = json_decode($request->images);
+                        foreach ($images as $images) {
                             $firearm_image = new FirearmImage();
 
                             $firearm_image->firearm_id = $gun_details->id;
@@ -188,7 +189,7 @@ class GunDetailController extends Controller
                 $gun_details['images'] = FirearmImage::where('user_id', $userId)->where('firearm_id', $gun_details->id)->select('id', 'image')->get();
 
 
-                $gun_details['accessory'] = FirearmAccessory::where('user_id', $userId)->where('firearm_id', $gun_details->id)->get();
+                $gun_details['accessory'] = FirearmAccessory::where('user_id', $userId)->where('firearm_id', $gun_details->id)->with('accessories_menufracturers')->get();
 
                 return response()->json([
                     'status' => true,

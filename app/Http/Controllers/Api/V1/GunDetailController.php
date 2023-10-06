@@ -258,7 +258,7 @@ class GunDetailController extends Controller
 
                         if (isset($images)) {
                             $image = $images;
-                            $imageName = time() . '.' . $image->getClientOriginalExtension();
+                            $imageName = time(). rand(111111,999999) . '.' . $image->getClientOriginalExtension();
                             $image->move(public_path('/uploads/firearm_image/'), $imageName);
                         }
                         $firearm_image->image = '/public/uploads/firearm_image/' . $imageName;

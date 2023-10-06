@@ -56,11 +56,9 @@ class PostController extends Controller
 
     /** Category Store function Start */
     public function store(Request $request)
-    {
-
-        // print_r($request->all());die;
+    {       
         try {
-            // dd($request->all());
+           echo "<pre>"; print_r($request->all());die;
 
             $validator = Validator::make($request->all(), [
                 'post_title' => 'required',
@@ -70,7 +68,7 @@ class PostController extends Controller
                 ''
 
             ]);
-            dd($request->all());
+           
             if ($validator->fails()) {
                 $errors = $validator->errors();
                 return back()->withErrors($errors)->withInput();

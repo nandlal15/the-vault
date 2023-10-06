@@ -13,6 +13,7 @@ use App\Models\FirearmHistory;
 use App\Models\User;
 use JWTAuth;
 use Validator;
+use App\Models\ApiLog;
 
 
 class GunDetailController extends Controller

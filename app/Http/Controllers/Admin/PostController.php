@@ -58,7 +58,7 @@ class PostController extends Controller
     public function store(Request $request)
     {
 
-        print_r($request->all());die;
+        // print_r($request->all());die;
         try {
             // dd($request->all());
 

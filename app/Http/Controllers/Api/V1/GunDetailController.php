@@ -135,8 +135,8 @@ class GunDetailController extends Controller
                     $gun_details->save();
 
                     if ($request->hasFile('images')) {
-                        $images = json_decode($request->images);
-                        foreach ($images as $images) {
+                        // $images = json_decode($request->images);
+                        foreach ($request->images as $images) {
                             $firearm_image = new FirearmImage();
 
                             $firearm_image->firearm_id = $gun_details->id;

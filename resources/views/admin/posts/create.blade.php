@@ -69,8 +69,8 @@
     $(document).ready(function () {
 
         
+        let count = 2;
         $('#new_url').on("click", function (e) {
-            let count = 2;
             e.preventDefault();
             if(count > 5){
                 alert("Only 5 textboxes allow");
@@ -80,12 +80,12 @@
                 
                 const input = $("<input>")
                     .attr("type", "text")
-                    .attr('name','post_url[]')
-                    // .attr('id','post_url'+ count +[])
+                    .attr('name','post_url[]')                  
                     .attr("class", "form-control")
                     .attr("placeholder", "http://www.google.com")
                     .attr("style", "margin-top:10px;")          
                     $('#url').append(input);
+                    count++;
             }
             
         });

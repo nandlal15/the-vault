@@ -143,7 +143,7 @@ class GunDetailController extends Controller
 
                             if (isset($images)) {
                                 $image = $images;
-                                $imageName = time() . '.' . $image->getClientOriginalExtension();
+                                $imageName = time() . rand(111111, 999999) . '.' . $image->getClientOriginalExtension();
                                 $image->move(public_path('/uploads/firearm_image/'), $imageName);
 
                             }
@@ -513,7 +513,7 @@ class GunDetailController extends Controller
     public function firearmDeletedRevert(Request $request)
     {
         try {
-            
+
             $user_id = JWTAuth::parseToken()->authenticate()->id;
             $firearm = GunDetail::where('user_id', $user_id)->where('id', $request->firearm_id)->first();
             $firearm->deleted_at = 0;

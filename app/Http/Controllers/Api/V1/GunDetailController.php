@@ -34,8 +34,8 @@ class GunDetailController extends Controller
                     'data' => (object) []
                 ]);
             } else {
-
-                $firearms = GunDetail::where('firearm_category_id', 'like', '%' . $data['search'] . '%')->orWhere('model_name', 'like', '%' . $data['search'] . '%')->orWhere('firearm_name', 'like', '%' . $data['search'] . '%')->where('deleted_at', 0)->with('firearm_images')->leftJoin('firearm_categories', 'firearm_categories.id', 'firearms_detail.firearm_category_id')->select('firearm_categories.category_name', 'firearms_detail.*')->get();
+                $search_category = GunCategory::where('category_name',$request->search)->first();
+                $firearms = GunDetail::where('firearm_category_id', 'like', '%' . $search_category->id. '%')->orWhere('model_name', 'like', '%' . $data['search'] . '%')->orWhere('firearm_name', 'like', '%' . $data['search'] . '%')->where('deleted_at', 0)->with('firearm_images')->leftJoin('firearm_categories', 'firearm_categories.id', 'firearms_detail.firearm_category_id')->select('firearm_categories.category_name', 'firearms_detail.*')->get();
 
                 return response()->json([
                     'status' => true,
@@ -296,7 +296,6 @@ class GunDetailController extends Controller
     public function getSaveGuns(Request $request)
     {
         try {
-
             $user_id = JWTAuth::parseToken()->authenticate()->id;
 
             $guns = GunDetail::where('user_id', $user_id)

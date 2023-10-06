@@ -42,8 +42,7 @@
             </div>
             <div class="form-group" style="margin-bottom:5px" id="url">
                 <label for="post_url">url</label>
-                <input type="text" class="form-control mt" id="post_url" placeholder="http://www.google.com"
-                    name="post_url[]">
+                <input type="text" class="form-control mt" id="post_url" placeholder="http://www.google.com" name="post_url[]">
             </div>
             <div>
                 <a href="" class="btn btn-primary mr-2" style="font-size:30px; margin-bottom:30px; padding:4px 12px"
@@ -69,32 +68,34 @@
 
     $(document).ready(function () {
 
-        let count = 1;
+        
         $('#new_url').on("click", function (e) {
+            let count = 2;
             e.preventDefault();
-            const input = $("<input>")
-                .attr("type", "text")
-                .attr('id','post_url'+ count +[])
-                .attr("class", "form-control")
-                .attr("placeholder", "http://www.google.com")
-                .attr("style", "margin-top:10px;")          
-                $('#url').append(input);
-                count++;    
+            if(count > 5){
+                alert("Only 5 textboxes allow");
+                return false;
+            }else{
+                console.log(count);
+                
+                const input = $("<input>")
+                    .attr("type", "text")
+                    .attr('name','post_url[]')
+                    // .attr('id','post_url'+ count +[])
+                    .attr("class", "form-control")
+                    .attr("placeholder", "http://www.google.com")
+                    .attr("style", "margin-top:10px;")          
+                    $('#url').append(input);
+            }
+            
         });
     });
 
     $(document).on('submit', '#postform', function (e) {
         e.preventDefault();     
         //  console.log('hello');
-        let urls = $(each($('#url')[0]),function(index, url){
-            form_data.append('url[]')
-        })
-        var form_data = new FormData(this);
-
-          // Read selected files
-          $.each($('#post_image')[0].files, function(index, file) {
-            form_data.append('post_image[]', file);
-        });
+       
+        var form_data = new FormData(this);      
        
         $.ajax({
             type: "POST",

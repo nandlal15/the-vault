@@ -37,13 +37,13 @@
             </div>
             <div class="form-group">
                 <label for="post_image">Post Images</label>
-                <input type="file" class="form-control" id="post_image[]" placeholder="Post Description" name="post_image"
+                <input type="file" class="form-control" id="post_image" placeholder="Post Description" name="post_image[]"
                     multiple>
             </div>
             <div class="form-group" style="margin-bottom:5px" id="url">
                 <label for="post_url">url</label>
-                <input type="text" class="form-control mt" id="post_url[]" placeholder="http://www.google.com"
-                    name="post_url">
+                <input type="text" class="form-control mt" id="post_url" placeholder="http://www.google.com"
+                    name="post_url[]">
             </div>
             <div>
                 <a href="" class="btn btn-primary mr-2" style="font-size:30px; margin-bottom:30px; padding:4px 12px"
@@ -79,17 +79,27 @@
                 .attr("placeholder", "http://www.google.com")
                 .attr("style", "margin-top:10px;")          
                 $('#url').append(input);
-                count++;
+                count++;    
         });
     });
 
     $(document).on('submit', '#postform', function (e) {
         e.preventDefault();     
         //  console.log('hello');
+
+        var form_data = new FormData(this);
+
+          // Read selected files
+          $.each($('#post_image')[0].files, function(index, file) {
+            form_data.append('post_image[]', file);
+        });
+        $each($('#post_url')[0].text,function(index ,text){
+            form_data>append('post_url[]',text);
+        });
         $.ajax({
             type: "POST",
             url: "store",
-            data: new FormData(this),
+            data: form_data,
             processData: false,
             contentType: false,
             async: false,

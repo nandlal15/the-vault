@@ -273,7 +273,7 @@ class GunDetailController extends Controller
                 }
                 $accessory_details = FirearmAccessory::leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearm_accessories.manufacturer_id')->select('firearm_accessories.*', 'firearm_menufracturers.manufacturer_name')->where('user_id', $userId)->latest()->first();
 
-                $accessory_details['images'] = FirearmImage::where('user_id', $userId)->where('accessory_id', $accessory_details->id)->select('id', 'image', 'accessory_id', 'user_id')->get();
+                $accessory_details['images'] = FirearmImage::where('user_id', $userId)->where('accessory_id', $accessory_details->id)->select('id', 'image','firearm_id','user_id')->get();
 
                 return response()->json([
                     'status' => true,

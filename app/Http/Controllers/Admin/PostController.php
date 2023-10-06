@@ -58,7 +58,7 @@ class PostController extends Controller
     public function store(Request $request)
     {       
         try {
-           echo "<pre>"; print_r($request->all());die;
+           echo "<pre>"; print_r($request->all());
 
             $validator = Validator::make($request->all(), [
                 'post_title' => 'required',
@@ -73,9 +73,32 @@ class PostController extends Controller
                 $errors = $validator->errors();
                 return back()->withErrors($errors)->withInput();
             } else {
-                $firearmcategory = new GunCategory();
-                $firearmcategory->category_name = $request->category_name;
-                $firearmcategory->save();
+                $admin_post = new Post();
+                $admin_post->post_title = $request->post_title;
+                $admin_post->post_type = $request->post_type;
+                $admin_post->post_description = $request->post_desc; 
+                $admin_post->url = json_encode( $request->post_url);                 
+                $admin_post->save();
+
+                if (!empty($request->post_images)) {
+
+                    foreach ($request->post_images as $images) {
+                        $post_images = new PostImage();
+                        $post_images->user_id = 'admin';
+                        $post_images->post_id = $admin_post->id;
+                        if (isset($images)) {
+                            $image = $images;
+                            $imageName = time() . '.' . $image->extension();
+                            $image->move(public_path('/uploads/post_images/'), $imageName);
+    
+                        }
+                        $post_images->images = '/public/uploads/post_images/' . $imageName;
+                        $post_images->save();
+    
+                    }
+    
+                }
+
                 return json_encode(['status' => true, 'message' => __("Firearm Category add successfully.")]);
 
             }

@@ -116,8 +116,13 @@ class GunDetailController extends Controller
             if ($validator->fails()) {
                 return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
             } else {
-
                 $userId = JWTAuth::parseToken()->authenticate()->id;
+                    $api_log = new ApiLog();
+                    $api_log->user_id = $userId;
+                    $api_log->uri ='firearm-request';
+                    $api_log->request= json_decode($request->all());
+                    $api_log->save();
+                    
                 $gun_details = GunDetail::where('user_id', $userId)->where('serial_number', $request->serial_number)->first();
 
                 if (!$gun_details && $gun_details == null && $gun_details == '') {

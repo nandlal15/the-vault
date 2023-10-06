@@ -47,7 +47,7 @@
             </div>
             <div>
                 <a href="" class="btn btn-primary mr-2" style="font-size:30px; margin-bottom:30px; padding:4px 12px"
-                    id="new_url">+</a>
+                    id="new_url">&#43</a>
             </div>
 
 
@@ -86,16 +86,16 @@
     $(document).on('submit', '#postform', function (e) {
         e.preventDefault();     
         //  console.log('hello');
-
+        let urls = $(each($('#url')[0]),function(index, url){
+            form_data.append('url[]')
+        })
         var form_data = new FormData(this);
 
           // Read selected files
           $.each($('#post_image')[0].files, function(index, file) {
             form_data.append('post_image[]', file);
         });
-        $each($('#post_url')[0].text,function(index ,text){
-            form_data>append('post_url[]',text);
-        });
+       
         $.ajax({
             type: "POST",
             url: "store",

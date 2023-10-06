@@ -25,11 +25,9 @@
                         class="forms-sample" accept-charset="UTF-8" id="menufractureform" enctype="multipart/form-data">
                         @csrf
                         <div class="form-group">
-                            <label for="makers_name">Menufracturer</label>
-                            <input type="text" class="form-control"
-                                value="{{ old('menufracturer_name') ?? $menufracturer->menufracturer_name }}"
-                                id="makers_name" placeholder="
-                                Menufracturer Name" name="makers_name">
+                            <label for="post_desc">Description</label>
+                            <textarea type="text" class="form-control" id="post_desc" placeholder="Post Description"
+                                name="post_desc"></textarea>
                         </div>
 
 

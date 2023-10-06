@@ -17,4 +17,7 @@ class FirearmAccessory extends Model
     public function accessories_menufracturers(){
         return $this->hasOne('App\Models\Menufracturer', 'id','manufacturer_id')->select('id','manufacturer_name');
     }
+    public function accessories_images(){
+        return $this->hasOne('App\Models\FirearmImage', 'id','accessory_id')->select('id','image');
+    }
 }

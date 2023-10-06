@@ -454,8 +454,8 @@ class GunDetailController extends Controller
 
             $validator = Validator::make($request->all(), [
                 'transfer_email' => 'required|email',
-                'firearm_id' => 'nullable',               
-                'accessory_id' => 'nullable'
+                'firearm_id' => 'required',               
+               
             ]);
 
             if ($validator->fails()) {
@@ -475,7 +475,7 @@ class GunDetailController extends Controller
 
                 $firearm = GunDetail::where('user_id', $user_id)->where('id', $request->firearm_id)->first();    
                 
-                $accessory = FirearmAccessory::where('user_id',$user_id)->where('firearm_id',$request->firearm_id)->get();               
+                // $accessory = FirearmAccessory::where('user_id',$user_id)->where('firearm_id',$request->firearm_id)->get();               
 
                     if ($firearm) {
                         $firearm->user_id = $transferUser->id;
@@ -483,20 +483,20 @@ class GunDetailController extends Controller
                         $firearm->save();
                         
                     }  
-                    if($accessory && $accessory != '' && $accessory !=null){
-                        foreach($accessory as $accessories){
+                    // if($accessory && $accessory != '' && $accessory !=null){
+                    //     foreach($accessory as $accessories){
 
-                            $accessories->user_id = $transferUser->id;                       
-                            $accessories->save();
-                        }
+                    //         $accessories->user_id = $transferUser->id;                       
+                    //         $accessories->save();
+                    //     }
                         
-                    }
+                    // }
 
                     $firearm_history = new FirearmHistory();
                     $firearm_history->user_id = $user_id;                  
                     $firearm_history->transfer_id = $transferUser->id;
                     $firearm_history->firearm_id = $request->firearm_id ? $request->firearm_id : 0;
-                    $firearm_history->accessory_id = $request->accessory_id ? $request->accessory_id : 0;
+                    // $firearm_history->accessory_id = $request->accessory_id ? $request->accessory_id : 0;
                     $firearm_history->transfer_date = date('Y-m-d');
                     $firearm_history->save();
                 
@@ -617,7 +617,7 @@ class GunDetailController extends Controller
                 $query->where('model_name', $request->model_name);
             }
             if ($request->firearm_condition) {
-                $query->where('firearm_condition', $request->firearm_condition);
+                $query->where('firearm_condition', $request->condition);
             }
             if ($request->market_value) {
                 if ($request->market_value_status == 1) {

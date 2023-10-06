@@ -606,7 +606,7 @@ class GunDetailController extends Controller
     public function firearmFilter(Request $request)
     {
         try {
-            $query = GunDetail::where('status', 1)->where('deleted_at', 0)->get();
+            $query = GunDetail::where('status', 1)->where('deleted_at', 0)->with('firearm_images', 'firearm_accessories', 'firearm_manufacturers', 'firearm_categories');
             if ($request->category_id) {
                 $query->where('firearm_category_id', $request->category_id);
             }
@@ -639,7 +639,8 @@ class GunDetailController extends Controller
                 }
             }
 
-            $filters_firearm = $query->with('firearm_images', 'firearm_accessories','firearm_manufacturers','firearm_categories')->get();
+            $filters_firearm = $query->get();
+
             // dd($filters_firearm);
             return response()->json([
                 'status' => true,

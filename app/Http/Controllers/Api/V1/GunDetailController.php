@@ -136,14 +136,14 @@ class GunDetailController extends Controller
                     
                     if ($request->hasFile('images')) {
                         foreach ($request->images as $images) {
-
                             $firearm_image = new FirearmImage();
+
                             $firearm_image->firearm_id = $gun_details->id;
                             $firearm_image->user_id = $userId;
 
                             if (isset($images)) {
                                 $image = $images;
-                                $imageName = time() . '.' . $image->extension();
+                                $imageName = time() . '.' . $image->getClientOriginalExtension();
                                 $image->move(public_path('/uploads/firearm_image/'), $imageName);
 
                             }
@@ -258,7 +258,7 @@ class GunDetailController extends Controller
 
                         if (isset($images)) {
                             $image = $images;
-                            $imageName = time() . '.' . $image->extension();
+                            $imageName = time() . '.' . $image->getClientOriginalExtension();
                             $image->move(public_path('/uploads/firearm_image/'), $imageName);
                         }
                         $firearm_image->image = '/public/uploads/firearm_image/' . $imageName;
@@ -784,7 +784,7 @@ class GunDetailController extends Controller
                         $lastImage = $images->last();
                         $lastImage->image = "/public/uploads/firearm_image/".$imageName; // Update the image path as needed
                         $lastImage->save();
-                    }
+                    }   
     
                     $gun_details['images'] = $images;
                     $gun_details['accessory'] = FirearmAccessory::where('user_id', $userId)->where('firearm_id', $gun_details->id)->get();
@@ -805,100 +805,96 @@ class GunDetailController extends Controller
                 'data' => (object) []
             ]);
         }
-    }
-    
+    }    
     /**firearms edit function end */
 
     /**Firearm accessories function start */   
     public function accessoryUpdate(Request $request)
-{
-    try {
-        $validator = Validator::make($request->all(), [
-            'name' => 'required',
-            'menufacturer_id' => 'required',
-            'model_name' => 'nullable',
-            'condition' => 'nullable',
-            'market_value' => 'nullable',
-            'cost' => 'nullable',
-            'images' => 'nullable', 
-            'accessory_id' => 'required'
-        ]);
+    {
+        try {
+            $validator = Validator::make($request->all(), [
+                'name' => 'required',
+                'menufacturer_id' => 'required',
+                'model_name' => 'nullable',
+                'condition' => 'nullable',
+                'market_value' => 'nullable',
+                'cost' => 'nullable',
+                'images' => 'nullable', 
+                'accessory_id' => 'required'
+            ]);
 
-        if ($validator->fails()) {
-            return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
-        } else {
-            $userId = JWTAuth::parseToken()->authenticate()->id;
-            $accessory_details = FirearmAccessory::where('user_id', $userId)->where('id', $request->accessory_id)->first();
+            if ($validator->fails()) {
+                return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
+            } else {
+                $userId = JWTAuth::parseToken()->authenticate()->id;
+                $accessory_details = FirearmAccessory::where('user_id', $userId)->where('id', $request->accessory_id)->first();
 
-            if ($accessory_details) {
-                $accessory_details->name = $request->name;
-                $accessory_details->manufacturer_id = $request->menufacturer_id;
-                $accessory_details->model_name = $request->model_name;
-                $accessory_details->accessory_condition = $request->condition;
-                $accessory_details->market_value = $request->market_value;
-                $accessory_details->cost = $request->cost;
-                $accessory_details->save();
+                if ($accessory_details) {
+                    $accessory_details->name = $request->name;
+                    $accessory_details->manufacturer_id = $request->menufacturer_id;
+                    $accessory_details->model_name = $request->model_name;
+                    $accessory_details->accessory_condition = $request->condition;
+                    $accessory_details->market_value = $request->market_value;
+                    $accessory_details->cost = $request->cost;
+                    $accessory_details->save();
 
-                if ($request->hasFile('images')) {
-                    $firearm_images = FirearmImage::where('user_id', $userId)
-                        ->where('accessory_id', $request->accessory_id)
-                        ->get();
-
-                    foreach ($request->file('images') as $index => $image) {
-                        $imageName = time() . '.' . $image->getClientOriginalExtension();
-                        $image->move(public_path('/uploads/firearm_image/'), $imageName);
-
-                        if ($index < count($firearm_images)) {
-                            $firearm_image = $firearm_images[$index];
-                            $firearm_image->image = '/public/uploads/firearm_image/' . $imageName;
-                            $firearm_image->save();
-                        } else {
-                            $firearm_image = new FirearmImage;
-                            $firearm_image->user_id = $userId;
-                            $firearm_image->accessory_id = $request->accessory_id; // Use accessory_id
-                            $firearm_image->image = '/public/uploads/firearm_image/' . $imageName;
-                            $firearm_image->save();
+                    if ($request->hasFile('images')) {
+                        $firearmsImages = FirearmImage::where('user_id', $userId)
+                            ->where('accessory_id', $accessory_details->id)
+                            ->where('firearm_id', null)
+                            ->get();
+    
+                        foreach ($request->file('images') as $index => $image) {
+                            $imageName = time() . $index . '.' . $image->getClientOriginalExtension();
+                            $image->move(public_path('/uploads/firearm_image/'), $imageName);
+    
+                            if ($index < count($firearmsImages)) {
+                                $firearmsImage = $firearmsImages[$index];
+                                $firearmsImage->image = '/public/uploads/firearm_image/' . $imageName;
+                                $firearmsImage->save();
+                            } else {
+                                $firearmsImage = new FirearmImage;
+                                $firearmsImage->user_id = $userId;
+                                $firearmsImage->firearm_id = $request->firearm_id;
+                                $firearmsImage->image = '/public/uploads/firearm_image/' . $imageName;
+                                $firearmsImage->save();
+                            }
                         }
                     }
+    
+                    $images = FirearmImage::where('user_id', $userId)
+                        ->where('accessory_id', $accessory_details->id)
+                        ->select('id', 'image')
+                        ->get();
+    
+                    if ($images->count() > 0) {
+                        $lastImage = $images->last();
+                        $lastImage->image = "/public/uploads/firearm_image/".$imageName; // Update the image path as needed
+                        $lastImage->save();
+                    }   
+    
+                    $accessory_details['images'] = $images;
+                    return response()->json([
+                        'status' => true,
+                        'message' => 'Firearms accessory updated successfully.',
+                        'data' => $accessory_details
+                    ]);
+                } else {
+                    return response()->json([
+                        'status' => false,
+                        'message' => 'Firearms accessory not found.',
+                        'data' => []
+                    ]);
                 }
-
-                $images = FirearmImage::where('user_id', $userId)
-                    ->where('accessory_id', $accessory_details->id)
-                    ->select('id', 'image')
-                    ->get();
-                    if($images->count() > 0){
-                    echo 'pre'; print_r($images);die;
-
-                    $lastImage = $images->last();
-                    $lastImage->image = "/public/uploads/firearm_image/".$imageName; // Update the image path as needed
-                    $lastImage->save();
-
-                }
-
-                $accessory_details['images'] = $firearm_image;
-
-                return response()->json([
-                    'status' => true,
-                    'message' => 'Firearms accessory updated successfully.',
-                    'data' => $accessory_details
-                ]);
-            } else {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Firearms accessory not found.',
-                    'data' => []
-                ]);
             }
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage(),
+                'data' => []
+            ]);
         }
-    } catch (\Exception $e) {
-        return response()->json([
-            'status' => false,
-            'message' => $e->getMessage(),
-            'data' => []
-        ]);
     }
-}
-
     /**gun accessories function end */
 
 

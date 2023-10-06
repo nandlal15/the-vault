@@ -19,9 +19,9 @@ class PostController extends Controller
         $breadcrumbs = [
             ['name' => $title, 'relation' => 'Current', 'url' => '']
         ];
-    
+
         if ($request->ajax()) {
-            $data = Post::latest()->get();    
+            $data = Post::latest()->get();
             $table = DataTables::of($data)
 
                 ->addIndexColumn()
@@ -31,8 +31,8 @@ class PostController extends Controller
                 })
                 ->editColumn('status', function ($row) {
                     $status = ($row->status == 1) ? 'checked="checked"' : '';
-                    return '<label class="switch"><input type="checkbox" ' . $status . ' class="status_togBtn" data-id=' . $row->id . ' id="togBtn"><div class="slider round"> <span class="on">Active</span>  <span class="off">Inactive</span></div></label>';                  
-                })               
+                    return '<label class="switch"><input type="checkbox" ' . $status . ' class="status_togBtn" data-id=' . $row->id . ' id="togBtn"><div class="slider round"> <span class="on">Active</span>  <span class="off">Inactive</span></div></label>';
+                })
 
                 ->rawColumns(['action', 'status'])
                 ->make(true);
@@ -42,55 +42,56 @@ class PostController extends Controller
         return view('admin/posts/index', compact('title', 'breadcrumbs'));
     }
 
-     /** create function start*/
-     public function create(Request $request) {
+    /** create function start*/
+    public function create(Request $request)
+    {
 
-         $title = "Post Create";
+        $title = "Post Create";
         $breadcrumbs = [
             ['name' => $title, 'relation' => 'Current', 'url' => '']
         ];
-        return view('admin.posts.create',compact('title', 'breadcrumbs'));
+        return view('admin.posts.create', compact('title', 'breadcrumbs'));
     }
     /** create function start*/
 
     /** Category Store function Start */
-    // public function store(Request $request){
-      
-    //     // print_r($request->all());die;
-    //     try {
-    //         // dd($request->all());
-          
-    //        $validator = Validator::make($request->all(),[
-    //           'post_title' => 'required',
-    //           'post_type'=>'required|in:news,rebate',
-    //           'post_desc'=> 'required|string|max:500',
-    //           'post_url.*'=> $request->post_type =='news' ? '':'required',
-    //           ''
-                         
-    //         ]);
-    //          dd($request->all());
-    //         if($validator->fails()){
-    //            $errors = $validator->errors();
-    //            return back()->withErrors($errors)->withInput();
-    //         } 
-    //         else {
-    //             $firearmcategory = new GunCategory();
-    //             $firearmcategory->category_name = $request->category_name;           
-    //             $firearmcategory->save();        
-    //             return json_encode(['status' => true, 'message' => __("Firearm Category add successfully.")]);
-       
-    //         }       
-        
-    //     } catch(\Exception $e) {
-    //         return response()->json([
-    //             'status' => false,
-    //             'message' => $e->getMessage(),
-    //             'data' => []
-    //         ]);
+    public function store(Request $request)
+    {
 
-    //     }
+        print_r($request->all());die;
+        try {
+            // dd($request->all());
 
-    // }
+            $validator = Validator::make($request->all(), [
+                'post_title' => 'required',
+                'post_type' => 'required|in:news,rebate',
+                'post_desc' => 'required|string|max:500',
+                'post_url.*' => $request->post_type == 'news' ? '' : 'required',
+                ''
+
+            ]);
+            dd($request->all());
+            if ($validator->fails()) {
+                $errors = $validator->errors();
+                return back()->withErrors($errors)->withInput();
+            } else {
+                $firearmcategory = new GunCategory();
+                $firearmcategory->category_name = $request->category_name;
+                $firearmcategory->save();
+                return json_encode(['status' => true, 'message' => __("Firearm Category add successfully.")]);
+
+            }
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage(),
+                'data' => []
+            ]);
+
+        }
+
+    }
     /** Category Store function End */
 
     public function status(Request $request)
@@ -103,26 +104,27 @@ class PostController extends Controller
         return response()->json(['success' => 'Post status changed successfully.', 'val' => $row->status]);
     }
 
-    public function viewPost($id){
+    public function viewPost($id)
+    {
 
         $title = "View Post";
         $breadcrumbs = [
             ['name' => $title, 'relation' => 'Current', 'url' => '']
         ];
 
-        $post=Post::find($id);
-        $post_images = PostImage::where('post_id',$id)->get();
+        $post = Post::find($id);
+        $post_images = PostImage::where('post_id', $id)->get();
         // dd($post_images);       
-        $reports = Report::with('user')->where('post_id' , $id)->get();
-       
+        $reports = Report::with('user')->where('post_id', $id)->get();
+
         if ($post) {
-            return view('admin/post/view-post', compact('title', 'breadcrumbs', 'post' ,'post_images', 'reports'));
+            return view('admin/post/view-post', compact('title', 'breadcrumbs', 'post', 'post_images', 'reports'));
         } else {
-           
+
             return redirect('admin/posts-list')->with('error_msg', "post does not exist.");
         }
 
     }
-    
+
 
 }

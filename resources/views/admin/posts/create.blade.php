@@ -1,6 +1,5 @@
 @extends('admin.layouts.app')
 @section('content')
-
     
     <div class="row">
         <div class="col-md-12">
@@ -42,7 +41,7 @@
                             <div class="form-group">
                                 <label for="post_image">Post Images</label>
                                 <input type="file" class="form-control" 
-                                    id="post_image[]" placeholder="Post Description" name="post_image" multipal>
+                                    id="post_image" placeholder="Post Description" name="post_image" multiple>
                             </div>   
                             <div class="form-group" style="margin-bottom:5px" id="url">
                                 <label for="post_url">url</label>
@@ -83,8 +82,7 @@
 //     $('#url').append(input);
 
 // });
-$(document).ready(function() {
-    // let inputCounter = 1; // Declare inputCounter outside of the click handler
+$(document).ready(function() { 
     
     $('#new_url').on("click", function(e) {
         e.preventDefault();
@@ -93,21 +91,17 @@ $(document).ready(function() {
             .attr("type", "text")
             .attr("class", "form-control")
             .attr("placeholder", "http://www.google.com")
-            .attr("style", "margin-top:10px;")
-            // .attr("id", 'post_url' + inputCounter); // Set the ID
+            .attr("style", "margin-top:10px;")        
         
-        // inputCounter++;
-        
-        console.log(input.prop("outerHTML")); // Log the HTML of the created input
+        // console.log(input.prop("outerHTML")); // Log the HTML of the created input
         
         $('#url').append(input);
     });
 });
-
-
     
 $(document).on( 'submit','#postform',function(e) {
-            e.preventDefault();           
+            e.preventDefault(); 
+            console.log('hello');          
            
         $.ajax({
                type: "POST",
@@ -117,7 +111,7 @@ $(document).on( 'submit','#postform',function(e) {
                contentType: false,
                async: false,
             success: function(response) {
-                // alert(response);
+                alert(response);
 
                 var response = JSON.parse(response);
                 // var response = response;

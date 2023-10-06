@@ -121,7 +121,7 @@ class GunDetailController extends Controller
                     $api_log = new ApiLog();
                     $api_log->user_id = $userId;
                     $api_log->uri ='firearm-request';
-                    $api_log->request= json_decode($request->all());
+                    $api_log->request= json_encode($request->all());
                     $api_log->save();
                     
                 $gun_details = GunDetail::where('user_id', $userId)->where('serial_number', $request->serial_number)->first();

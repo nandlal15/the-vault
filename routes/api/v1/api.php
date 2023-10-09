@@ -92,7 +92,7 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
     Route::post('firearm-update',[GunDetailController::class,'fireamUpdate']);
     Route::post('accessory-update',[GunDetailController::class,'accessoryUpdate']);
 
-    Route::any('lookup-value',[GunDetailController::class,'lookupValue']);
+    Route::any('lookup-value',[GunDetailController::class,'lookupValue']);  
 
     
 

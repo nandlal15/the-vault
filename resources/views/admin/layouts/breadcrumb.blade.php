@@ -23,13 +23,21 @@
 
 .closebtn {
   margin-left: 15px;
-  color: green;
+  color: white;
   font-weight: bold;
   float: right;
   font-size: 22px;
   line-height: 20px;
   cursor: pointer;
   transition: 0.3s;
+}
+.alert {
+  padding: 20px;
+  background-color:#04AA6D;
+  color: white;
+  opacity: 1;
+  transition: opacity 0.6s;
+  margin-bottom: 15px;
 }
 
 .closebtn:hover {
@@ -38,7 +46,7 @@
 </style>
 @if (session('success_msg'))
     <div class="alert alert-success">
-    <span class="closebtn">&times;</span>  
+    <span class="closebtn" onclick="this.parentElement.style.display='none';">&times;</span>  
         {{ session('success_msg') }}
     </div>
     <!-- <div class="alert success">
@@ -48,23 +56,11 @@
 @endif
 @if (session('error_msg'))
     <div class="alert alert-danger">
-    <span class="closebtn">&times;</span>  
+    <span class="closebtn" onclick="this.parentElement.style.display='none';">&times;</span>  
         {{ session('error_msg') }}
     </div>
 @endif
 
 
-<script>
-$(document).on('click','.closebtn' function(e){
-    e.preventDefault();
-    let close = document.getElementsByClassName("closebtn");
-    console.log(close);
-    var div = this.parentElement;
-    setTimeout(function(){ 
-        div.style.display = "none"; 
-    }, 600);
 
-
-});
-</script>
 

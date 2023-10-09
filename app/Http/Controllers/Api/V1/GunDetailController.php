@@ -36,10 +36,12 @@ class GunDetailController extends Controller
             }
         
             $searchTerm = $request->search;
+            $user_id = JWTAuth::parseToken()->authenticate()->id;
 
             $firearms = GunDetail::where('model_name', 'like', '%' . $searchTerm . '%')
                 ->orWhere('firearm_name', 'like', '%' . $searchTerm . '%')
                 ->where('deleted_at', 0)
+                ->where('user_id',$user_id)
                 ->with('firearm_images','firearm_manufacturers', 'firearm_accessories', 'firearm_accessories.accessories_menufracturers', 'firearm_accessories.accessories_images')
                 ->leftJoin('firearm_categories', 'firearm_categories.id', 'firearms_detail.firearm_category_id')
                 ->select('firearm_categories.category_name', 'firearms_detail.*')
@@ -611,7 +613,9 @@ class GunDetailController extends Controller
     public function firearmFilter(Request $request)
     {
         try { //manufacturer_name
-            $query = GunDetail::where('status', 1)->where('deleted_at', 0)->with('firearm_images', 'firearm_accessories','firearm_accessories.accessories_menufracturers','firearm_accessories.accessories_images', 'firearm_manufacturers', 'firearm_categories');
+
+            $user_id = JWTAuth::parseToken()->authenticate()->id;
+            $query = GunDetail::where('status', 1)->where('deleted_at', 0)->where('user_id',$user_id)->with('firearm_images', 'firearm_accessories','firearm_accessories.accessories_menufracturers','firearm_accessories.accessories_images', 'firearm_manufacturers', 'firearm_categories');
             if ($request->category_id) {
                 $query->where('firearm_category_id', $request->category_id);
             }

@@ -50,7 +50,7 @@ $controller = preg_replace('/.*\\\/', '', $controller);
         <li class="nav-item {{ $active }}">
             <a class="nav-link" href="{{route('admin.menufracturer-list')}}">
                <i class="bi bi-bookmark-star menu-icon"></i>
-                <span class="menu-title">Menufracturer</span>
+                <span class="menu-title">Manufacturer</span>
             </a>
         </li>
         <?php $active = $controller == 'PostController' && in_array($action, ['postList']) ? 'active selected' : ''; ?>

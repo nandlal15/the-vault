@@ -8,6 +8,10 @@
         div#userTable_length {
     display: contents;
 }
+
+
+
+
  </style>
 
 <div class="row">
@@ -26,12 +30,12 @@
                             <table class="table table-hover table-bordered" id="postTable">
                                 <thead>
                                     <tr>
-                                        <th>#</th>
-                                        <th>Post Name</th>
-                                        <th>Post Type</th>
-                                        <th>Post Description</th>
-                                        <th>Status</th>
-                                        <th>Action</th>
+                                        <th style='width:5%;'>#</th>
+                                        <th style='width:10%;'>Post Name</th>
+                                        <th style='width:15%;'>Post Type</th>
+                                        <th style='width:40%;'>Post Description</th>
+                                        <th style='width:10%;'>Status</th>
+                                        <th style='width:20%;'>Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>

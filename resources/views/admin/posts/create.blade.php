@@ -92,8 +92,7 @@
     });
 
     $(document).on('submit', '#postform', function (e) {
-        e.preventDefault();     
-        //  console.log('hello');
+        e.preventDefault();            
        
         var form_data = new FormData(this);      
        
@@ -106,12 +105,11 @@
             async: false,
             success: function (response) {
 
-
                 var response = JSON.parse(response);
                 // var response = response;
                 var status = response.status;
                 var massage = response.massage;
-                // console.log('resposne=======',response);
+                console.log('resposne=======',response);
                 // alert(response.status);
                 if (response.status == true) {
 
@@ -125,7 +123,7 @@
                     // window.location.href="{{url('admin/category-list')}}";
 
                     setTimeout(function () {
-                        window.location.href = "{{url('admin/menufracturer-list')}}";
+                        window.location.href = "{{url('admin/posts-list')}}";
                     }, 1000);
 
                 } else {

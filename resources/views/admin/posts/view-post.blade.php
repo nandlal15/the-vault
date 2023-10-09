@@ -27,28 +27,23 @@
                                     <td>{{ $post->status? 'Active' : 'Inactive' }}</td>
                                 </tr>
 
-                                   <tr>
+                                <tr>
                                     <th>Url</th>
                                     <td >
-                                        <?php
-                                      
-                                        if($post->url){
-                                            $url = json_decode($post->url);
-                                            $post_url = explode(',',$url);
-                                            // dd($url);
-                                            foreach ($post_url as $url) {                                                
-                                    ?>
-
-                                   <a href="{{ $url }}" target="_blank" style="color:blue;">{{ $url }}</a> <br><br>
-
-
-
-                                <?php    
+                                        <?php                                      
+                                            if($post->url){
+                                               
+                                                $url = json_decode($post->url);                                          
+                                                foreach ($url as $urls) {                                                
+                                        ?>
+                                        <h6><a href='{{$urls}}' target="_blank" style="color:blue;"> {{$urls}}</a></h6>                                      
+                                        <?php    
                                             }
                                         } 
                                         ?>
                                    </td>
                                 </tr>
+                                   
 
                             </tbody>
                         </table>

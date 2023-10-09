@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Menufracturer;
 use Illuminate\Http\Request;
 use App\Models\Admin;
 use App\Models\User;
+use App\Models\GunCategory;
+use App\Models\Post;
 use App\Lib\Uploader;
 use Auth;
 use Hash;
@@ -19,12 +22,15 @@ class HomeController extends Controller
     public function index()
     {
         $users = User::count();
+        $category = GunCategory::count();
+        $manufacturer = Menufracturer::count();
+        $posts = Post::where('user_type','admin')->count();
         $title = "Dashboard";
         $breadcrumbs = [
             ['name' => 'Dashboard', 'relation' => 'Current', 'url' => '', 'icon' => 'fa fa-dashboard']
         ];
 
-        return view('admin.home.dashboard', compact('title', 'breadcrumbs', 'users'));
+        return view('admin.home.dashboard', compact('title', 'breadcrumbs', 'users','category','manufacturer','posts'));
     }
 
     public function profile(Request $request)

@@ -89,6 +89,9 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
     Route::any('/posts/create', [PostController::class, 'create'])->name('admin.posts.create');
     Route::post('/posts/store', [PostController::class, 'store'])->name('admin.posts.store');     
     Route::get('/posts/view/{id}', [PostController::class, 'viewPost']);
+    Route::get('/posts/edit/{id}', [PostController::class, 'edit']);
+    Route::post('/posts/update/{id}', [PostController::class, 'update']);
+    Route::any('/posts/delete/{id}', [PostController::class, 'destroy']); 
 
    
 

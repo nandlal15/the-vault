@@ -26,13 +26,28 @@ class PostController extends Controller
 
                 ->addIndexColumn()
                 ->addColumn('action', function ($row) {
-                    $btn = '<div class="action-width"><a href="' . url('admin/posts/view/' . $row->id) . '"><button class="btn btn-primary btn-sm updateData"><i class="icon-eye" aria-hidden="true"></i></button></a></div>';
+
+                    if ($row->user_type == 'admin') {
+                        $btn = '<div class="action-width">
+                      
+                        <a href="' . url('admin/posts/view/' . $row->id) . '"><button class="btn btn-primary btn-sm updateData"><i class="icon-eye" aria-hidden="true"></i></button></a>
+
+                        <a href="' . url('admin/posts/edit/' . $row->id) . '" ><button class="btn btn-primary btn-sm updateData "><i class="icon-open" aria-hidden="true"></i></button></a>
+                        
+                        <a href="' . url('admin/posts/delete/' . $row->id) . '" id="cat_delete" ><button class="btn btn-primary btn-sm updateData"><i class="bi bi-x-square"></i></button></a>
+                        
+                        </div>';
+                    } else {
+                        $btn = '<div class="action-width"><a href="' . url('admin/posts/view/' . $row->id) . '"><button class="btn btn-primary btn-sm updateData"><i class="icon-eye" aria-hidden="true"></i></button></a></div>';
+                    }
                     return $btn;
                 })
                 ->editColumn('status', function ($row) {
                     $status = ($row->status == 1) ? 'checked="checked"' : '';
                     return '<label class="switch"><input type="checkbox" ' . $status . ' class="status_togBtn" data-id=' . $row->id . ' id="togBtn"><div class="slider round"> <span class="on">Active</span>  <span class="off">Inactive</span></div></label>';
                 })
+
+
 
                 ->rawColumns(['action', 'status'])
                 ->make(true);
@@ -56,50 +71,52 @@ class PostController extends Controller
 
     /** Category Store function Start */
     public function store(Request $request)
-    {       
+    {
         try {
-           echo "<pre>"; print_r($request->all());
+            //    echo "<pre>"; print_r($request->all());
 
             $validator = Validator::make($request->all(), [
                 'post_title' => 'required',
                 'post_type' => 'required|in:news,rebate',
                 'post_desc' => 'required|string|max:500',
                 'post_url.*' => $request->post_type == 'news' ? '' : 'required',
-                ''
+                'images'=> 'nullable',
 
             ]);
-           
+
             if ($validator->fails()) {
                 $errors = $validator->errors();
                 return back()->withErrors($errors)->withInput();
             } else {
+               
                 $admin_post = new Post();
+                $admin_post->user_type = 'admin';
                 $admin_post->post_title = $request->post_title;
                 $admin_post->post_type = $request->post_type;
-                $admin_post->post_description = $request->post_desc; 
-                $admin_post->url = json_encode( $request->post_url);                 
+                $admin_post->post_description = $request->post_desc;
+                $admin_post->url = json_encode($request->post_url);
                 $admin_post->save();
 
                 if (!empty($request->post_images)) {
 
                     foreach ($request->post_images as $images) {
                         $post_images = new PostImage();
-                        $post_images->user_id = 'admin';
                         $post_images->post_id = $admin_post->id;
                         if (isset($images)) {
                             $image = $images;
                             $imageName = time() . '.' . $image->extension();
                             $image->move(public_path('/uploads/post_images/'), $imageName);
-    
+
                         }
                         $post_images->images = '/public/uploads/post_images/' . $imageName;
                         $post_images->save();
-    
                     }
-    
                 }
 
-                return json_encode(['status' => true, 'message' => __("Firearm Category add successfully.")]);
+                return json_encode([
+                    'status' => true, 
+                    'message' => __("Firearm Category add successfully.")
+                ]);
 
             }
 
@@ -115,6 +132,7 @@ class PostController extends Controller
     }
     /** Category Store function End */
 
+    /**  post status function start */
     public function status(Request $request)
     {
         $id = $request->id;
@@ -124,7 +142,10 @@ class PostController extends Controller
 
         return response()->json(['success' => 'Post status changed successfully.', 'val' => $row->status]);
     }
+    /** post status function end */
 
+
+    /** view post function start */
     public function viewPost($id)
     {
 
@@ -139,13 +160,84 @@ class PostController extends Controller
         $reports = Report::with('user')->where('post_id', $id)->get();
 
         if ($post) {
-            return view('admin/post/view-post', compact('title', 'breadcrumbs', 'post', 'post_images', 'reports'));
+            return view('admin/posts/view-post', compact('title', 'breadcrumbs', 'post', 'post_images', 'reports'));
         } else {
 
             return redirect('admin/posts-list')->with('error_msg', "post does not exist.");
         }
 
     }
+    /** view post function end */
+
+
+    /** Post edit function start */
+    public function edit($id)
+    {
+       
+        $title = "Edit Post";
+        $breadcrumbs = [
+            ['name' => 'Edit Post', 'relation' => 'Current', 'url' => '']
+        ];
+
+        $post = Post::find($id);
+                
+        if ($post) {
+            return view('admin/posts/edit', compact('title', 'breadcrumbs', 'post'));
+        } else {
+            return redirect('admin/posts-list')->with('error_msg', "user does not exist.");
+        }
+    }
+    /** Post edit function end */
+
+
+    /** gun category update function start*/
+
+    public function update(Request $request, $id)
+    {
+        try {
+
+            $validator = Validator::make($request->all(), [
+                'post_desc' => 'required|string|max:500',
+                'post_url.*' => $request->post_type == 'news' ? '' : 'required',
+
+            ]);
+            if ($validator->fails()) {
+                return response()->json([
+                    'status'=>false,
+                    'errors' => $validator->messages()
+                ]);                        
+                   
+            } else {
+
+                $post = Post::find($id);
+                $post->post_description = $request->post_desc;
+                $post->url = $request->post_url ? $request->post_url:'';
+                $post->save();              
+
+                if ($post) {
+                    return ['status' => 'true', 'message' => __("post updated successfully.")];
+
+                } else {
+                    return ['status' => 'true', 'message' => __("Something went wrong, Please try again!")];
+                }
+            }
+
+        } catch (\Exception $e) {
+            return ['status' => 'false', 'message' => $e->getMessage()];
+        }
+    }
+
+    /** gun category update function end*/
+
+    /** gun category delete function start*/
+    public function destroy(Request $request, $id)
+    {
+        $post = Post::find($id);
+        $post->delete();
+        // Session::
+        return redirect()->back()->with('success_msg', "post deleted successfully.");
+    }
+    /** gun category delete function end*/
 
 
 }

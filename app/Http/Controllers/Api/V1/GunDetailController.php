@@ -922,16 +922,20 @@ class GunDetailController extends Controller
             }
             $user_id = JWTAuth::parseToken()->authenticate()->id;
             $accessory_delete = FirearmAccessory::where('user_id', $user_id)->where('id', $request->accessory_id)->where('deleted_at', 0)->first();
+            if($accessory_delete != null && $accessory_delete !=''){
 
-            $accessory_delete->deleted_at = 1;
-            $accessory_delete->delete_date = date('Y-m-d');
-            $accessory_delete->save();
+                $accessory_delete->deleted_at = 1;
+                $accessory_delete->delete_date = date('Y-m-d');
+                $accessory_delete->save();
+                
+                    return response()->json([
+                    'status' => true,
+                    'message' => 'accessory record deleted successful.',
+                    'data' => $accessory_delete
+                ]);
+            }
 
-            return response()->json([
-                'status' => true,
-                'message' => 'accessory record deleted successful.',
-                'data' => $accessory_delete
-            ]);
+
 
         } catch (\Exception $e) {
             return response()->json([

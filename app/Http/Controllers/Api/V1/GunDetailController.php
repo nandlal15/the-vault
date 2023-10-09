@@ -647,7 +647,7 @@ class GunDetailController extends Controller
 
             $filters_firearm = $query->get();
 
-            dd($filters_firearm);
+            // dd($filters_firearm);
             return response()->json([
                 'status' => true,
                 'message' => 'filter recored',

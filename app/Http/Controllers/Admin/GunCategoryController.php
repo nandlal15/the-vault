@@ -79,7 +79,11 @@ class GunCategoryController extends Controller
                 $firearmcategory = new GunCategory();
                 $firearmcategory->category_name = $request->category_name;           
                 $firearmcategory->save();        
-                return json_encode(['status' => true, 'message' => __("Firearm Category add successfully.")]);
+               
+                return json_encode([
+                    'status' => true, 
+                    'message' => __("Firearm Category add successfully.")
+                ]);
        
             }       
         

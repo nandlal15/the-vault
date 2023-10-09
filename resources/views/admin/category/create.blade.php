@@ -28,8 +28,7 @@
                                 <label for="category_name">Gun Category</label>
                                 <input type="text" class="form-control" 
                                     id="category_name" placeholder="Category Name" name="category_name">
-                            </div>                                   
-                            
+                            </div>                 
                           
 
                             <button type="submit" class="btn btn-primary mr-2">Submit</button>
@@ -49,25 +48,7 @@
 
     
 $(document).on( 'submit','#categoryform',function(e) {  // $formData = ['name' => $request->get('name')];
-                    // if ($request->hasFile('profile_picture')) {
-                    //     if ($request->file('profile_picture')->isValid()) {
-                    //         $path = "/uploads/admin/";
-
-                    //         if (!file_exists(public_path($path))) {
-                    //             mkdir(public_path($path), 0777, true);
-                    //         }
-
-                    //         //unlink already exist image
-                    //         if (file_exists($data->profile_picture)) {
-                    //             unlink($data->profile_picture);
-                    //         }
-
-                    //         $responseData =  Uploader::doUpload($request->file('profile_picture'), $path, false);
-                    //         $formData['profile_picture'] = $responseData['file'];
-                    //     }
-                    // }
-                    // $data->update($formData);
-
+                  
         $.ajax({
                type: "POST",
                url: "store",

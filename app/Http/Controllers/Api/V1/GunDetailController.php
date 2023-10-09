@@ -21,49 +21,48 @@ class GunDetailController extends Controller
     /** firearm search function start */
    
     public function search(Request $request)
-{
-    try {       
-        $validator = Validator::make($request->all(), [
-            'search' => 'required',
-        ]);
+    {
+        try {       
+            $validator = Validator::make($request->all(), [
+                'search' => 'required',
+            ]);
 
-        if ($validator->fails()) {
+            if ($validator->fails()) {
+                return response()->json([
+                    'status' => false,
+                    'message' => $validator->errors()->first(),
+                    'data' => (object) [],
+                ]);
+            }
+        
+            $searchTerm = $request->search;
+
+            $firearms = GunDetail::where('model_name', 'like', '%' . $searchTerm . '%')
+                ->orWhere('firearm_name', 'like', '%' . $searchTerm . '%')
+                ->where('deleted_at', 0)
+                ->with('firearm_images','firearm_manufacturers', 'firearm_accessories', 'firearm_accessories.accessories_menufracturers', 'firearm_accessories.accessories_images')
+                ->leftJoin('firearm_categories', 'firearm_categories.id', 'firearms_detail.firearm_category_id')
+                ->select('firearm_categories.category_name', 'firearms_detail.*')
+                ->when($searchTerm, function ($query, $searchTerm) {
+                    $query->orWhereHas('firearm_categories', function ($subquery) use ($searchTerm) {
+                        $subquery->where('category_name', 'like', '%' . $searchTerm . '%');
+                    });
+                })
+                ->get();
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Search results',
+                'data' => $firearms,
+            ]);
+        } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
-                'message' => $validator->errors()->first(),
+                'message' => $e->getMessage(),
                 'data' => (object) [],
             ]);
         }
-       
-        $searchTerm = $request->search;
-
-        $firearms = GunDetail::where('model_name', 'like', '%' . $searchTerm . '%')
-            ->orWhere('firearm_name', 'like', '%' . $searchTerm . '%')
-            ->where('deleted_at', 0)
-            ->with('firearm_images', 'firearm_accessories', 'firearm_accessories.accessories_menufracturers', 'firearm_accessories.accessories_images')
-            ->leftJoin('firearm_categories', 'firearm_categories.id', 'firearms_detail.firearm_category_id')
-            ->select('firearm_categories.category_name', 'firearms_detail.*')
-            ->when($searchTerm, function ($query, $searchTerm) {
-                $query->orWhereHas('firearm_categories', function ($subquery) use ($searchTerm) {
-                    $subquery->where('category_name', 'like', '%' . $searchTerm . '%');
-                });
-            })
-            ->get();
-
-        return response()->json([
-            'status' => true,
-            'message' => 'Search results',
-            'data' => $firearms,
-        ]);
-    } catch (\Exception $e) {
-        return response()->json([
-            'status' => false,
-            'message' => $e->getMessage(),
-            'data' => (object) [],
-        ]);
     }
-}
-
     /** firearm search function end */
 
     /**get category function start */

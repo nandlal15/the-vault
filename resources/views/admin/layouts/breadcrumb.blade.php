@@ -19,15 +19,52 @@
     </div>
 
 </div>
+<style>
 
+.closebtn {
+  margin-left: 15px;
+  color: green;
+  font-weight: bold;
+  float: right;
+  font-size: 22px;
+  line-height: 20px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.closebtn:hover {
+  color: black;
+}
+</style>
 @if (session('success_msg'))
     <div class="alert alert-success">
+    <span class="closebtn">&times;</span>  
         {{ session('success_msg') }}
     </div>
+    <!-- <div class="alert success">
+  <span class="closebtn">&times;</span>  
+  <strong>Success!</strong> Indicates a successful or positive action.
+</div> -->
 @endif
 @if (session('error_msg'))
     <div class="alert alert-danger">
+    <span class="closebtn">&times;</span>  
         {{ session('error_msg') }}
     </div>
 @endif
+
+
+<script>
+$(document).on('click','.closebtn' function(e){
+    e.preventDefault();
+    let close = document.getElementsByClassName("closebtn");
+    console.log(close);
+    var div = this.parentElement;
+    setTimeout(function(){ 
+        div.style.display = "none"; 
+    }, 600);
+
+
+});
+</script>
 

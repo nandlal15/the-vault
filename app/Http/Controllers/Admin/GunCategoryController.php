@@ -30,7 +30,8 @@ class GunCategoryController extends Controller
 
                 ->addIndexColumn()
                 ->addColumn('action', function ($row) {
-                    $btn = '<div class="action-width"><a href="' . url('admin/category/edit/' . $row->id) . '" ><button class="btn btn-primary btn-sm updateData ml-2"><i class="icon-open" aria-hidden="true"></i></button></a><a href="' . url('admin/category/delete/' . $row->id) . '" ><button class="btn btn-primary btn-sm updateData ml-2"><i class="bi bi-x-square"></i></button></a></div>';
+                    $btn = '<div class="action-width"><a href="' . url('admin/category/edit/' . $row->id) . '" ><button class="btn btn-primary btn-sm updateData ml-2"><i class="icon-open" aria-hidden="true"></i></button></a>
+                    <a href="' . url('admin/category/delete/' . $row->id) . '" id="cat_delete" ><button class="btn btn-primary btn-sm updateData ml-2"><i class="bi bi-x-square"></i></button></a></div>';
                     return $btn;
                 })
                 ->editColumn('status', function ($row) {

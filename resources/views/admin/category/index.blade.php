@@ -11,6 +11,11 @@
 
 
  </style>
+ @if(session()->has('message'))
+    <div class="alert alert-success">
+        {{ session()->get('message') }}
+    </div>
+@endif
 <div class="row">
     <div class="col-md-12">
 
@@ -57,27 +62,7 @@
             processing: true,
             serverSide: false,
             ajax: "{{ route('admin.category-list') }}",
-            /*dom: 'Blfrtip',
-              buttons: [
-                   {
-                       extend: 'pdf',
-                       exportOptions: {
-                           columns: [1,2,3] // Column index which needs to export
-                       }
-                   },
-                   {
-                       extend: 'csv',
-                       exportOptions: {
-                           columns: [1,2,3] // Column index which needs to export
-                       }
-                   },
-                   {
-                       extend: 'excel',
-                       exportOptions: {
-                           columns: [1,2,3] // Column index which needs to export
-                       }
-                   },
-              ],*/
+            
             columns: [{
                     data: 'DT_RowIndex',
                     searchable: false
@@ -129,5 +114,7 @@
                 }
             });
         });
+
+      
     </script>
 @endsection

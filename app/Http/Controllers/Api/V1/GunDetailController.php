@@ -616,7 +616,7 @@ class GunDetailController extends Controller
             if ($request->category_id) {
                 $query->where('firearm_category_id', $request->category_id);
             }
-            if ($request->menufacturer_id) {
+            if ($request->manufacturer_id) {
                 $query->where('manufacturer_id', $request->manufacturer_id);
             }
             if ($request->model_name) {

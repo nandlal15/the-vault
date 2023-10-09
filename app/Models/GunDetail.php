@@ -12,7 +12,7 @@ class GunDetail extends Model
     
     public function firearm_images()
     {
-        return $this->hasMany("App\Models\FirearmImage", 'firearm_id', 'id')->select('id','accessory_id', 'firearm_id', 'image', 'created_at', 'updated_at');
+        return $this->hasMany("App\Models\FirearmImage", 'firearm_id', 'id')->select('id', 'firearm_id', 'image', 'created_at', 'updated_at');
     }
     public function firearm_accessories(){
 

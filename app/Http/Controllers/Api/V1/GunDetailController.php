@@ -306,9 +306,8 @@ class GunDetailController extends Controller
     public function getSaveGuns(Request $request)
     {
         try {
-            $user_id = JWTAuth::parseToken()->authenticate()->id;
-            $images = GunDetail::with('firearm_accessories','firearm_accessories.accessories_images')->get();
-            dd($images->toArray());
+            $user_id = JWTAuth::parseToken()->authenticate()->id;          
+            
             $guns = GunDetail::where('user_id', $user_id)
                 ->where('deleted_at', 0)
                 ->with('firearm_images', 'firearm_accessories', 'firearm_accessories.accessories_menufracturers', 'firearm_accessories.accessories_images')

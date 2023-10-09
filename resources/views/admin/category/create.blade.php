@@ -48,7 +48,8 @@
 
     
 $(document).on( 'submit','#categoryform',function(e) {  // $formData = ['name' => $request->get('name')];
-                  
+    e.preventDefault();           
+
         $.ajax({
                type: "POST",
                url: "store",
@@ -77,11 +78,9 @@ $(document).on( 'submit','#categoryform',function(e) {  // $formData = ['name' =
                             // window.location.href="{{url('admin/category-list')}}";
                         
                         setTimeout( function(){
-                            alert('hello');
+                            // alert('hello');
                             window.location.href="{{url('admin/category-list')}}";
-                        },1000);
-                           
-                           
+                        },1000);                 
                     
                     
                  }else{                 

@@ -22,6 +22,6 @@ class GunDetail extends Model
         return $this->hasMany('App\Models\GunCategory','id', 'firearm_category_id')->select('id','category_name');
     }
     public function firearm_manufacturers(){
-        return $this->hasMany('App\Models\FirearmAccessory','id', 'manufacturer_id')->select('id','manufacturer_name');
+        return $this->hasMany('App\Models\Menufracturer','id', 'manufacturer_id')->select('id','manufacturer_name');
     }
 }

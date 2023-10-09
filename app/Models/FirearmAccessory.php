@@ -11,7 +11,7 @@ class FirearmAccessory extends Model
     protected $table = 'firearm_accessories';
     protected $fillable = [
 
-        'categroy_id','menufracturer_id','model_name','accessory_condition','market_value','cost'
+        'categroy_id','manufracturer_id','model_name','accessory_condition','market_value','cost'
     ];
 
     public function accessories_menufracturers(){

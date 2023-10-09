@@ -611,16 +611,16 @@ class GunDetailController extends Controller
     /** firearm filter function start */
     public function firearmFilter(Request $request)
     {
-        try {
-            $query = GunDetail::where('status', 1)->where('deleted_at', 0)->with('firearm_images', 'firearm_accessories', 'firearm_manufacturers', 'firearm_categories');
+        try { //manufacturer_name
+            $query = GunDetail::where('status', 1)->where('deleted_at', 0)->with('firearm_images', 'firearm_accessories','firearm_accessories.accessories_menufracturers', 'firearm_manufacturers', 'firearm_categories');
             if ($request->category_id) {
                 $query->where('firearm_category_id', $request->category_id);
             }
             if ($request->menufacturer_id) {
-                $query->where('menufacturer_id', $request->menufacturer_id);
+                $query->where('manufacturer_id', $request->manufacturer_id);
             }
             if ($request->model_name) {
-                $query->where('model_name', $request->model_name);
+                $query->where('model_name', $request->model_name);  
             }
             if ($request->firearm_condition) {
                 $query->where('firearm_condition', $request->condition);
@@ -628,26 +628,26 @@ class GunDetailController extends Controller
             if ($request->market_value) {
                 if ($request->market_value_status == 1) {
 
-                    $query->where('firearm_market_value', '<=', $request->market_value);
+                    $query->where('firearm_market_value', '>=', $request->market_value);
                 } else {
 
-                    $query->where('firearm_market_value', '>=', $request->market_value);
+                    $query->where('firearm_market_value', '<=', $request->market_value);
                 }
 
             }
-            if ($request->firearm_cost) {
+            if (isset($request->firearm_cost)) {
                 if ($request->cost_status == 1) {
-
-                    $query->where('firearm_cost', '<=', $request->firearm_cost);
-                } else {
-
+                    // dd($request->firearm_cost);
                     $query->where('firearm_cost', '>=', $request->firearm_cost);
+                } else {
+                    // dd('hello');
+                    $query->where('firearm_cost', '<=', $request->firearm_cost);
                 }
             }
 
             $filters_firearm = $query->get();
 
-            // dd($filters_firearm);
+            dd($filters_firearm);
             return response()->json([
                 'status' => true,
                 'message' => 'filter recored',

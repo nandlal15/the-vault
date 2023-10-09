@@ -66,8 +66,8 @@ $(document).on( 'submit','#categoryform',function(e) {  // $formData = ['name' =
                 // console.log('resposne=======',response);
                 // alert(response.status);
                 if(response.status == true ){
-                  
-                   swal({
+                    
+                    swal({
                             title: response.message,
                             icon: "success",
                             dangerMode: false,
@@ -77,9 +77,13 @@ $(document).on( 'submit','#categoryform',function(e) {  // $formData = ['name' =
                             // window.location.href="{{url('admin/category-list')}}";
                         
                         setTimeout( function(){
+                            alert('hello');
                             window.location.href="{{url('admin/category-list')}}";
                         },1000);
                            
+                           
+                    
+                    
                  }else{                 
 
                    swal({

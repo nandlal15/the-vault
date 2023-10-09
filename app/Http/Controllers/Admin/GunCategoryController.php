@@ -58,9 +58,8 @@ class GunCategoryController extends Controller
     /** create function start*/
 
     /** Category Store function Start */
-    public function store(Request $request){
-      
-        // print_r($request->all());die;
+    public function store(Request $request){     
+     
         try {
             
             $message = [
@@ -78,12 +77,12 @@ class GunCategoryController extends Controller
             else {
                 $firearmcategory = new GunCategory();
                 $firearmcategory->category_name = $request->category_name;           
-                $firearmcategory->save();        
-               
-                return json_encode([
-                    'status' => true, 
-                    'message' => __("Firearm Category add successfully.")
-                ]);
+                $firearmcategory->save();    
+               $res =  json_encode([
+                'status' => true, 
+                'message' => __("Firearm Category add successfully.")
+            ]);
+                return $res;
        
             }       
         
@@ -130,40 +129,7 @@ class GunCategoryController extends Controller
     /** gun category edit function end */
 
     /** gun category update function start*/
-    // public function update(Request $request, $id)
-    // {
-    //     try {
-            
-    //         $validator = Validator::make($request->all(), [               
-    //             'gun_category_name' => 'required|max:100|min:5',
-               
-    //         ]);
-   
-    //         if ($validator->fails()) {
-    //             foreach ($validator->messages()->getMessages() as $field_name => $messages) {
-    //                 if (!isset($firstError))
-    //                     $firstError = $messages[0];
-    //                 $error[$field_name] = $messages[0];
-    //             }
-    //             return response()->json(array(
-    //                 'errors' => $validator->messages()
-    //             ), 422);
-    //         } else {
-    //             // dd($request->all());
-    //             $category = GunCategory::find($id);
-    //             if($category && $category != "" && $category != null){
-    //                 $category->gun_category_name = $request->gun_category_name;
-    //                 $category->save();
-
-    //                 dd($category);
-    //                 return redirect()->back()->with(['status' => 'true', 'message' => __("User data updated successfully.")]);
-    //             }        
-
-    //         }
-    //     } catch (\Exception $e) {
-    //         return ['status' => 'false', 'message' => $e->getMessage()];
-    //     }
-    // }
+  
     public function update(Request $request, $id)
     {
         try {

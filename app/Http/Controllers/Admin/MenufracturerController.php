@@ -77,9 +77,12 @@ class MenufracturerController extends Controller
             } 
             else {
                 $firearmMenufracturer = new Menufracturer();
-                $firearmMenufracturer->menufracturer_name = $request->makers_name;           
+                $firearmMenufracturer->manufacturer_name = $request->makers_name;           
                 $firearmMenufracturer->save();        
-                return json_encode(['status' => true, 'message' => __("Firearm Menufracturer add successfully.")]);
+                return json_encode([
+                    'status' => true, 
+                    'message' => __("Firearm Menufracturer add successfully.")
+                ]);
        
             }       
         

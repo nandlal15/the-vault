@@ -856,33 +856,29 @@ class GunDetailController extends Controller
                     $accessory_details->cost = (float)$request->cost;
                     $accessory_details->save();       
 
-                    if ($request->hasFile('images')) {
-
+                    if ($request->hasFile('images')) {                        
+                       
                         $firearmsImages = FirearmImage::where('user_id', $userId)
                             ->where('accessory_id', $accessory_details->id)                         
                             ->get();
-                        $firearmsImages->delete();
-                        
-                        if (!empty($request->image)) {
+                        foreach($firearmsImages as $image){
+                            $image->delete();
+                        }    
 
-                            foreach ($request->image as $images) {
-                                $firearm_image = new FirearmImage();
-                                if (isset($request->firearm_id)) {
-        
-                                    $firearm_image->firearm_id = $request->firearm_id ? $request->firearm_id : '';
-                                }
-                                $firearm_image->accessory_id = $accessory_details->id;
-                                $firearm_image->user_id = $userId;
-        
-                                if (isset($images)) {
-                                    $image = $images;
-                                    $imageName = time() . rand(111111, 999999) . '.' . $image->getClientOriginalExtension();
-                                    $image->move(public_path('/uploads/firearm_image/'), $imageName);
-                                }
-                                $firearm_image->image = '/public/uploads/firearm_image/' . $imageName;
-                                $firearm_image->save();
+                        foreach ($request->images as $images) {
+                            $firearm_image = new FirearmImage();                               
+                            $firearm_image->accessory_id = $accessory_details->id;
+                            $firearm_image->user_id = $userId;
+    
+                            if (isset($images)) {
+                                $image = $images;
+                                $imageName = time() . rand(111111, 999999) . '.' . $image->getClientOriginalExtension();
+                                $image->move(public_path('/uploads/firearm_image/'), $imageName);
                             }
+                            $firearm_image->image = '/public/uploads/firearm_image/' . $imageName;
+                            $firearm_image->save();
                         }
+                       
                     } 
                     $accessory_details['accessories_images'] = $firearm_image;
                     return response()->json([

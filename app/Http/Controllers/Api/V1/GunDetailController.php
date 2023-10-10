@@ -202,7 +202,8 @@ class GunDetailController extends Controller
                         'firearm_categories.category_name',
                         'firearm_menufracturers.manufacturer_name',
                         'firearms_detail.*',
-                    )->where('user_id', $userId)->where('serial_number', $request->serial_number)->first();
+                    )
+                    ->where('user_id', $userId)->where('serial_number', $request->serial_number)->first();
 
                 $gun_details['firearm_images'] = FirearmImage::where('user_id', $userId)->where('firearm_id', $gun_details->id)->select('id', 'image')->get();
 
@@ -531,9 +532,20 @@ class GunDetailController extends Controller
     public function firearmDeletedRevert(Request $request)
     {
         try {
-
+            // dd($request);
             $user_id = JWTAuth::parseToken()->authenticate()->id;
-            $firearm = GunDetail::where('user_id', $user_id)->where('id', $request->firearm_id)->first();
+            
+            $firearm = GunDetail::where('user_id', $user_id)
+            ->with('firearm_images','firearm_accessories','firearm_accessories.accessories_images','firearm_accessories.accessories_menufracturers')
+            ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
+            ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
+            ->select(
+                'firearm_categories.category_name',
+                'firearm_menufracturers.manufacturer_name',
+                'firearms_detail.*',
+            )
+            ->where('firearms_detail.id', $request->firearm_id)->first();
+           
             $firearm->deleted_at = 0;
             $firearm->delete_date = null;
             $firearm->save();

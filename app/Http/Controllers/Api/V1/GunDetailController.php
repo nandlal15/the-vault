@@ -880,7 +880,7 @@ class GunDetailController extends Controller
                         }
                        
                     } 
-                    $accessory_details['accessories_images'] = $firearm_image;
+                    $accessory_details['accessories_images'] = $firearm_image->get();
                     return response()->json([
                         'status' => true,
                         'message' => 'Firearms accessory updated successfully.',

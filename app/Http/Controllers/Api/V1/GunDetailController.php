@@ -765,7 +765,7 @@ class GunDetailController extends Controller
                     if ($request->hasFile('images')) {
                         $firearmsImages = FirearmImage::where('user_id', $userId)
                             ->where('firearm_id', $request->firearm_id)
-                            ->where('accessory_id', null)
+                            ->with('firearm_manufacturers','firearm_accessories')
                             ->get();
 
                         foreach ($request->file('images') as $index => $image) {

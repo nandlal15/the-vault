@@ -22,6 +22,6 @@ class FirearmAccessory extends Model
     // }
     public function accessories_images()
     {
-        return $this->hasMany("App\Models\FirearmImage", 'accessory_id', 'id')->select('id', 'accessory_id', 'image', 'created_at', 'updated_at');
+        return $this->hasMany("App\Models\FirearmImage", 'accessory_id', 'id')->select('id', 'image',);
     }
 }

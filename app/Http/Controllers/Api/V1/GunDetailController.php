@@ -838,7 +838,7 @@ class GunDetailController extends Controller
                 return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
             } else {
                 $userId = JWTAuth::parseToken()->authenticate()->id;
-                $accessory_details = FirearmAccessory::where('user_id', $userId)->where('id', $request->accessory_id)->first();
+                $accessory_details = FirearmAccessory::where('user_id', $userId)->where('id', $request->accessory_id)->with('accessories_menufracturers')->first();
 
                 if ($accessory_details) {
                     $accessory_details->name = $request->name;
@@ -884,7 +884,7 @@ class GunDetailController extends Controller
                         $lastImage->save();
                     }
 
-                    $accessory_details['images'] = $images;
+                    $accessory_details['accessories_images'] = $images;
                     return response()->json([
                         'status' => true,
                         'message' => 'Firearms accessory updated successfully.',

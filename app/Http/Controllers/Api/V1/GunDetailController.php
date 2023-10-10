@@ -923,6 +923,7 @@ class GunDetailController extends Controller
             }
             $user_id = JWTAuth::parseToken()->authenticate()->id;
             $accessory_delete = FirearmAccessory::where('user_id', $user_id)->where('id', $request->accessory_id)->where('deleted_at', 0)->first();
+            dd($accessory_delete);
             if ($accessory_delete != null && $accessory_delete != '') {
                 dd('hello');
                 $accessory_delete->deleted_at = 1;

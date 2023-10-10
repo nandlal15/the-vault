@@ -825,7 +825,7 @@ class GunDetailController extends Controller
         try {
             $validator = Validator::make($request->all(), [
                 'name' => 'required',
-                'menufacturer_id' => 'required',
+                'menufacturer_id' => 'required|intger',
                 'model_name' => 'nullable',
                 'condition' => 'nullable',
                 'market_value' => 'nullable',
@@ -848,6 +848,8 @@ class GunDetailController extends Controller
                     $accessory_details->market_value = $request->market_value;
                     $accessory_details->cost = $request->cost;
                     $accessory_details->save();
+
+                    dd(typeOf($accessory_details->manufacturer_id));
 
                     if ($request->hasFile('images')) {
                         $firearmsImages = FirearmImage::where('user_id', $userId)

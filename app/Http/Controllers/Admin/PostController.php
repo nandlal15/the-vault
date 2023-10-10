@@ -56,7 +56,6 @@ class PostController extends Controller
         }
         return view('admin/posts/index', compact('title', 'breadcrumbs'));
     }
-
     /** create function start*/
     public function create(Request $request)
     {
@@ -180,7 +179,6 @@ class PostController extends Controller
     }
     /** Post edit function end */
 
-
     /** gun category update function start*/
 
     public function update(Request $request, $id)
@@ -217,7 +215,6 @@ class PostController extends Controller
             return ['status' => 'false', 'message' => $e->getMessage()];
         }
     }
-
     /** gun category update function end*/
 
     /**  post status function start */

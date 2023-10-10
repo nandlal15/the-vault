@@ -770,42 +770,30 @@ class GunDetailController extends Controller
                     $gun_details->firearm_cost = (float)$request->firearm_cost;
                     $gun_details->save();
 
-                    if ($request->hasFile('images')) {
+                    if ($request->hasFile('images')) {                        
+                       
                         $firearmsImages = FirearmImage::where('user_id', $userId)
-                            ->where('firearm_id', $request->firearm_id)                            
+                            ->where('firearm_id', $gun_details->id)                         
                             ->get();
+                        foreach($firearmsImages as $image){
+                            $image->delete();
+                        }    
 
-                        foreach ($request->file('images') as $index => $image) {
-                            $imageName = time() . $index . '.' . $image->getClientOriginalExtension();
-                            $image->move(public_path('/uploads/firearm_image/'), $imageName);
-
-                            if ($index < count($firearmsImages)) {
-                                $firearmsImage = $firearmsImages[$index];
-                                $firearmsImage->image = '/public/uploads/firearm_image/' . $imageName;
-                                $firearmsImage->save();
-                            } else {
-                                $firearmsImage = new FirearmImage;
-                                $firearmsImage->user_id = $userId;
-                                $firearmsImage->firearm_id = $request->firearm_id;
-                                $firearmsImage->image = '/public/uploads/firearm_image/' . $imageName;
-                                $firearmsImage->save();
+                        foreach ($request->images as $images) {
+                            $firearm_image = new FirearmImage();                               
+                            $firearm_image->firearm_id = $gun_details->id;
+                            $firearm_image->user_id = $userId;
+    
+                            if (isset($images)) {
+                                $image = $images;
+                                $imageName = time() . rand(111111, 999999) . '.' . $image->getClientOriginalExtension();
+                                $image->move(public_path('/uploads/firearm_image/'), $imageName);
                             }
+                            $firearm_image->image = '/public/uploads/firearm_image/' . $imageName;
+                            $firearm_image->save();
                         }
-                    }
-
-                    $images = FirearmImage::where('user_id', $userId)
-                        ->where('firearm_id', $gun_details->id)
-                        ->select('id', 'image')
-                        ->get();
-
-                    if ($images->count() > 0) {
-                        $lastImage = $images->last();
-                        $lastImage->image = "/public/uploads/firearm_image/" . $imageName; // Update the image path as needed
-                        $lastImage->save();
-                    }
-
-                    $gun_details['firearm_images'] = $images;
-                
+                       
+                    }                 
 
                     return response()->json([
                         'status' => true,
@@ -945,8 +933,6 @@ class GunDetailController extends Controller
                     'data' => (object)[]
                 ]);
             }
-
-
 
         } catch (\Exception $e) {
             return response()->json([

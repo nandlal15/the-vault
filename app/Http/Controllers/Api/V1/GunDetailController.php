@@ -839,7 +839,6 @@ class GunDetailController extends Controller
             } else {
                 $userId = JWTAuth::parseToken()->authenticate()->id;
                 $accessory_details = FirearmAccessory::where('user_id', $userId)->where('id', $request->accessory_id)->with('accessories_menufracturers')->first();
-                dd(is_int($accessory_details->manufacturer_id));
                 
                 if ($accessory_details) {
                     $accessory_details->name = $request->name;
@@ -849,7 +848,8 @@ class GunDetailController extends Controller
                     $accessory_details->market_value = $request->market_value;
                     $accessory_details->cost = $request->cost;
                     $accessory_details->save();
-
+                    
+                    
 
                     if ($request->hasFile('images')) {
                         $firearmsImages = FirearmImage::where('user_id', $userId)

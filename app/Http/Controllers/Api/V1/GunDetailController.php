@@ -849,7 +849,7 @@ class GunDetailController extends Controller
                     $accessory_details->cost = $request->cost;
                     $accessory_details->save();
 
-                    dd(typeOf($accessory_details->manufacturer_id));
+                    dd($accessory_details->manufacturer_id);
 
                     if ($request->hasFile('images')) {
                         $firearmsImages = FirearmImage::where('user_id', $userId)

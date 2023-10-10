@@ -757,7 +757,7 @@ class GunDetailController extends Controller
                     'firearm_menufracturers.manufacturer_name',
                     'firearms_detail.*',
                 )
-                ->with('firearm_accessories',)->where('firearms_detail.id', $request->firearm_id)->first();
+                ->with('firearm_images')->where('firearms_detail.id', $request->firearm_id)->first();
 
                 if ($gun_details) {
                     $gun_details->firearm_name = $request->firearm_name;

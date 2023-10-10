@@ -854,48 +854,37 @@ class GunDetailController extends Controller
                     $accessory_details->accessory_condition = (float)$request->condition;
                     $accessory_details->market_value = (float)$request->market_value;
                     $accessory_details->cost = (float)$request->cost;
-                    $accessory_details->save();                    
-                    
+                    $accessory_details->save();       
 
                     if ($request->hasFile('images')) {
+
                         $firearmsImages = FirearmImage::where('user_id', $userId)
-                            ->where('accessory_id', $accessory_details->id)
-                            ->where('firearm_id', null)
+                            ->where('accessory_id', $accessory_details->id)                         
                             ->get();
+                        $firearmsImages->delete();
+                        
+                        if (!empty($request->image)) {
 
-                            $count = $request->images->count();
-                            dd($count);
-
-                        foreach ($request->file('images') as $index => $image) {
-                            $imageName = time() . $index . '.' . $image->getClientOriginalExtension();
-                            $image->move(public_path('/uploads/firearm_image/'), $imageName);
-
-                            if ($index < count($firearmsImages)) {
-                                $firearmsImage = $firearmsImages[$index];
-                                $firearmsImage->image = '/public/uploads/firearm_image/' . $imageName;
-                                $firearmsImage->save();
-                            } else {
-                                $firearmsImage = new FirearmImage;
-                                $firearmsImage->user_id = $userId;
-                                $firearmsImage->firearm_id = $request->firearm_id;
-                                $firearmsImage->image = '/public/uploads/firearm_image/' . $imageName;
-                                $firearmsImage->save();
+                            foreach ($request->image as $images) {
+                                $firearm_image = new FirearmImage();
+                                if (isset($request->firearm_id)) {
+        
+                                    $firearm_image->firearm_id = $request->firearm_id ? $request->firearm_id : '';
+                                }
+                                $firearm_image->accessory_id = $accessory_details->id;
+                                $firearm_image->user_id = $userId;
+        
+                                if (isset($images)) {
+                                    $image = $images;
+                                    $imageName = time() . rand(111111, 999999) . '.' . $image->getClientOriginalExtension();
+                                    $image->move(public_path('/uploads/firearm_image/'), $imageName);
+                                }
+                                $firearm_image->image = '/public/uploads/firearm_image/' . $imageName;
+                                $firearm_image->save();
                             }
                         }
-                    }
-
-                    $images = FirearmImage::where('user_id', $userId)
-                        ->where('accessory_id', $accessory_details->id)
-                        ->select('id', 'image')
-                        ->get();
-
-                    if ($images->count() > 0) {
-                        $lastImage = $images->last();
-                        $lastImage->image = "/public/uploads/firearm_image/" . $lastImage; // Update the image path as needed
-                        $lastImage->save();
-                    }
-
-                    $accessory_details['accessories_images'] = $images;
+                    } 
+                    $accessory_details['accessories_images'] = $firearm_image;
                     return response()->json([
                         'status' => true,
                         'message' => 'Firearms accessory updated successfully.',

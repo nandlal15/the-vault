@@ -749,7 +749,15 @@ class GunDetailController extends Controller
             if ($validator->fails()) {
                 return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
             } else {
-                $gun_details = GunDetail::where('user_id', $userId)->with('firearm_manufacturers','firearm_accessories')->where('id', $request->firearm_id)->first();
+                $gun_details = GunDetail::where('user_id', $userId)
+                ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
+                ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
+                ->select(
+                    'firearm_categories.category_name',
+                    'firearm_menufracturers.manufacturer_name',
+                    'firearms_detail.*',
+                )
+                ->with('firearm_accessories',)->where('id', $request->firearm_id)->first();
 
                 if ($gun_details) {
                     $gun_details->firearm_name = $request->firearm_name;
@@ -796,8 +804,8 @@ class GunDetailController extends Controller
                         $lastImage->save();
                     }
 
-                    $gun_details['images'] = $images;
-                    $gun_details['accessory'] = FirearmAccessory::where('user_id', $userId)->where('firearm_id', $gun_details->id)->get();
+                    $gun_details['firearm_images'] = $images;
+                
 
                     return response()->json([
                         'status' => true,

@@ -753,13 +753,13 @@ class GunDetailController extends Controller
 
                 if ($gun_details) {
                     $gun_details->firearm_name = $request->firearm_name;
-                    $gun_details->firearm_category_id = $request->firearm_category_id;
-                    $gun_details->manufacturer_id = $request->menufacturer_id;
+                    $gun_details->firearm_category_id = (integer)$request->firearm_category_id;
+                    $gun_details->manufacturer_id = (integer)$request->menufacturer_id;
                     $gun_details->model_name = $request->model_name;
                     $gun_details->serial_number = $request->serial_number;
                     $gun_details->firearm_condition = $request->condition;
-                    $gun_details->firearm_market_value = $request->firearm_market_value;
-                    $gun_details->firearm_cost = $request->firearm_cost;
+                    $gun_details->firearm_market_value = (float)$request->firearm_market_value;
+                    $gun_details->firearm_cost = (float)$request->firearm_cost;
                     $gun_details->save();
 
                     if ($request->hasFile('images')) {

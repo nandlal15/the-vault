@@ -854,8 +854,7 @@ class GunDetailController extends Controller
                     $accessory_details->accessory_condition = (float)$request->condition;
                     $accessory_details->market_value = (float)$request->market_value;
                     $accessory_details->cost = (float)$request->cost;
-                    $accessory_details->save();
-                    
+                    $accessory_details->save();                    
                     
 
                     if ($request->hasFile('images')) {
@@ -863,6 +862,9 @@ class GunDetailController extends Controller
                             ->where('accessory_id', $accessory_details->id)
                             ->where('firearm_id', null)
                             ->get();
+
+                            $count = $request->images->count();
+                            dd($count);
 
                         foreach ($request->file('images') as $index => $image) {
                             $imageName = time() . $index . '.' . $image->getClientOriginalExtension();
@@ -889,7 +891,7 @@ class GunDetailController extends Controller
 
                     if ($images->count() > 0) {
                         $lastImage = $images->last();
-                        $lastImage->image = "/public/uploads/firearm_image/" . $imageName; // Update the image path as needed
+                        $lastImage->image = "/public/uploads/firearm_image/" . $lastImage; // Update the image path as needed
                         $lastImage->save();
                     }
 

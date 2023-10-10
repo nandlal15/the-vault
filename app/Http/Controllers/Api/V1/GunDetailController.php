@@ -539,13 +539,15 @@ class GunDetailController extends Controller
             $firearm->save();
 
             $accessory = FirearmAccessory::where('firearm_id', $request->firearm_id)->where('user_id', $user_id)->get();
-            if (!empty($accessory))
+            if (!empty($accessory)){
+
                 foreach ($accessory as $accessories) {
                     $accessories->deleted_at = 0;
-
+                    $accessories->save();
 
                 }
-
+                $firearm['firearm_accessories'] = $accessory;
+            }
 
             return response()->json([
                 'status' => true,

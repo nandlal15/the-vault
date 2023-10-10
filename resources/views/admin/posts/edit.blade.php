@@ -33,7 +33,7 @@
 
                             $posts = json_decode($post->url);                   
                           
-                            // dd($posts);
+                            
                             foreach($posts as $post){
                                 ?>
                                 <div class="form-group" style="margin-bottom:5px" id="url">

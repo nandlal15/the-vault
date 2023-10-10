@@ -65,7 +65,11 @@
 
                             <tbody>
                                 <tr>
+                                    <?php 
+                                    //  dd($post_images);
+                                    ?>
                                     @foreach ($post_images as $data)
+                                 
 
                                     <td><img src="{!! url($data->images)   !!}" height="100" width="80" /> </td>
 

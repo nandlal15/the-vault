@@ -73,14 +73,14 @@ class PostController extends Controller
     public function store(Request $request)
     {
         try {
-            //    echo "<pre>"; print_r($request->all());
+              
 
             $validator = Validator::make($request->all(), [
                 'post_title' => 'required',
                 'post_type' => 'required|in:news,rebate',
                 'post_desc' => 'required|string|max:500',
                 'post_url.*' => $request->post_type == 'news' ? '' : 'required',
-                'images'=> 'nullable',
+                'post_image'=> 'nullable',
 
             ]);
 
@@ -96,8 +96,9 @@ class PostController extends Controller
                 $admin_post->post_description = $request->post_desc;
                 $admin_post->url = json_encode($request->post_url);
                 $admin_post->save();
-
+                //    dd($request->post_image);
                 if (!empty($request->post_images)) {
+                    dd($request->post_images);
 
                     foreach ($request->post_images as $images) {
                         $post_images = new PostImage();
@@ -132,23 +133,11 @@ class PostController extends Controller
     }
     /** Category Store function End */
 
-    /**  post status function start */
-    public function status(Request $request)
-    {
-        $id = $request->id;
-        $row = post::whereId($id)->first();
-        $row->status = $row->status == 1 ? 0 : 1;
-        $row->save();
-
-        return response()->json(['success' => 'Post status changed successfully.', 'val' => $row->status]);
-    }
-    /** post status function end */
-
-
+    
     /** view post function start */
     public function viewPost($id)
     {
-
+        
         $title = "View Post";
         $breadcrumbs = [
             ['name' => $title, 'relation' => 'Current', 'url' => '']
@@ -158,22 +147,22 @@ class PostController extends Controller
         $post_images = PostImage::where('post_id', $id)->get();
         // dd($post_images);       
         $reports = Report::with('user')->where('post_id', $id)->get();
-
+        
         if ($post) {
             return view('admin/posts/view-post', compact('title', 'breadcrumbs', 'post', 'post_images', 'reports'));
         } else {
-
+            
             return redirect('admin/posts-list')->with('error_msg', "post does not exist.");
         }
 
     }
     /** view post function end */
-
-
+    
+    
     /** Post edit function start */
     public function edit($id)
     {
-       
+        
         $title = "Edit Post";
         $breadcrumbs = [
             ['name' => 'Edit Post', 'relation' => 'Current', 'url' => '']
@@ -228,6 +217,18 @@ class PostController extends Controller
     }
 
     /** gun category update function end*/
+
+    /**  post status function start */
+    public function status(Request $request)
+    {
+        $id = $request->id;
+        $row = post::whereId($id)->first();
+        $row->status = $row->status == 1 ? 0 : 1;
+        $row->save();
+
+        return response()->json(['success' => 'Post status changed successfully.', 'val' => $row->status]);
+    }
+    /** post status function end */
 
     /** gun category delete function start*/
     public function destroy(Request $request, $id)

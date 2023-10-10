@@ -930,7 +930,7 @@ class GunDetailController extends Controller
                 $accessory_delete->delete_date = date('Y-m-d');
                 $accessory_delete->save();
 
-                $accessory_delete['accessory_images'] = firearmImage::where('user_id',$user_id)->where('accessory_id',$request->accessory_id)->get();               
+                // $accessory_delete['accessory_images'] = firearmImage::where('user_id',$user_id)->where('accessory_id',$request->accessory_id)->get();               
 
                 return response()->json([
                     'status' => true,

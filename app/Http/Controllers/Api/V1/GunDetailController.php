@@ -749,7 +749,7 @@ class GunDetailController extends Controller
             if ($validator->fails()) {
                 return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
             } else {
-                $gun_details = GunDetail::where('user_id', $userId)
+                $gun_details = GunDetail::where('firearms_detail.user_id', $userId)
                 ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
                 ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
                 ->select(
@@ -757,7 +757,7 @@ class GunDetailController extends Controller
                     'firearm_menufracturers.manufacturer_name',
                     'firearms_detail.*',
                 )
-                ->with('firearm_accessories',)->where('id', $request->firearm_id)->first();
+                ->with('firearm_accessories',)->where('firearms_detail.id', $request->firearm_id)->first();
 
                 if ($gun_details) {
                     $gun_details->firearm_name = $request->firearm_name;

@@ -78,7 +78,7 @@ class PostController extends Controller
             $validator = Validator::make($request->all(), [
                 'post_title' => 'required',
                 'post_type' => 'required|in:news,rebate',
-                'post_desc' => 'required|string|max:500',
+                'post_desc' =>  $request->post_desc == 'news' ? '' : 'required|string|max:500',
                 'post_url.*' => $request->post_type == 'news' ? '' : 'required',
                 'post_image'=> 'nullable',
 
@@ -96,8 +96,8 @@ class PostController extends Controller
                 $admin_post->post_description = $request->post_desc;
                 $admin_post->url = json_encode($request->post_url);
                 $admin_post->save();
-                //    dd($request->post_image);
-                if (!empty($request->post_images)) {
+                   dd($request->post_image);
+                if (isset($request->post_images)) {
                     dd($request->post_images);
 
                     foreach ($request->post_images as $images) {
@@ -114,9 +114,12 @@ class PostController extends Controller
                     }
                 }
 
+                $admin_post['$post_images'] = PostImage::latest()->get();
+
                 return json_encode([
                     'status' => true, 
-                    'message' => __("Firearm Category add successfully.")
+                    'message' => __("Firearm Category add successfully."),
+                    'data'=> $admin_post
                 ]);
 
             }

@@ -842,11 +842,11 @@ class GunDetailController extends Controller
                 
                 if ($accessory_details) {
                     $accessory_details->name = $request->name;
-                    $accessory_details->manufacturer_id = $request->menufacturer_id;
+                    $accessory_details->manufacturer_id = (integer)$request->menufacturer_id;
                     $accessory_details->model_name = $request->model_name;
-                    $accessory_details->accessory_condition = $request->condition;
-                    $accessory_details->market_value = $request->market_value;
-                    $accessory_details->cost = $request->cost;
+                    $accessory_details->accessory_condition = (float)$request->condition;
+                    $accessory_details->market_value = (float)$request->market_value;
+                    $accessory_details->cost = (float)$request->cost;
                     $accessory_details->save();
                     
                     

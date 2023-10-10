@@ -825,7 +825,7 @@ class GunDetailController extends Controller
         try {
             $validator = Validator::make($request->all(), [
                 'name' => 'required',
-                'menufacturer_id' => 'required|intger',
+                'menufacturer_id' => 'required|numaric',
                 'model_name' => 'nullable',
                 'condition' => 'nullable',
                 'market_value' => 'nullable',

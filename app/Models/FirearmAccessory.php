@@ -20,6 +20,6 @@ class FirearmAccessory extends Model
  
     public function accessories_images()
     {
-        return $this->hasMany("App\Models\FirearmImage", 'accessory_id', 'id')->select('id', 'image',);
+        return $this->hasMany("App\Models\FirearmImage", 'accessory_id', 'id')->select('id', 'image','accessory_id');
     }
 }

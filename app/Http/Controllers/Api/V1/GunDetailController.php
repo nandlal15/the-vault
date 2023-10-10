@@ -314,7 +314,6 @@ class GunDetailController extends Controller
             $guns = GunDetail::where('user_id', $user_id)
                 ->where('deleted_at', 0)
                 ->with('firearm_images', 'firearm_accessories', 'firearm_accessories.accessories_menufracturers', 'firearm_accessories.accessories_images')
-                ->orderBy('id', 'desc')
                 ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
                 ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
                 ->select(
@@ -322,6 +321,7 @@ class GunDetailController extends Controller
                     'firearm_menufracturers.manufacturer_name',
                     'firearms_detail.*',
                 )
+                ->orderBy('id', 'desc')
                 ->paginate(10);
 
             return response()->json([

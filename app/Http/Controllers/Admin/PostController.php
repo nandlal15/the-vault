@@ -72,8 +72,7 @@ class PostController extends Controller
     /** Category Store function Start */
     public function store(Request $request)
     {
-        try {
-              
+        try {              
 
             $validator = Validator::make($request->all(), [
                 'post_title' => 'required',
@@ -96,11 +95,11 @@ class PostController extends Controller
                 $admin_post->post_description = $request->post_desc;
                 $admin_post->url = json_encode($request->post_url);
                 $admin_post->save();
-                   dd($request->post_image);
-                if (isset($request->post_images)) {
-                    dd($request->post_images);
+                //    dd($request->post_image);
+                if (isset($request->post_image)) {
+                    // dd($request->post_image);
 
-                    foreach ($request->post_images as $images) {
+                    foreach ($request->post_image as $images) {
                         $post_images = new PostImage();
                         $post_images->post_id = $admin_post->id;
                         if (isset($images)) {

@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Post;
 use App\Models\PostImage;
 use App\Models\Report;
+use App\Models\User;
 use Validator;
 use JWTAuth;
 

@@ -51,7 +51,17 @@ class PostController extends Controller
                         
                         </div>';
                     } else {
-                        $btn = '<div class="action-width"><a href="' . url('admin/posts/view/' . $row->id) . '"><button class="btn btn-primary btn-sm updateData"><i class="icon-eye" aria-hidden="true"></i></button></a></div>';
+                        $report = Report::where('user_id', $row->user_id)->first();     
+                        if($report){
+                            
+                            $btn = '<div class="action-width"><a href="' . url('admin/posts/view/' . $row->id) . '"><button class="btn btn-primary btn-sm updateData"><i class="icon-eye" aria-hidden="true"></i></button></a>
+                            <a href="' . url('admin/posts/delete/' . $row->id) . '" id="cat_delete" ><button class="btn btn-primary btn-sm updateData"><i class="bi bi-x-square"></i></button></a>
+                            </div>';                            
+                        }
+                        else{
+
+                            $btn = '<div class="action-width"><a href="' . url('admin/posts/view/' . $row->id) . '"><button class="btn btn-primary btn-sm updateData"><i class="icon-eye" aria-hidden="true"></i></button></a></div>';
+                        }
                     }
                     return $btn;
                 })

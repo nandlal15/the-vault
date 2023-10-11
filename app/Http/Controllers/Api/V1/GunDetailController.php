@@ -40,8 +40,8 @@ class GunDetailController extends Controller
 
             $firearms = GunDetail::where('model_name', 'like', '%' . $searchTerm . '%')
                 ->orWhere('firearm_name', 'like', '%' . $searchTerm . '%')
-                ->where('deleted_at', 0)
-                ->where('user_id', $user_id)
+                ->where('firearms_detail.deleted_at', 0)
+                ->where('firearms_detail.user_id', $user_id)
                 ->with('firearm_images', 'firearm_manufacturers', 'firearm_accessories', 'firearm_accessories.accessories_menufracturers', 'firearm_accessories.accessories_images')
                 ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
                 ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
@@ -635,8 +635,8 @@ class GunDetailController extends Controller
         try { //manufacturer_name
 
             $user_id = JWTAuth::parseToken()->authenticate()->id;
-            $query = GunDetail::where('status', 1)
-            ->where('deleted_at', 0)
+            $query = GunDetail::where('firearms_detail.status', 1)
+            ->where('firearms_detail.deleted_at', 0)
             ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
             ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
             ->select(
@@ -644,15 +644,15 @@ class GunDetailController extends Controller
                 'firearm_menufracturers.manufacturer_name',
                 'firearms_detail.*',
             )               
-            ->where('user_id', $user_id)->with('firearm_images', 'firearm_accessories', 'firearm_accessories.accessories_menufracturers', 'firearm_accessories.accessories_images', 'firearm_manufacturers', 'firearm_categories');
+            ->where('firearms_detail.user_id', $user_id)->with('firearm_images', 'firearm_accessories', 'firearm_accessories.accessories_menufracturers', 'firearm_accessories.accessories_images', 'firearm_manufacturers', 'firearm_categories');
             if ($request->category_id) {
                 $query->where('firearm_category_id', $request->category_id);
             }
             if ($request->manufacturer_id) {
-                $query->where('manufacturer_id', $request->manufacturer_id);
+                $query->where('firearms_detail.manufacturer_id', $request->manufacturer_id);
             }
             if ($request->model_name) {
-                $query->where('model_name', $request->model_name);
+                $query->where('firearms_detail.model_name', $request->model_name);
             }
             if ($request->firearm_condition) {
                 $query->where('firearm_condition', $request->condition);

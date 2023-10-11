@@ -16,7 +16,7 @@
 
 <div class="row">
     <div class="col-md-12">
-      <a class="btn btn-primary btn-lg float-right mb-2" href="{{ url('admin/posts/create')}}">Add</a>
+      <a class="btn btn-primary btn-lg float-right mb-2" href="{{ url('admin/posts/create')}}">Add </a>
     </div>
 </div>
 <div class="row">
@@ -57,28 +57,12 @@
         $('#postTable').DataTable({
             processing: true,
             serverSide: false,
-            ajax: "{{ route('admin.posts-list') }}",
-            /*dom: 'Blfrtip',
-              buttons: [
-                   {
-                       extend: 'pdf',
-                       exportOptions: {
-                           columns: [1,2,3] // Column index which needs to export
-                       }
-                   },
-                   {
-                       extend: 'csv',
-                       exportOptions: {
-                           columns: [1,2,3] // Column index which needs to export
-                       }
-                   },
-                   {
-                       extend: 'excel',
-                       exportOptions: {
-                           columns: [1,2,3] // Column index which needs to export
-                       }
-                   },
-              ],*/
+            method: 'POST',
+            ajax: "{{ route('admin.posts-list',['type'=>$type]) }}",
+            data: {
+                    "_token": "{{ csrf_token() }}",                   
+                },
+            
             columns: [{
                     data: 'DT_RowIndex',
                     searchable: false
@@ -95,12 +79,7 @@
                     data: 'post_description',
                     searchable: false
                 },
-                // {
-                //     data: 'post_image',
-                //     render: function(data, type, row) {
-                //      return '<div><img src="{{url(base_url())}}/' + data + '" alt="Post Image" width="100" height="100"></div>';
-                //     }
-                // },                
+                            
                 {
                     data: 'status',
                     searchable: false

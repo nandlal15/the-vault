@@ -34,8 +34,6 @@
                     </div>
                 </div>
             </div>
-
-
         </div>
         <div class="row flex-grow">
 
@@ -43,14 +41,24 @@
                 <div class="card">
                     <div class="card-body">
                         <h4 class="card-title"><a class="text-decoration-none"
-                                href="{{route('admin.posts-list')}}">Admin Posts</a></h4>
-                        <p>Total Users</p>
-                        <h4 class="text-dark font-weight-bold mb-2">{{ $posts }}</h4>
+                                href="{{route('admin.posts-list',['type'=>'admin'])}}">Admin Posts</a></h4>
+                        <p>Total Posts</p>
+                        <h4 class="text-dark font-weight-bold mb-2">{{ $admin_post }}</h4>
                     </div>
                 </div>
             </div>
-         
-           
+            <div class="col-sm-4 grid-margin stretch-card">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-title"><a class="text-decoration-none"
+                                href="{{route('admin.posts-list',['type'=>'user'])}}">User Posts</a></h4>
+                        <p>Total Posts</p>
+                        <h4 class="text-dark font-weight-bold mb-2">{{ $user_post }}</h4>
+                    </div>
+                </div>
+            </div>
+
+
 
 
         </div>

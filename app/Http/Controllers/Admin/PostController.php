@@ -14,14 +14,27 @@ use Validator;
 class PostController extends Controller
 {
     public function postList(Request $request)
-    {
+    {    
+        $type = $request->type;
+        // dd($request->type);
         $title = "Post List";
         $breadcrumbs = [
             ['name' => $title, 'relation' => 'Current', 'url' => '']
-        ];
-
+        ];        
+  
         if ($request->ajax()) {
-            $data = Post::latest()->get();
+           
+            $data = Post::where('status',1);
+            if($type == 'user'){
+             
+                $data->where('user_id','!=',null);
+            }
+            if($type == 'admin'){
+                
+                $data->where('user_type','admin');
+            }
+            $data->latest()->get();
+            // dd($data);
             $table = DataTables::of($data)
 
                 ->addIndexColumn()
@@ -54,7 +67,7 @@ class PostController extends Controller
 
             return $table;
         }
-        return view('admin/posts/index', compact('title', 'breadcrumbs'));
+        return view('admin/posts/index', compact('title', 'breadcrumbs','type'));
     }
     /** create function start*/
     public function create(Request $request)

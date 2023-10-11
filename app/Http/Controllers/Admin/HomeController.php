@@ -24,13 +24,15 @@ class HomeController extends Controller
         $users = User::count();
         $category = GunCategory::count();
         $manufacturer = Menufracturer::count();
-        $posts = Post::where('user_type','admin')->count();
+        $admin_post = Post::where('user_type','admin')->count();
+        $user_post = Post::where('user_id','!=',null)->count();
+        // dd($user_post);
         $title = "Dashboard";
         $breadcrumbs = [
             ['name' => 'Dashboard', 'relation' => 'Current', 'url' => '', 'icon' => 'fa fa-dashboard']
         ];
 
-        return view('admin.home.dashboard', compact('title', 'breadcrumbs', 'users','category','manufacturer','posts'));
+        return view('admin.home.dashboard', compact('title', 'breadcrumbs', 'users','category','manufacturer','admin_post','user_post'));
     }
 
     public function profile(Request $request)

@@ -32,6 +32,7 @@ class PostController extends Controller
                     'data' => (object) [],
                 ]);
             }
+            
             $user_id = JWTAuth::parseToken()->authenticate()->id;
             $url = json_encode($request->post_url);
             $posts = new Post();
@@ -41,9 +42,9 @@ class PostController extends Controller
             $posts->post_description = $request->post_description ? $request->post_description : '';
             $posts->url = $url ?? '';
             $posts->save();
-
+        
             if (!empty($request->post_images)) {
-
+            //    echo '<pre>';print_r($request->post_images);exit;
                 foreach ($request->post_images as $images) {
                     $post_images = new PostImage();
                     $post_images->user_id = $user_id;

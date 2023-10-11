@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\GunCategoryController;
 use App\Http\Controllers\Admin\MenufracturerController;
+use App\Http\Controllers\Admin\BroadcastController;
 
 
 
@@ -80,8 +81,13 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
   
 
     // Brodcasts
-    Route::any('/brodcast', [UserController::class, 'brodCast'])->name('brodCast');
-    Route::any('/submit-broadcast', [UserController::class, 'submitBrodcast'])->name('submitBrodcast');
+    // Route::any('/brodcast', [BroadcastController::class, 'index'])->name('brodCast');
+    // Route::any('/submit-broadcast', [UserController::class, 'submitBrodcast'])->name('submitBrodcast');
+
+      //.............Broadcast Notification............./
+
+      Route::get('broadcast-notification',[BroadcastController::class,'index'])->name('broadcast');
+      Route::post('sendMessage',[BroadcastController::class,'broadcast_notification'])->name('send_broadcast_notification');
 
     // posts
     Route::get('/posts-list', [PostController::class, 'postList'])->name('admin.posts-list');

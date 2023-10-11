@@ -70,11 +70,11 @@ $controller = preg_replace('/.*\\\/', '', $controller);
         </li>      
         
 
-        <?php $active = $controller == 'UserController' && in_array($action, ['brodCast']) ? 'active selected' : ''; ?>
+        <?php $active = $controller == 'BroadcastController' && in_array($action, ['broadcast']) ? 'active selected' : ''; ?>
         <li class="nav-item {{ $active }}">
-            <a class="nav-link" href="{{ route('brodCast') }}">
+            <a class="nav-link" href="{{ route('broadcast') }}">
                 <i class="icon-book menu-icon"></i>
-                <span class="menu-title">Brodcast</span>
+                <span class="menu-title">Broadcast</span>
             </a>
         </li>
 

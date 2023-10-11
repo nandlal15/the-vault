@@ -11,6 +11,7 @@ use App\Models\FirearmImage;
 use App\Models\FirearmAccessory;
 use App\Models\FirearmHistory;
 use App\Models\User;
+use App\Models\AppSetting;
 use JWTAuth;
 use Validator;
 use App\Models\ApiLog;

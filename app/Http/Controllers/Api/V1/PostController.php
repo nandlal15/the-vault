@@ -15,24 +15,15 @@ class PostController extends Controller
     /** create post function start */
     public function createPost(Request $request)
     {
-        try {
-            if ($request->post_type == "news") {
+        try {            
                 $validator = Validator::make($request->all(), [
                     'post_type' => 'required|in:news,rebate',
-                    'post_title' => 'required',
-                    'post_url.*' => 'nullable',
+                    'post_title' =>$request->post_type == "news" ? 'required':'',
+                    'post_url.*' => $request->post_type == "news" ? '':'required',
                     'post_images[]' => 'nullable',
-                    'post_description' => 'required'
+                    'post_description' => $request->post_type == "news" ? 'required':''
                 ]);
-            } else {
-                $validator = Validator::make($request->all(), [
-                    'post_type' => 'required|in:news,rebate',
-                    'post_title' => 'nullable',
-                    'post_url.*' => 'required',
-                    'post_images[]' => 'nullable',
-                    'post_description' => 'nullable'
-                ]);
-            }
+          
             if ($validator->fails()) {
                 return response()->json([
                     'status' => false,
@@ -64,11 +55,9 @@ class PostController extends Controller
                     }
                     $post_images->images = '/public/uploads/post_images/' . $imageName;
                     $post_images->save();
-
                 }
-
             }
-
+            $posts['user'] = User::where('id',$user_id)->where('deleted_at',0)->select('id','user_name','profile_picture')->first();
             $posts['post_images'] = PostImage::where('user_id', $user_id)->where('post_id', $posts->id)->get();
 
             return response()->json([
@@ -107,7 +96,7 @@ class PostController extends Controller
 
             return response()->json([
                 'status' => true,
-                'message' => 'post found',
+                'message' => 'search post list',
                 'data' => $post_search,
             ]);
 
@@ -127,8 +116,7 @@ class PostController extends Controller
         try {
 
             $validator = Validator::make($request->all(), [
-                'post_id' => 'required',
-                // 'post_type' => 'required'
+                'post_id' => 'required',             
             ]);
 
             if ($validator->fails()) {
@@ -190,7 +178,6 @@ class PostController extends Controller
             if (!$post_image) {
                 return response()->json(['status' => true, 'message' => 'Post Images Does not Exist']);
             } else {
-
                 foreach ($post_image as $image) {
                     $image->deleted_at = 1;
                     $image->save();
@@ -222,7 +209,16 @@ class PostController extends Controller
                     'data' => (object) [],
                 ]);
             }
-            $post = Post::where('status', 1)->where('post_type', $request->post_type)->where('deleted_at', 0)->with('post_images', 'user')->paginate(10);
+            $user_id = JWTAuth::parseToken()->authenticate()->id;
+            $report_user = Report::where('user_id',$user_id)->first();
+            $post = Post::where('status', 1)
+            ->where('post_type', $request->post_type)
+            ->where('deleted_at', 0);
+            if($report_user){
+                $post->whereNOTIn('id',$report_user->user_id);
+            }
+            $post->with('post_images', 'user')
+            ->paginate(10);
             if (!$post) {
                 return response()->json([
                     'status' => false,
@@ -259,7 +255,7 @@ class PostController extends Controller
                 ]);
             }
             $userId = JWTAuth::toUser(JWTAuth::getToken())->id;
-            $posts = Post::where('user_id', $userId)->where('post_type', $request->post_type)->where('status', 1)->where('deleted_at', 0)->with('post_images')->paginate(10);
+            $posts = Post::where('user_id', $userId)->where('post_type', $request->post_type)->where('status', 1)->where('deleted_at', 0)->with('post_images','user')->paginate(10);
             if (!$posts) {
                 return response()->json([
                     'status' => false,
@@ -333,20 +329,12 @@ class PostController extends Controller
     public function updatePost(Request $request)
     {
         try {
-            if ($request->post_type == "news") {
-                $validator = Validator::make($request->all(), [                   
-                    'post_description' => 'required',
-                    'post_url.*' => 'nullable',
-                    'post_id' => 'required'
-                ]);
-            } else {
-                $validator = Validator::make($request->all(), [
-                  
-                    'post_url.*' => 'required',
-                    'post_description' => 'nullable',
-                    'post_id' => 'required'
-                ]);
-            }
+            
+            $validator = Validator::make($request->all(), [                   
+                'post_description' => $request->post_type == "news" ? 'required': '',
+                'post_url.*' => $request->post_type == "news" ? '': 'required',
+                'post_id' => 'required'
+            ]);         
 
             if ($validator->fails()) {
                 return response()->json([

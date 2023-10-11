@@ -9,6 +9,6 @@ class AppSetting extends Model
     //
  
     protected $fillable = [
-        'android_version','ios_version','android_force_update','ios_force_update','is_maintenance'
+        'android_version','ios_version','android_force_update','ios_force_update','is_maintenance','lookup_url'
     ];
 }

@@ -39,6 +39,13 @@
                                             value="{{ $user->ios_version }}" />
                                     </div>
                                 </div>
+                                <div class="form-group row">
+                                    <label class="col-md-3 form-control-label" for="android_version">Lookup Url</label>
+                                    <div class="col-md-9">
+                                        <input type="text" name="lookup_url" placeholder="Enter lookup url"
+                                            class="form-control" required="" value="{{ $user->lookup_url }}" />
+                                    </div>
+                                </div>
 
                                 <div class="form-group row">
                                     <label class="col-md-3 form-control-label" for="android_force_update">Android Force

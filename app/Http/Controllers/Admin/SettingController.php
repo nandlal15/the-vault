@@ -30,7 +30,8 @@ class SettingController extends Controller
                 'is_maintenance' => 'required',
                 'android_force_update' => 'required',
                 'ios_version' => 'required',
-                'ios_force_update' => 'required',
+                'ios_force_update' => 'required', 
+                'lookup_url' => 'required',
             );
 
             $validator = Validator::make($request->all(), $rules);
@@ -43,6 +44,7 @@ class SettingController extends Controller
                     'android_force_update' => $request->android_force_update,
                     'ios_force_update' => $request->ios_force_update,
                     'is_maintenance' => $request->is_maintenance,
+                    'lookup_url'=>$request->lookup_url,
                 ];
                 \DB::table("app_settings")->where('id', 1)->update($data);
                 $result = \DB::table("app_settings")->where(['id' => 1])->first();

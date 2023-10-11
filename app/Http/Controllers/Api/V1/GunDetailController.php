@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\AppSetting;
 use Illuminate\Http\Request;
 use App\Models\GunCategory;
 use App\Models\GunDetail;
@@ -738,7 +739,8 @@ class GunDetailController extends Controller
     {
         try {
 
-            $lookup_value = 'https://www.guns.com/firearms';
+            $lookup_value = AppSetting::select('id','lookup_url')->first();
+        
             return response()->json([
                 'status' => true,
                 'message' => 'look up value url',

@@ -227,7 +227,7 @@ class PostController extends Controller
                 ->where('post_type', $request->post_type)
                 ->where('deleted_at', 0);
                 if($report_user){
-                    $post->whereNotIn('id',$report_user->user_id);
+                    $post->where('user_id','!=',$report_user->user_id);
                 }
                 $post->with('post_images', 'user')
                 ->paginate(10);

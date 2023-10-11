@@ -42,7 +42,7 @@ class GunDetailController extends Controller
                 ->orWhere('firearm_name', 'like', '%' . $searchTerm . '%')
                 ->where('firearms_detail.deleted_at', 0)
                 ->where('firearms_detail.user_id', $user_id)
-                ->with('firearm_images', 'firearm_manufacturers', 'firearm_accessories', 'firearm_accessories.accessories_menufracturers', 'firearm_accessories.accessories_images')
+                ->with('firearm_images','firearm_accessories', 'firearm_accessories.accessories_menufracturers', 'firearm_accessories.accessories_images')
                 ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
                 ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
                 ->select(
@@ -644,7 +644,7 @@ class GunDetailController extends Controller
                 'firearm_menufracturers.manufacturer_name',
                 'firearms_detail.*',
             )               
-            ->where('firearms_detail.user_id', $user_id)->with('firearm_images', 'firearm_accessories', 'firearm_accessories.accessories_menufracturers', 'firearm_accessories.accessories_images', 'firearm_manufacturers', 'firearm_categories');
+            ->where('firearms_detail.user_id', $user_id)->with('firearm_images', 'firearm_accessories', 'firearm_accessories.accessories_menufracturers', 'firearm_accessories.accessories_images',);
             if ($request->category_id) {
                 $query->where('firearm_category_id', $request->category_id);
             }

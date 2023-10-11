@@ -199,7 +199,7 @@ class PostController extends Controller
         try {
 
             $validator = Validator::make($request->all(), [
-                'post_type' => 'required|in:News,Rebate',
+                'post_type' => 'required|in:news,rebate',
                 'post_search' => 'nullable',
 
             ]);

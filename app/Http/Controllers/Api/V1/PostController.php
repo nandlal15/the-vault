@@ -41,7 +41,7 @@ class PostController extends Controller
             $posts->post_description = $request->post_description ? $request->post_description : '';
             $posts->url = $url ?? '';
             $posts->save();
-
+            
             if (!empty($request->post_images)) {
 
                 foreach ($request->post_images as $images) {
@@ -223,6 +223,7 @@ class PostController extends Controller
 
                 $user_id = JWTAuth::parseToken()->authenticate()->id;
                 $report_user = Report::where('user_id',$user_id)->first();
+                dd($report_user);
                 $post = Post::where('status', 1)
                 ->where('post_type', $request->post_type)
                 ->where('deleted_at', 0);

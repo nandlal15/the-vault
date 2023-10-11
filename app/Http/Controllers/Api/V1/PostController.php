@@ -41,7 +41,7 @@ class PostController extends Controller
             $posts->post_description = $request->post_description ? $request->post_description : '';
             $posts->url = $url ?? '';
             $posts->save();
-            
+
             if (!empty($request->post_images)) {
 
                 foreach ($request->post_images as $images) {
@@ -222,17 +222,18 @@ class PostController extends Controller
             }else{
 
                 $user_id = JWTAuth::parseToken()->authenticate()->id;
-                $report_user = Report::where('user_id',$user_id)->first();
-                dd($report_user);
-                $post = Post::where('status', 1)
+                $report_user = Report::where('user_id',$user_id)->pluck('post_id')->toArray();
+                // dd($report_user);
+                
+                $query = Post::where('status', 1)
                 ->where('post_type', $request->post_type)
+                ->with('post_images', 'user')
                 ->where('deleted_at', 0);
                 if($report_user){
-                    $post->where('user_id','!=',$report_user->user_id);
+                    $query->whereNotIn('posts.id',$report_user);
                 }
-                $post->with('post_images', 'user')
-                ->paginate(10);
-                if (!$post) {
+               $posts = $query->paginate(10);
+                if (!$posts) {
                     return response()->json([
                         'status' => false,
                         'message' => 'posts list not found,',
@@ -242,7 +243,7 @@ class PostController extends Controller
                     return response()->json([
                         'status' => true,
                         'message' => 'posts list',
-                        'data' => $post
+                        'data' => $posts
                     ]);
                 }
             }

@@ -330,7 +330,8 @@ class PostController extends Controller
                 $reports->post_user_id = $post_user_id;
                 $reports->user_id = $user_id;
                 $reports->description = $request->description ? $request->description:'';
-                $reports->post_id = $request->post_id;
+                $reports->post_id = (integer)$request->post_id; 
+                $reports->post_type = $request->post_type ?$request->post_type : '';
                 $reports->save();
            
                 return response()->json(['status' => true, 'message' => 'your report submited', 'data' => $reports]);

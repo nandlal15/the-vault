@@ -60,7 +60,7 @@ class PostController extends Controller
                 }
             }
             $posts['user'] = User::where('id',$user_id)->where('deleted_at',0)->select('id','user_name','profile_picture')->first();
-            $posts['post_images'] = PostImage::where('user_id', $user_id)->where('post_id', $posts->id)->get();
+            $posts['post_images'] = PostImage::where('user_id', $user_id)->where('post_id', $posts->id)->select('id','post_id','images')->get();
 
             return response()->json([
                 'status' => true,

@@ -34,7 +34,7 @@ class PostController extends Controller
             }
             
             $user_id = JWTAuth::parseToken()->authenticate()->id;
-            $url = json_encode($request->post_url);
+            $url = $request->post_url;
             $posts = new Post();
             $posts->user_id = $user_id;
             $posts->post_type = $request->post_type;

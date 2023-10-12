@@ -40,12 +40,10 @@ class Post extends Model
     {
         return $this->hasMany(Report::class, 'post_id');
     }
-    public function post_urls()
+   
+     public function post_images()
     {
-        return $this->hasMany(PostUrl::class, 'post_id')->select('post_urls.id','post_urls.url');
-    }    public function post_images()
-    {
-        return $this->hasMany(PostImage::class, 'post_id')->select('post_images.id','post_images.images');
+        return $this->hasMany(PostImage::class, 'post_id')->select('post_images.id','post_images.images','post_images.post_id');
     }
 
     

@@ -213,7 +213,7 @@ class PostController extends Controller
                 ]);
             }
             if($request->post_search){
-                $post_search = Post::where('post_title', $request->post_search)->where('status', 1)->with('user', 'post_images')->where('deleted_at', 0)->get();
+                $post_search = Post::where('post_title', 'like','%'.$request->post_search.'%')->where('status', 1)->with('user', 'post_images')->where('deleted_at', 0)->get();
 
                 return response()->json([
                     'status' => true,

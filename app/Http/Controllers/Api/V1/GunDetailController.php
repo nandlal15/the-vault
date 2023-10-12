@@ -498,8 +498,18 @@ class GunDetailController extends Controller
             } else {
 
                 $user_id = JWTAuth::parseToken()->authenticate()->id;
+                $transfer_id = FirearmHistory::where('transfer_id',$user_id)->where('firearm_id',$request->firearm_id)->first(); 
+                
+                if ($transfer_id) {
+                    return response()->json([
+                        'status' => false,
+                        'message' => 'You cannot tranfer that Firearm.'
+                    ]);
+                }
 
-                $firearm = GunDetail::where('user_id', $user_id)->where('id', $request->firearm_id)->first();
+                $firearm = GunDetail::where('user_id', $user_id)
+                ->where('id', $request->firearm_id)               
+                ->first();
 
                 if ($firearm) {
 

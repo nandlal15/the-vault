@@ -9,7 +9,7 @@ class Report extends Model
 {
     use HasFactory;
     protected $fillable = [
-        'post_type','post_user_id','post_id', 'user_id', 'description' ,'created_at','updated_at'
+        'post_type','post_user_id','post_id', 'user_id', 'description'
     ];
 
     public function user()

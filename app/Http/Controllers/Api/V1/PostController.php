@@ -320,19 +320,19 @@ class PostController extends Controller
             $post_user_id = $post->user_id;
 
             $report = Report::where('post_id', $data['post_id'])->where('user_id', $user_id)->first();
-            // dd($likes);
+           
             if ($report) {
                 return response()->json(['status' => false, 'message' => 'Report Already Submited']);
             } else {
 
-                $reportData['post_user_id'] = $post_user_id;
-                $reportData['post_id'] = $data['post_id'];                
-                $reportData['user_id'] = $user_id;
-                $reportData['description'] = $data['description'];
-
-                $report = Report::create($reportData);
-
-                return response()->json(['status' => true, 'message' => 'your report submited', 'data' => $report]);
+                $reports = new Report();
+                $reports->post_user_id = $post_user_id;
+                $reports->user_id = $user_id;
+                $reports->description = $request->description ? $request->description:'';
+                $reports->post_id = $request->post_id;
+                $reports->save();
+           
+                return response()->json(['status' => true, 'message' => 'your report submited', 'data' => $reports]);
 
             }
 

@@ -315,11 +315,12 @@ class PostController extends Controller
                 ]);
             }
             $user_id = JWTAuth::toUser(JWTAuth::getToken())->id;
+            // dd($user_id);
 
-            $post = Post::where('id', $data['post_id'])->first();
+            $post = Post::where('id', $request->post_id)->first();
             $post_user_id = $post->user_id;
 
-            $report = Report::where('post_id', $data['post_id'])->where('user_id', $user_id)->first();
+            $report = Report::where('post_id',  $request->post_id)->where('user_id', $user_id)->first();
            
             if ($report) {
                 return response()->json(['status' => false, 'message' => 'Report Already Submited']);

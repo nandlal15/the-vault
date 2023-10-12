@@ -52,7 +52,7 @@ class PostController extends Controller
                     $post_images->post_id = $posts->id;
                     if (isset($images)) {
                         $image = $images;
-                        $imageName = time() . '.' . $image->extension();
+                        $imageName = time() . rand(111111, 999999) . '.' . $image->extension();
                         $image->move(public_path('/uploads/post_images/'), $imageName);
 
                     }

@@ -21,22 +21,24 @@ use Illuminate\Support\Facades\Validator;
 
 class BroadcastController extends Controller
 {
-    public function __construct()
+   
+    public function index()    
     {
-        $this->title = 'Broadcast Notification';
-        $this->module = 'send_notification';
-    }  
-
-    public function index()
-    {
-        $breadcum = [$this->title => 'Broadcast Notification'];
+        $title = "Broadcast Message";
+        $breadcrumbs = [
+            ['name' => $title, 'relation' => 'Current', 'url' => '']
+        ];
+        // $breadcum = [$this->title => 'Broadcast Notification'];
         $data = User::select( 'id', 'user_name', 'email')->orderBy('id', 'desc')->get();
-        return view('admin.broadcast',compact('data','breadcum'));
+        return view('admin.broadcast',compact('data','breadcrumbs'));
     }
 
     public function userIndex(Request $request)
     {
-        $breadcum = [$this->title => ''];
+        $title = "Broadcast Message";
+        $breadcrumbs = [
+            ['name' => $title, 'relation' => 'Current', 'url' => '']
+        ];
             if ($request->ajax()) {
             $data = User::select( 'id', 'name', 'email')->orderBy('id', 'desc')->get();
             $table =  Datatables::of($data)

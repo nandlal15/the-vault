@@ -21,7 +21,7 @@
         border: none;
     }
 </style>
-{{-- selec2 cdn --}}
+
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 
 <div class="row">
@@ -46,7 +46,7 @@
                                     <label>Select Users</label>
                                     <select class="select2-multiple form-control select-users" name="users[]" multiple="multiple" id="select2Multiple">
                                         @foreach ($data as $user)
-                                            <option value="{{ $user->id }}">{{ $user->name  }}</option>
+                                            <option value="{{ $user->id }}">{{ $user->user_name  }}</option>
                                         @endforeach
                                     </select>
                                     <div class="form-group">
@@ -92,7 +92,9 @@
 
 
 
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
     $(document).ready(function() {
         // Select2 Multiple

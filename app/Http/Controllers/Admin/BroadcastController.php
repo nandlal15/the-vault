@@ -30,7 +30,7 @@ class BroadcastController extends Controller
         ];
         // $breadcum = [$this->title => 'Broadcast Notification'];
         $data = User::select( 'id', 'user_name', 'email')->orderBy('id', 'desc')->get();
-        return view('admin.broadcast',compact('data','breadcrumbs'));
+        return view('admin.broadcast',compact('data','title','breadcrumbs'));
     }
 
     public function userIndex(Request $request)

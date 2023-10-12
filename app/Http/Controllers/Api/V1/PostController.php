@@ -230,7 +230,8 @@ class PostController extends Controller
                 $query = Post::where('status', 1)
                 ->where('post_type', $request->post_type)
                 ->with('post_images', 'user')
-                ->where('deleted_at', 0);
+                ->where('deleted_at', 0)
+                ->where('user_id','!=',$user_id);
                 if($report_user){
                     $query->whereNotIn('posts.id',$report_user);
                 }
@@ -314,17 +315,16 @@ class PostController extends Controller
                     'data' => (object) [],
                 ]);
             }
-            $user_id = JWTAuth::toUser(JWTAuth::getToken())->id;
-            // dd($user_id);
+            $user_id = JWTAuth::toUser(JWTAuth::getToken())->id;            
             $post = Post::where('id', $request->post_id)->first();
             $post_user_id = $post->user_id;
-            if($post_user_id == $user_id){
-                return response()->json([
-                    'status' => false, 
-                    'message' => 'Its your own post.', 
-                    'data' => (object)[]
-                ]);
-            }
+            // if($post_user_id == $user_id){
+            //     return response()->json([
+            //         'status' => false, 
+            //         'message' => 'Its your own post.', 
+            //         'data' => (object)[]
+            //     ]);
+            // }
             $report = Report::where('post_id',  $request->post_id)->where('user_id', $user_id)->first();
            
             if ($report) {

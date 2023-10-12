@@ -98,8 +98,8 @@ class PostController extends Controller
 
             $validator = Validator::make($request->all(), [
                 'post_title' => 'required',
-                'post_type' => 'required|in:news,rebate',
-                'post_desc' =>  $request->post_desc == 'news' ? '' : 'required|string|max:500',
+                'post_type' => 'required|in:news,rebate,News,Rebate',
+                'post_desc' =>  $request->post_desc == 'news' ? 'required|string|max:500' : '',
                 'post_url.*' => $request->post_type == 'news' ? '' : 'required',
                 'post_image'=> 'nullable',
 
@@ -113,7 +113,7 @@ class PostController extends Controller
                 $admin_post = new Post();
                 $admin_post->user_type = 'admin';
                 $admin_post->post_title = $request->post_title;
-                $admin_post->post_type = $request->post_type;
+                $admin_post->post_type = strtolower($request->post_type);
                 $admin_post->post_description = $request->post_desc;
                 $admin_post->url = json_encode($request->post_url);
                 $admin_post->save();
@@ -209,7 +209,7 @@ class PostController extends Controller
         try {
 
             $validator = Validator::make($request->all(), [
-                'post_desc' => 'required|string|max:500',
+                'post_desc' => $request->post_type == 'news' ? 'required|string|max:500' : '',
                 'post_url.*' => $request->post_type == 'news' ? '' : 'required',
 
             ]);

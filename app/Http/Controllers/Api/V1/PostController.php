@@ -359,8 +359,7 @@ class PostController extends Controller
                     'data' => (object) [],
                 ]);
             }
-
-            $json = json_encode($request->post_url);
+            $json =$request->post_url;
 
             $user_id = JWTAuth::parseToken()->authenticate()->id;
             $post_update = Post::where('id', $request->post_id)->where('user_id', $user_id)->first();

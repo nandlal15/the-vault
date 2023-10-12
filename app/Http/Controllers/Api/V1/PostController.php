@@ -316,10 +316,15 @@ class PostController extends Controller
             }
             $user_id = JWTAuth::toUser(JWTAuth::getToken())->id;
             // dd($user_id);
-
             $post = Post::where('id', $request->post_id)->first();
             $post_user_id = $post->user_id;
-
+            if($post_user_id == $user_id){
+                return response()->json([
+                    'status' => false, 
+                    'message' => 'Its your own post.', 
+                    'data' => (object)[]
+                ]);
+            }
             $report = Report::where('post_id',  $request->post_id)->where('user_id', $user_id)->first();
            
             if ($report) {

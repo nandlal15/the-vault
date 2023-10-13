@@ -105,6 +105,7 @@ class PostController extends Controller
 
             if(isset($request->post_search)){
                 $post_search = Post::where('post_title', 'like','%'.$request->post_search .'%')
+                ->where('post_type',$request->post_type)
                 ->where('user_id',$userId)
                 ->where('status', 1)
                 ->with('user', 'post_images')

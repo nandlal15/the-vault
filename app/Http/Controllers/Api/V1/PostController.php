@@ -13,41 +13,6 @@ use JWTAuth;
 
 class PostController extends Controller
 {
-    
-    /** post search function start*/
-    public function postSearch(Request $request)
-    {
-        try {
-            $validator = Validator::make($request->all(), [
-                'post_search' => 'required',
-                // 'post_type' => 'required',
-            ]);
-            if ($validator->fails()) {
-                return response()->json([
-                    'status' => false,
-                    'message' => $validator->errors()->first(),
-                    'data' => (object) [],
-                ]);
-            }
-            $post_search = Post::where('post_title', $request->post_search)->where('status', 1)->with('user', 'post_images')->where('deleted_at', 0)->get();
-            // dd($post_search);          
-            
-            return response()->json([
-                'status' => true,
-                'message' => 'search post list',
-                'data' => $post_search,
-            ]);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => false,
-                'message' => $e->getMessage(),
-                'data' => (object) []
-            ]);
-        }
-    }
-    /** post search function end*/
-
     /** globle post list function start*/
     public function postList(Request $request)
     {
@@ -86,13 +51,14 @@ class PostController extends Controller
                 
                 $query = Post::where('status', 1)
                 ->where('post_type', $request->post_type)
-                ->with('post_images', 'user')
+                ->with('user','post_images')
                 ->where('deleted_at', 0)
                 ->where('user_id','!=',$user_id);
                 if($report_user){
                     $query->whereNotIn('posts.id',$report_user);
                 }
-                $posts = $query->paginate(10);
+                $posts = $query->orderBy('id','desc')->paginate(10);
+
                 if (!$posts) {
                     return response()->json([
                         'status' => false,
@@ -280,11 +246,9 @@ class PostController extends Controller
     {
         try {
             $data = $request->all();
-            $validator = Validator::make($request->all(), [
-              
+            $validator = Validator::make($request->all(), [              
                 'post_id' => 'required',
             ]);
-
             if ($validator->fails()) {
                 return response()->json([
                     'status' => false,
@@ -299,11 +263,9 @@ class PostController extends Controller
             if (!$post) {
                 return response()->json(['status' => true, 'message' => 'Post Does not Exist']);
             } else {
-
                 $post->deleted_at = 1;
                 $post->save();
             }
-
             $post_image = PostImage::where('post_id', $request->post_id)->get();
             if (!$post_image) {
                 return response()->json(['status' => true, 'message' => 'Post Images Does not Exist']);
@@ -313,9 +275,10 @@ class PostController extends Controller
                     $image->save();
                 }
             }
-
-
-            return response()->json(['status' => true, 'message' => 'Post Deleted Successfully.']);
+            return response()->json([
+                'status' => true, 
+                'message' => 'Post Deleted Successfully.'
+            ]);
 
         } catch (\Exception $e) {
             return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
@@ -417,6 +380,41 @@ class PostController extends Controller
         }
     }
     /**edit post function end */
+
+
+    /** post search function start*/
+    public function postSearch(Request $request)
+    {
+        try {
+            $validator = Validator::make($request->all(), [
+                'post_search' => 'required',
+                // 'post_type' => 'required',
+            ]);
+            if ($validator->fails()) {
+                return response()->json([
+                    'status' => false,
+                    'message' => $validator->errors()->first(),
+                    'data' => (object) [],
+                ]);
+            }
+            $post_search = Post::where('post_title', $request->post_search)->where('status', 1)->with('user', 'post_images')->where('deleted_at', 0)->get();
+            // dd($post_search);          
+            
+            return response()->json([
+                'status' => true,
+                'message' => 'search post list',
+                'data' => $post_search,
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage(),
+                'data' => (object) []
+            ]);
+        }
+    }
+    /** post search function end*/
 
 
 

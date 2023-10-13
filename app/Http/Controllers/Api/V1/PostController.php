@@ -30,12 +30,19 @@ class PostController extends Controller
                 ]);
             }
             $user_id = JWTAuth::parseToken()->authenticate()->id;
+            $report_user = Report::where('user_id',$user_id)->get();
+            $post_id =$report_user->pluck('post_id')->toArray();
+            $report_id =$report_user->pluck('user_id')->toArray();
+            // echo "pre";print_r($report_id);exit;
             if(isset($request->post_search)){
                 $post_search = Post::where('post_title', 'like','%'.$request->post_search.'%')
                 ->where('user_id','!=',$user_id)
+                ->whereNotIn('user_id',$report_id)
+                ->whereNotIn('posts.id',$post_id)
                 ->where('status', 1)
                 ->with('user', 'post_images')
                 ->where('deleted_at', 0)
+                ->where('post_type', $request->post_type)
                 ->orderBy('id','desc')
                 ->paginate(10);
 
@@ -45,17 +52,15 @@ class PostController extends Controller
                     'data' => $post_search,
                 ]);
             }else{
-
-                $report_user = Report::where('user_id',$user_id)->pluck('post_id')->toArray();
-                // dd($report_user);
-                
+          
                 $query = Post::where('status', 1)
                 ->where('post_type', $request->post_type)
                 ->with('user','post_images')
                 ->where('deleted_at', 0)
                 ->where('user_id','!=',$user_id);
                 if($report_user){
-                    $query->whereNotIn('posts.id',$report_user);
+                    $query->whereNotIn('posts.id',$post_id);
+                    $query->whereNotIn('user_id',$report_id);
                 }
                 $posts = $query->orderBy('id','desc')->paginate(10);
 

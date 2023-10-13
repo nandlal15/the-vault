@@ -63,7 +63,7 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
    // User post
    Route::post('create-post', [PostController::class, 'createPost']);
    Route::post('update-post', [PostController::class, 'updatePost']);
-   Route::post('search-post', [PostController::class, 'postSearch']);
+//    Route::post('search-post', [PostController::class, 'postSearch']);
    Route::post('delete-post', [PostController::class, 'deletePost']);
    Route::post('post-detail', [PostController::class, 'postDetails']);
    Route::post('post-list', [PostController::class, 'postList']);  
@@ -77,9 +77,9 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
     // Route::post('search-user', [UserController::class, 'searchUser']);
 
     /**Category route */
-    Route::post('search',[GunDetailController::class,'search']);
+    // Route::post('search',[GunDetailController::class,'search']);
     Route::post('create-firearms',[GunDetailController::class,'firearmsCreate']);
-    Route::get('get-firearms',[GunDetailController::class,'getSaveGuns']);
+    Route::any('get-firearms',[GunDetailController::class,'getSaveGuns']);
     Route::post('delete-firearms',[GunDetailController::class,'gunDelete']);
     Route::post('delete-accessory',[GunDetailController::class,'accessoryDelete']);
     Route::post('view-firearms',[GunDetailController::class,'viewGun']);

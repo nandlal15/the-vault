@@ -316,7 +316,44 @@ class GunDetailController extends Controller
     public function getSaveGuns(Request $request)
     {
         try {
+            $validator = Validator::make($request->all(), [
+                'search' => 'nullable',
+            ]);
+            if ($validator->fails()) {
+                return response()->json([
+                    'status' => false,
+                    'message' => $validator->errors()->first(),
+                    'data' => (object) [],
+                ]);
+            }
             $user_id = JWTAuth::parseToken()->authenticate()->id;
+            if(isset($request->search)){
+                $searchTerm = $request->search;
+                $firearms = GunDetail::where('model_name', 'like', '%' . $searchTerm . '%')
+                ->orWhere('firearm_name', 'like', '%' . $searchTerm . '%')
+                ->where('firearms_detail.deleted_at', 0)
+                ->where('firearms_detail.user_id', $user_id)
+                ->with('firearm_images','firearm_accessories', 'firearm_accessories.accessories_menufracturers', 'firearm_accessories.accessories_images')
+                ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
+                ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
+                ->select(
+                    'firearm_categories.category_name',
+                    'firearm_menufracturers.manufacturer_name',
+                    'firearms_detail.*',
+                )
+                ->when($searchTerm, function ($query, $searchTerm) {
+                    $query->orWhereHas('firearm_categories', function ($subquery) use ($searchTerm) {
+                        $subquery->where('category_name', 'like', '%' . $searchTerm . '%');
+                    });
+                })
+                ->orderBy('id', 'desc')
+                ->paginate(10);
+                return response()->json([
+                    'status' => true,
+                    'message' => 'Search results',
+                    'data' => $firearms,
+                ]);
+            }
 
             $guns = GunDetail::where('user_id', $user_id)
                 ->where('deleted_at', 0)

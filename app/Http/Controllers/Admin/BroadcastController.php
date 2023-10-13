@@ -53,7 +53,7 @@ class BroadcastController extends Controller
             
             return $table;
         }
-        return view('Admin.users.userInfo', compact('breadcum'));
+        return view('Admin.users.userInfo', compact('breadcrumbs'));
     }
 
     public function broadcast_notification(Request $request)
@@ -74,28 +74,28 @@ class BroadcastController extends Controller
                 $ids = User::where('status', 1)->pluck('id')->toarray();
                 Notification::create([
                     'user_id' => null,
-                    'title' => "Admin Notification",
-                    'image' => 'public/images/logo-mini.svg',
+                    'title' => $request->title,                    
                     'sender_name' => "Admin",
                     'description' => $request->message,
                 ]);
             }else{
                 $ids = User::whereIn('id',$request->users)->where('status', 1)->pluck('id')->toarray();
-                foreach($request->users as $usr){
+                foreach($request->users as $user){
                     Notification::create([
-                        'user_id' => $usr,
-                        'title' => "Admin Notification",
-                        'image' => 'public/images/logo-mini.svg',
-                        'sender_name' => "Dwaba",
+                        'user_id' => $user,
+                        'title' => $request->title,
+                        'image' => 'public/assets/common/images/Login Logo@3x.png',
+                        'sender_name' => "the vault",
                         'description' => $request->message,
                     ]);
                 }                
             }
-                    
+                //   echo '<pre>';print_r($ids);exit;  
             $value = [
+                'user_id' => $ids,
                 'title' =>  $request->title,
-                "message" =>  $request->message,
-                "image" => url('public/images/logo-mini.svg'),
+                "description" =>  $request->message,
+                "image" => url('public/assets/common/images/Login Logo@3x.png'),
                 "ids" =>  $ids,
                 "action" => "adminNotification",
                 "type" => "admin_notification",

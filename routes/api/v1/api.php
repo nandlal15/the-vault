@@ -63,7 +63,7 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
    // User post
    Route::post('create-post', [PostController::class, 'createPost']);
    Route::post('update-post', [PostController::class, 'updatePost']);
-//    Route::post('search-post', [PostController::class, 'postSearch']);
+   Route::post('search-post', [PostController::class, 'postSearch']);
    Route::post('delete-post', [PostController::class, 'deletePost']);
    Route::post('post-detail', [PostController::class, 'postDetails']);
    Route::post('post-list', [PostController::class, 'postList']);  

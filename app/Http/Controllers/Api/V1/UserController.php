@@ -156,7 +156,7 @@ class UserController extends Controller
                     $formData['verified_at'] = $date;
                     $formData['otp_verify'] = 1;
                     $formData['status'] = 1;
-                    $formData['is_two_factor'] = $data['is_two_factor'];
+                    $formData['is_two_factor'] = (integer)$data['is_two_factor'];
 
                     $user = User::create($formData);
 

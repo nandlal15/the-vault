@@ -64,15 +64,13 @@ function sendNotification($row)
 {
     // Log::info('sending notification'. json_encode($row));
     // echo "<pre>";print_r($row);exit;
-    if($row['user_id'] != ""){
-        $user = User::where('status' , 1)->find($row['user_id']);
+    if($row['ids'] != ""){
+        $user = User::where('status' , 1)->find($row['ids']);
         // dd($user[0]['notification_status']);
         // echo "pre";print_r($user[0]['notification_status']);exit;
-        if($user ){
-        //   foreach($user){}
-            
+        if($user){      
+            // dd($user['ids']);
             $device_arr = [];
-
             $device_arr = UserDevice::select('user_devices.*')
                 ->leftJoin('users', 'users.id', '=', 'user_devices.user_id')
                 ->whereIn('user_devices.device_type', array('ANDROID', 'IOS'))

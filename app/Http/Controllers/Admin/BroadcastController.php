@@ -69,16 +69,20 @@ class BroadcastController extends Controller
         if ($validator->fails()) {
             return  \Redirect::back()->withErrors($validator->errors());
         }else{
-            
+            $ids="";
             if($request->type == "1"){
+                // dd($request->message);
                 $ids = User::where('status', 1)->pluck('id')->toarray();
-                Notification::create([
-                    'user_id' => null,
-                    'title' => $request->title,                    
-                    'sender_name' => "Admin",
-                    'description' => $request->message,
-                ]);
+                foreach($ids as $id){
+                    Notification::create([
+                        'user_id' => $id,
+                        'title' => $request->title,                    
+                        'sender_name' => "Admin",
+                        'description' => $request->message,
+                    ]);
+                }
             }else{
+               
                 $ids = User::whereIn('id',$request->users)->where('status', 1)->pluck('id')->toarray();
                 foreach($request->users as $user){
                     Notification::create([
@@ -90,9 +94,10 @@ class BroadcastController extends Controller
                     ]);
                 }                
             }
+
                 //   echo '<pre>';print_r($ids);exit;  
             $value = [
-                'user_id' => $ids,
+                // 'user_id' => $ids ,
                 'title' =>  $request->title,
                 "description" =>  $request->message,
                 "image" => url('public/assets/common/images/Login Logo@3x.png'),

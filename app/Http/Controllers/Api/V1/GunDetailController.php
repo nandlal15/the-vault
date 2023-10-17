@@ -884,7 +884,7 @@ class GunDetailController extends Controller
                     }
                 
                     $gun_details = GunDetail::where('firearms_detail.user_id', $userId)
-                        ->where('id',$request->firearm_id)
+                        ->where('firearms_detail.id',$request->firearm_id)
                         ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
                         ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
                         ->select(

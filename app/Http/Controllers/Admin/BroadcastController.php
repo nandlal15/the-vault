@@ -97,17 +97,19 @@ class BroadcastController extends Controller
 
                 //   echo '<pre>';print_r($ids);exit;  
             $value = [
-                // 'user_id' => $ids ,
+                'user_id' => $ids ,
                 'title' =>  $request->title,
                 "description" =>  $request->message,
                 "image" => url('public/assets/common/images/Login Logo@3x.png'),
-                "ids" =>  $ids,
+                // "ids" =>  $ids,
                 "action" => "adminNotification",
                 "type" => "admin_notification",
+                'sender_name' => "Admin",
                 "amount" => 0,
             ];
-            sendNotification($value); 
-            return redirect()->route('send_notification')->with('message', 'Message sent successfully.');
+            sendNotification_firebase($value); 
+            
+            return redirect()->route('broadcast-notification')->with('message', 'Message sent successfully.');
         }
     }
 

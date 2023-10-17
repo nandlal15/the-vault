@@ -845,6 +845,12 @@ class GunDetailController extends Controller
                     $gun_details->firearm_cost = (float) $request->firearm_cost;
                     $gun_details->save();
 
+                       $api_log = new ApiLog();
+                       $api_log->user_id = $userId;
+                       $api_log->uri = "firearm-edit-request";
+                       $api_log->request = $gun_details;
+                       $api_log->save();        
+
                     if ($request->hasFile('images')) {
 
                         $firearmsImages = FirearmImage::where('user_id', $userId)

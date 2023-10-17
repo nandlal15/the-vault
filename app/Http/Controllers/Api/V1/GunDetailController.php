@@ -832,7 +832,14 @@ class GunDetailController extends Controller
                 return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
             } else {
 
+                 $api_log = new ApiLog();
+                       $api_log->user_id = $userId;
+                       $api_log->uri = "firearm-user_id-request";
+                       $api_log->request = $userId;
+                       $api_log->save();        
+
                 $gun_details =GunDetail::where('firearms_detail.user_id', $userId)->where('firearms_detail.id', $request->firearm_id)->first();
+
             
                 if ($gun_details) {
                     $gun_details->firearm_name = $request->firearm_name;

@@ -870,7 +870,7 @@ class GunDetailController extends Controller
 
                     }
                 
-                    $gun_details = GunDetail::where('firearms_detail.user_id', $userId)
+                    $guns_detail = GunDetail::where('firearms_detail.user_id', $userId)
                         ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
                         ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
                         ->select(
@@ -883,7 +883,7 @@ class GunDetailController extends Controller
                     return response()->json([
                         'status' => true,
                         'message' => 'Firearms Updated successfully.',
-                        'data' => $gun_details
+                        'data' => $guns_detail
                     ]);
                 } else {
                     return response()->json(['status' => false, 'message' => 'Firearm not found.']);
@@ -954,14 +954,14 @@ class GunDetailController extends Controller
 
                     }
 
-                    $accessory_details = FirearmAccessory::where('user_id', $userId)->with('accessories_menufracturers')->first();
+                    $accessory_detail = FirearmAccessory::where('user_id', $userId)->with('accessories_menufracturers')->first();
 
-                    $accessory_details['accessories_images'] = FirearmImage::where('user_id', $userId)->where('accessory_id', $accessory_details->id)->select('id', 'image', 'firearm_id', )->get();
+                    $accessory_detail['accessories_images'] = FirearmImage::where('user_id', $userId)->where('accessory_id', $accessory_details->id)->select('id', 'image', 'firearm_id', )->get();
 
                     return response()->json([
                         'status' => true,
                         'message' => 'Firearms accessory updated successfully.',
-                        'data' => $accessory_details
+                        'data' => $accessory_detail
                     ]);
                 } else {
                     return response()->json([

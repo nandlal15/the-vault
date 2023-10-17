@@ -832,7 +832,7 @@ class GunDetailController extends Controller
                 return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
             } else {
 
-                 $api_log = new ApiLog();
+                       $api_log = new ApiLog();
                        $api_log->user_id = $userId;
                        $api_log->uri = "firearm-user_id-request";
                        $api_log->request = $userId;
@@ -883,37 +883,29 @@ class GunDetailController extends Controller
 
                     }
                 
-                    // $guns_detail = GunDetail::where('firearms_detail.user_id', $userId)
-                    //     ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
-                    //     ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
-                    //     ->select(
-                    //         'firearm_categories.category_name',
-                    //         'firearm_menufracturers.manufacturer_name',
-                    //         'firearms_detail.*',
-                    //     )
-                    //     ->with('firearm_images')->first();
-
-                    $guns_detail = $gun_details ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
+                    $gun_details = GunDetail::where('firearms_detail.user_id', $userId)
+                        ->where('id',$request->firearm_id)
+                        ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
                         ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
                         ->select(
                             'firearm_categories.category_name',
                             'firearm_menufracturers.manufacturer_name',
                             'firearms_detail.*',
                         )
-                        ->with('firearm_images')->first();
+                        ->with('firearm_images')->first();                   
 
 
 
                        $api_log = new ApiLog();
                        $api_log->user_id = $userId;
                        $api_log->uri = "firearm-update-request";
-                       $api_log->request = $guns_detail;
+                       $api_log->request = $gun_details;
                        $api_log->save();        
 
                     return response()->json([
                         'status' => true,
                         'message' => 'Firearms Updated successfully.',
-                        'data' => $guns_detail
+                        'data' => $gun_details
                     ]);
                 } else {
                     
@@ -985,7 +977,7 @@ class GunDetailController extends Controller
 
                     }
 
-                    $accessory_detail = FirearmAccessory::where('user_id', $userId)->with('accessories_menufracturers')->first();
+                    $accessory_detail = FirearmAccessory::where('user_id', $userId)->where('id',$request->accessory_id)->with('accessories_menufracturers')->first();
 
                     $accessory_detail['accessories_images'] = FirearmImage::where('user_id', $userId)->where('accessory_id', $accessory_details->id)->select('id', 'image', 'firearm_id', )->get();
 

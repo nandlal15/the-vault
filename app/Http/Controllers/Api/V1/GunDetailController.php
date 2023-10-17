@@ -876,8 +876,17 @@ class GunDetailController extends Controller
 
                     }
                 
-                    $guns_detail = GunDetail::where('firearms_detail.user_id', $userId)
-                        ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
+                    // $guns_detail = GunDetail::where('firearms_detail.user_id', $userId)
+                    //     ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
+                    //     ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
+                    //     ->select(
+                    //         'firearm_categories.category_name',
+                    //         'firearm_menufracturers.manufacturer_name',
+                    //         'firearms_detail.*',
+                    //     )
+                    //     ->with('firearm_images')->first();
+
+                    $guns_detail = $gun_details ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
                         ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
                         ->select(
                             'firearm_categories.category_name',
@@ -885,6 +894,8 @@ class GunDetailController extends Controller
                             'firearms_detail.*',
                         )
                         ->with('firearm_images')->first();
+
+
 
                        $api_log = new ApiLog();
                        $api_log->user_id = $userId;

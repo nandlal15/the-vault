@@ -651,7 +651,7 @@ class GunDetailController extends Controller
 
             if ($request->type == "delete") {
 
-                $firearm_history = GunDetail::where('firearms_detail.user_id', $user->id)->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')->select('firearm_menufracturers.manufacturer_name', 'firearms_detail.*')->where('deleted_at', 1)
+                $firearm_history = GunDetail::where('firearms_detail.user_id', $user->id)->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')->select('firearm_menufracturers.manufacturer_name', 'firearms_detail.*')->with('firearm_accessories','firearm_image','firearm_accessories.accessories_images','firearm_accessories.accessories_menufracturers')->where('deleted_at', 1)
                     ->paginate(10);
 
             } else {
@@ -660,6 +660,7 @@ class GunDetailController extends Controller
                     ->leftJoin('firearm_images', 'firearm_images.firearm_id', '=', 'firearm_histories.firearm_id')
                     ->leftJoin('users', 'users.id', '=', 'firearm_histories.transfer_id')
                     ->select('users.user_name', 'firearms_detail.id', 'firearms_detail.firearm_name', 'firearms_detail.manufacturer_id', 'firearm_images.image', 'firearm_histories.transfer_date')
+                    ->with('firearm_accessories','firearm_image','firearm_accessories.accessories_images','firearm_accessories.accessories_menufracturers')
                     ->paginate(10);
             }
 

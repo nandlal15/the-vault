@@ -107,9 +107,11 @@ class BroadcastController extends Controller
                 'sender_name' => "Admin",
                 "amount" => 0,
             ];
-            sendNotification_firebase($value); 
+              $notif =  Notification::sendNotification($to_user,$type,$title,$message,$value);
             
-            return redirect()->route('broadcast-notification')->with('message', 'Message sent successfully.');
+            return back()->with('success', 'Notification send successfully'); 
+            
+            // return redirect()->route('broadcast-notification')->with('message', 'Message sent successfully.');
         }
     }
 

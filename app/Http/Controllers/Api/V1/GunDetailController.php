@@ -649,7 +649,7 @@ class GunDetailController extends Controller
 
             if ($request->type == "delete") {
 
-                $firearm_history = GunDetail::where('firearms_detail.user_id', $user->id)->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')->select('firearm_menufracturers.manufacturer_name', 'firearms_detail.*')->with('firearm_accessories','firearm_image','firearm_accessories.accessories_images','firearm_accessories.accessories_menufracturers')->where('deleted_at', 1)
+                $firearm_history = GunDetail::where('firearms_detail.user_id', $user->id)->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')->select('firearm_menufracturers.manufacturer_name', 'firearms_detail.*')->with('firearm_accessories','firearm_images','firearm_accessories.accessories_images','firearm_accessories.accessories_menufracturers')->where('deleted_at', 1)
                     ->paginate(10);
 
             } else {

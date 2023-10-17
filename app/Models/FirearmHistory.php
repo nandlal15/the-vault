@@ -19,7 +19,7 @@ class FirearmHistory extends Model
       
     public function user_transper()
     {
-        return $this->hasMany("App\Models\User", 'id', 'transfer_id')->select('id', 'user_name');
+        return $this->hasMany("App\Models\User", 'id', 'transfer_id')->select('id', 'user_name','profile_picture');
     } 
     
     public function transfer_accessory_images(){

@@ -653,11 +653,13 @@ class GunDetailController extends Controller
                 ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
                 ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
                 ->select('firearm_menufracturers.manufacturer_name', 'firearms_detail.*')->with('firearm_accessories','firearm_images','firearm_accessories.accessories_images','firearm_accessories.accessories_menufracturers')->where('deleted_at', 1)
+                    ->orderBy('id','desc')
                     ->paginate(10);
 
             } else {
                 $firearm_history = FirearmHistory::where('firearm_histories.user_id', $user->id)
-                    ->with('user_transper','transfer_firearm','transfer_firearm.firearm_images','transfer_firearm.firearm_accessories','transfer_firearm.firearm_accessories.accessories_images',)                   
+                    ->with('user_transper','transfer_firearm','transfer_firearm.firearm_images','transfer_firearm.firearm_accessories','transfer_firearm.firearm_accessories.accessories_images')
+                    ->orderBy('id','desc')          
                     ->paginate(10);
             }
 

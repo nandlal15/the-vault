@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\HomeController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\PostController;
 use App\Http\Controllers\Api\V1\GunDetailController;
+use App\Http\Controllers\Api\V1\InAppController;
 
 
 
@@ -24,6 +25,7 @@ use App\Http\Controllers\Api\V1\GunDetailController;
 
 Route::group(['namespace' => 'Api'], function () {
     Route::post('get-auth-token', [HomeController::class, 'getAuthToken']);
+    Route::any('free-trail',[InAppController::class,'checkFreeTrialExpiry']);  
 
     Route::group(['middleware' => ['verifyAuthToken']], function () {
         
@@ -38,6 +40,8 @@ Route::group(['namespace' => 'Api'], function () {
         Route::get("version-control", [HomeController::class, 'versionControl']);
         Route::get('get-category',[GunDetailController::class,'getCategory']);
         Route::get('get-manufacturer',[GunDetailController::class,'getMenufracturer']);
+        
+
 
 
     });
@@ -93,6 +97,8 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
     Route::post('accessory-update',[GunDetailController::class,'accessoryUpdate']);
 
     Route::any('lookup-value',[GunDetailController::class,'lookupValue']);  
+   
+
 
     
 

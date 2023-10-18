@@ -1,0 +1,353 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\User;
+use Validator;
+use App\Models\SubscriptionPayment;
+use App\Models\ApiLog;
+use App\Models\SubscriptionPlan;
+use App\Models\Notification;
+use Config;
+use Mail;
+use Auth;
+class InAppController extends Controller
+{
+   public $response = ['status' => false, 'message' => "", 'data' => []];
+    public $status_code = 200;
+
+    /*
+        1. Cron for subscription management
+    */
+    public function subscriptionStatusCron(Request $request)
+    {
+
+        $payments = SubscriptionPayment::select('subscription_payments.*', 'subscription_plans.time_limit', 'subscription_plans.duration')
+            ->leftJoin('subscription_plans', 'subscription_plans.id', 'subscription_payments.plan_id')
+            ->where('subscription_payments.status', 1)->where('subscription_payments.end_date', '<=', date('Y-m-d'))->get();
+
+        $expired_users = [];
+        foreach ($payments as $row) {
+
+            $res = $this->checkPlanStatus($row->platform, $row->receipt);
+            // echo '---------------------------';
+            // print_r($res);
+            $userData = User::whereId($row->user_id)->first();
+            $start_date = $res['data']['start_date'];
+            $end_date = date('Y-m-d', strtotime("$start_date + $row->time_limit $row->duration"));
+            if ($res['status']) {
+                if ($end_date > date('Y-m-d')) {
+                    SubscriptionPayment::whereId($row->id)->update(['start_date' => $start_date, 'end_date' => $end_date]);
+                    User::whereId($row->user_id)->update(['is_premium' => '1', 'plan_id' => $row->plan_id]);
+                } else {
+                    array_push($expired_users, $row->user_id);
+                    SubscriptionPayment::whereId($row->id)->update(['start_date' => $start_date, 'end_date' => $end_date, 'status' => 0]);
+                    User::whereId($row->user_id)->update(['is_premium' => '0', 'plan_id' => 0]);
+                }
+            } else {
+                array_push($expired_users, $row->user_id);
+                SubscriptionPayment::whereId($row->id)->update(['start_date' => $start_date, 'end_date' => $end_date, 'status' => 0]);
+                User::whereId($row->user_id)->update(['is_premium' => '0', 'plan_id' => 0]);
+            }
+        }
+
+
+        // $extra_data = ['title' => 'Plan Expired', 'message' => "Your plan is expired. Please renew to utilize the complete features.", 'action' => 'PLAN_EXPIRED'];
+
+        // foreach ($expired_users as $val) {
+        //     // $this->sendNotification([$val], $extra_data);
+        //     $notification_arr = [
+        //         'user_id' => $val,
+        //         'sender_id' => 0,
+        //         'title' => 'omni-eagle',
+        //         'notification_type' => 'plan_expired',
+        //         'message' => 'Your plan is expired. Please renew to utilize the complete features.',
+        //     ];
+
+        //     // Notifications::create($notification_arr);
+        //     sendNotification($notification_arr);
+        // }
+    }
+
+    /** Subscription purchase plan function start*/
+    public function purchasePlan(Request $request)
+    {
+        $rules = [
+            'receipt' => 'required',
+            'platform' => 'required|String|in:ANDROID,IOS',
+            'plan_id' => 'required',
+            'transaction_id'=>'required',           
+            'amount' => 'required'
+        ];      
+
+        $validator = Validator::make($request->all(), $rules);
+        if ($validator->fails()) {
+            $this->response['message'] = $validator->errors()->first();
+            return response()->json($this->response, $this->status_code);
+        }
+        $user_id = JWTAuth::parseToken()->authenticate()->id;
+        $userData = User::whereId($user_id)->first();
+
+
+        $res = $this->checkPlanStatus($request->platform, $request->receipt);
+
+        if ($res['status']) {
+
+            $payment = SubscriptionPayment::where('user_id', $user_id)->first();
+
+            if (!$payment) {
+                $payment = new SubscriptionPayment;
+                $payment->user_id = $user_id;
+            }
+            $plan = SubscriptionPlan::where('id', $request->plan_id)->first();
+
+            $start_date = date('Y/m/d h:i:s', $request->start_date / 1000);
+
+            $payment->platform = $request->platform;
+            $payment->start_date = $start_date;
+            $payment->end_date = date('Y-m-d', strtotime("$start_date + $plan->time_limit $plan->duration"));
+            $payment->plan_id = $plan->id;
+            $payment->amount = $request->amount;
+            $payment->status = 1;
+
+            if ($request->platform == 'IOS') {
+                $payment->receipt = str_replace("%2B", "+", $request->receipt);
+            } elseif ($request->platform == 'ANDROID') {
+                $payment->receipt = $request->receipt;
+            }
+            $payment->save();
+            User::whereId($user_id)->update(['app_access' => 2,'is_premium' => '1', 'plan_id' => $plan->id]);
+
+            $this->response['status'] = true;
+            $this->response['message'] = "Plan successfully purchased";
+            $this->response['data'] = [];
+
+            return response()->json($this->response, $this->status_code);
+        } else {
+            return response()->json($res);
+        }
+    }
+    /** Subscription purchase plan function start*/
+
+
+    /** Check if user is subscribed  */
+    public function checkSubscriptionStatus(Request $request)
+    {
+        $is_subscribed = Auth::user()->is_premium;
+
+        if ($is_subscribed) {
+            $message = "You have an active subscription";
+        } else {
+            $message = "Your subscription plan is expired.";
+        }
+        $status = $is_subscribed ? true : false;      
+
+        return response()->json([
+            'status'  => true,
+            'message' => $message,
+            'data'    => ['is_subscribed' => $status],
+        ]);
+    }
+    /** Check if user is subscribed end */
+
+    /**plan Restore function start  */
+    public function restorePlan(Request $request)
+    {
+        $rules = [
+            'receipt' => 'required',
+            'platform' => 'required|String|in:ANDROID,IOS',
+            'plan_id' => 'required',
+            'start_date' => 'required',
+            'amount' => 'required'
+        ];
+
+        $validator = Validator::make($request->all(), $rules);
+        if ($validator->fails()) {
+            $this->response['message'] = $validator->errors()->first();
+            return response()->json($this->response, $this->status_code);
+        }
+        $user_id = JWTAuth::parseToken()->authenticate()->id;
+        $userData = User::whereId($user_id)->first();
+
+        $res = $this->checkPlanStatus($request->platform, $request->receipt);
+        if ($res['status']) {
+
+            $payment = SubscriptionPayment::where('user_id', $user_id)->first();
+
+            if (!$payment) {
+                $payment = new SubscriptionPayment;
+                $payment->user_id = $user_id;
+            }
+            $plan = SubscriptionPlan::where('plan_id', $request->plan_id)->first();
+
+            $start_date = date('Y/m/d h:i:s', $request->start_date / 1000);
+
+            $payment->platform = $request->platform;
+            $payment->start_date = $start_date;
+            $payment->end_date = date('Y-m-d', strtotime("$start_date + $plan->time_limit $plan->duration"));
+            $payment->plan_id = $plan->id;
+            $payment->status = 1;
+
+            if ($request->platform == 'IOS') {
+                $payment->receipt = str_replace("%2B", "+", $request->receipt);
+            } elseif ($request->platform == 'ANDROID') {
+                $payment->receipt = $request->receipt;
+            }
+            $payment->save();
+            User::whereId($user_id)->update(['is_premium' => '1', 'plan_id' => $plan->id]);
+
+            $this->response['status'] = true;
+            $this->response['message'] = "Plan successfully restored";
+            $this->response['data'] = [];
+
+            return response()->json($this->response, $this->status_code);
+        } else {
+            return response()->json($res);
+        }
+    }
+    /**plan Restore function end  */
+
+
+    /** check plan receipt status function start*/
+    public function checkPlanStatus($platform, $receipt_data)
+    {
+        $plan_status = ['status' => false, 'data' => []];
+        if ($platform == 'IOS') {
+
+            $sharedSecret = Config::get('constants.IOS_SHARED_SECRET'); // Generated in iTunes Connect's In-App Purchase menu
+
+
+
+            $data = [
+                'receipt-data' => $receipt_data,
+                'password' => $sharedSecret,
+            ];
+            // dd($data);
+
+            // $url1 = "https://buy.itunes.apple.com/verifyReceipt"; // for production
+            $url2 =  "https://sandbox.itunes.apple.com/verifyReceipt"; // for sandbox
+
+            $ch = curl_init();
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($ch, CURLOPT_URL, $url2);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
+            $encodedResponse = curl_exec($ch);
+            curl_close($ch);
+            $decodeResponse = json_decode($encodedResponse, TRUE);
+            $applestatus1 = $decodeResponse['status'];
+
+            if ($applestatus1 == 21007) {
+                $ch = curl_init();
+                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+                curl_setopt($ch, CURLOPT_URL, $url2);
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch, CURLOPT_POST, true);
+                curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
+                $encodedResponse = curl_exec($ch);
+                curl_close($ch);
+                $decodeResponse = json_decode($encodedResponse, TRUE);
+                $applestatus1 = $decodeResponse['status'];
+            }
+
+            if ($applestatus1 == 21002) {
+                // throw new \Exception('Invalid receipt code 21002');
+                return  $data = ['status' => false, 'message' => 'Receipt is not valid.', 'data' => []];
+            } else {
+
+                $plan_status['status'] = true;
+
+                foreach ($decodeResponse['receipt']['in_app'] as $purchase) {
+                    $transaction_id = $purchase['transaction_id'];
+                    $product_id = $purchase['product_id'];
+                    $start_date = date("Y-m-d", strtotime($purchase['purchase_date']));
+                }
+
+                $plan_status['data'] = ['start_date' => $start_date, 'transaction_id' => $transaction_id, 'product_id' => $product_id];
+            }
+        } elseif ($platform == 'ANDROID') {
+            $pathToServiceAccountJsonFile = public_path() . '/inapp_android.json';
+
+            $googleClient = new \Google_Client();
+            $googleClient->setScopes([\Google_Service_AndroidPublisher::ANDROIDPUBLISHER]);
+            $googleClient->setApplicationName(env('APP_NAME'));
+            $googleClient->setAuthConfig($pathToServiceAccountJsonFile);
+
+            $googleAndroidPublisher = new \Google_Service_AndroidPublisher($googleClient);
+            $validator = new \ReceiptValidator\GooglePlay\Validator($googleAndroidPublisher);
+
+            $receipt = json_decode($receipt_data);
+            try {
+                $response = $validator->setPackageName($receipt->packageName)
+                    ->setProductId($receipt->productId)
+                    ->setPurchaseToken($receipt->purchaseToken)
+                    ->validateSubscription();
+
+                foreach ((array)$response as $key => $value) {
+                    foreach ((array)$value as $key_inner => $value_inner) {
+                        if ($key_inner == "startTimeMillis") {
+                            $plan_status['data']['start_date'] = date("Y-m-d", $value_inner / 1000);
+                        }
+                    }
+                }
+                $plan_status['status'] = true;
+            } catch (\Exception $e) {
+                // var_dump($e->getMessage());
+
+                return  $data = ['status' => false, 'message' => $e->getMessage(), 'data' => []];
+
+                // example message: Error calling GET ....: (404) Product not found for this application.
+            }
+        }
+        return $plan_status;
+    }
+    /** check plan receipt status function end*/
+
+    
+    /** get plan list function start*/
+    public function getPlanList(Request $request)       
+    {
+
+        try {
+            $jwt = JWTAuth::toUser(JWTAuth::getToken());
+            $user_id = $jwt->id;
+
+            $subscriptions = SubscriptionPlan::select('id', 'name', 'description')->orderBy('id', 'DESC')->get();
+
+            if (count($subscriptions) > 0) {
+                return response()->json(['status' => true, 'message' => 'Subscription List', 'data' => $subscriptions]);
+            } else {
+                return response()->json(['status' => false, 'message' => 'No Record Found', 'data' => $subscriptions]);
+            }
+        } catch (Exception $e) {
+            DB::rollBack();
+            return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => []]);
+        }
+    }
+    /** get plan list function end*/
+
+
+    /** check free trail function start*/
+    public function checkFreeTrialExpiry(Request $request)
+    {
+        $users = User::where(['is_premium' => 1])->where('is_free',1)->get();
+        foreach($users as $user){
+            $currentDate = \Carbon\Carbon::now();
+            // dd($currentDate);
+            //add 15 Days in registeration date
+            $extendedregisterdDate = \Carbon\Carbon::createFromFormat('Y-m-d', $user->created_at->format('Y-m-d'))->addWeek(2);
+
+            if ($currentDate->gte($extendedregisterdDate)){
+                $user->is_premium = 0; 
+                $user->is_free = 0;
+                $user->save();
+             
+            }
+        }
+    }
+    /** check free trail function end*/
+
+}

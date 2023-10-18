@@ -81,6 +81,7 @@ class BroadcastController extends Controller
                         'description' => $request->message,
                     ]);
                 }
+            
             }else{
                
                 $ids = User::whereIn('id',$request->users)->where('status', 1)->pluck('id')->toarray();
@@ -94,24 +95,21 @@ class BroadcastController extends Controller
                     ]);
                 }                
             }
-
-                //   echo '<pre>';print_r($ids);exit;  
+              
             $value = [
                 'user_id' => $ids ,
                 'title' =>  $request->title,
                 "description" =>  $request->message,
-                "image" => url('public/assets/common/images/Login Logo@3x.png'),
-                // "ids" =>  $ids,
+                "image" => url('public/assets/common/images/Login Logo@3x.png'),    
                 "action" => "adminNotification",
                 "type" => "admin_notification",
                 'sender_name' => "Admin",
                 "amount" => 0,
             ];
-              $notif =  Notification::sendNotification($to_user,$type,$title,$message,$value);
+            $notification = sendNotificationFirebase($value);            
+            return back()->with('success_msg', 'Notification/Message send successfully');
             
-            return back()->with('success', 'Notification send successfully'); 
-            
-            // return redirect()->route('broadcast-notification')->with('message', 'Message sent successfully.');
+           
         }
     }
 

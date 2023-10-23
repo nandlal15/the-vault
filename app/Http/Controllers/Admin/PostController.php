@@ -272,10 +272,13 @@ class PostController extends Controller
             $breadcrumbs = [
                 ['name' => $title, 'relation' => 'Current', 'url' => '']
             ];     
-            $notification = Notification::where('is_read',0)->where('notification_type','post-report')
-            ->with('post_user','user_reported')
-            ->get();
-            // $notification = $notification_read->toArray();           
+            $notification_read = Notification::where('is_read',0)->where('notification_type','post-report')->with('post_user','user_reported')->get();
+            $notification = $notification_read->toArray();
+            // foreach($notification_read as $read){
+            //     $read->is_read = 1;
+            //     $read->save();
+            // } 
+            // dd($notification[0]['post_user']);
             return view('admin.notification.index',compact('notification','title', 'breadcrumbs'));
 
         } catch(\Exception $e){
@@ -283,39 +286,55 @@ class PostController extends Controller
         }
     }
     /** notification count read function end*/
+    
+    /**post report list function start*/
+    // public function reportList(Request $request)
+    // {
+    //     $title = "Report List";
+    //     $breadcrumbs = [
+    //         ['name' => $title, 'relation' => 'Current', 'url' => '']
+    //     ];     
+    //     // dd('hello12');
+    //     if ($request->ajax()) {
 
+    //         $data = Report::latest()->with('user','posts','posts.post_images')->get();
+    //         dd($data->toArray());
+            
+    //         $table = DataTables::of($data)
+
+    //             ->addIndexColumn()
+    //             ->addColumn('action', function ($row) {
+    //                 $btn = '<div class="action-width">
+    //                 <a href="' . url('admin/report/delete/' . $row->id) . '"  ><button class="btn btn-primary btn-sm updateData ml-2"><i class="bi bi-x-square"></i></button></a></div>';
+    //                 return $btn;
+    //             })
+    //             ->editColumn('status', function ($row) {
+    //                 $status = ($row->status == 1) ? 'checked="checked"' : '';
+    //                 return '<label class="switch"><input type="checkbox" ' . $status . ' class="togbtn" data-id=' . $row->id . ' id="togBtn"><div class="slider round"> <span class="on">Active</span>  <span class="off">Inactive</span></div></label>';
+    //             })
+    //             ->editColumn('created_at', function ($row) {
+    //                 return '<td>' . $row->created_at->format('m/d/Y') . '</td>';
+    //             })
+
+    //             ->rawColumns(['action', 'status', 'created_at'])
+    //             ->make(true);
+
+    //         return $table;
+    //     }
+    //     return view('admin/report/index', compact('title', 'breadcrumbs',));
+    // }    
+    /**post report list function end*/
+
+   
     /** reported post delete function start*/
     public function reportPostDelete($id){
-        $delete = Post::where('id',$id)->first();
+        $delete = Report::where('id',$id)->first();      
         $delete->delete();
-        $report = Report::where('post_id',$id)->first();
-        $report->delete();
-        $notification = Notification::where('report_post_id',$id)->first();
-        $notification->delete();        
-        
-        return redirect()->route('admin.report')->with('success_msg','reported post deleted success');
+        return redirect()->back()->with('success_msg','reported post deleted success');
     }
     /** reported post delete function end*/
 
-    /** */
-    public function viewReport($id)
-    {
-        $title = "View Report";
-        $breadcrumbs = [
-            ['name' => $title, 'relation' => 'Current', 'url' => '']
-        ];       
-        $notification = Notification::where('id',$id)
-        ->with('post_user','user_reported','report_post','report_post.post_images')
-        ->first();        
-        $notification->is_read =1;
-        $notification->save();
-
-
-        return view('admin/notification/view-report', compact('title', 'breadcrumbs', 'notification'));
-       
-    }
-
-       
+   
 
 
 

@@ -12,24 +12,22 @@ class Post extends Model
     protected $table = 'posts';
     protected $fillable = [
         'user_id','post_type','post_title','post_description',
-    ];
-
-  
+    ];  
 
     
 
-    public function getReportStatusAttribute()
-    {
-        $user = Auth::user();
-        $userId = $user->id;
-        $report_status = Report::where('report_user_id',$userId)->where('post_id',$this->id)->first();
-        if($report_status){
-            return 1;
-        }else{
-            return 0;
-        } 
+    // public function getReportStatusAttribute()
+    // {
+    //     $user = Auth::user();
+    //     $userId = $user->id;
+    //     $report_status = Report::where('report_user_id',$userId)->where('post_id',$this->id)->first();
+    //     if($report_status){
+    //         return 1;
+    //     }else{
+    //         return 0;
+    //     } 
         
-    }
+    // }
 
     public function user()
     {

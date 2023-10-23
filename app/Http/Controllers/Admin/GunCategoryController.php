@@ -56,7 +56,8 @@ class GunCategoryController extends Controller
         
         return view('admin.category.create');
     }
-    /** create function start*/
+    /** create function end*/
+    
 
     /** Category Store function Start */
     public function store(Request $request){     
@@ -110,8 +111,9 @@ class GunCategoryController extends Controller
 
         return response()->json(['success' => 'Gun Category status update successfully.', 'val' => $row->status]);
     }
-    /** gun category status update function start*/
+    /** gun category status update function end*/
 
+   
     /** gun category edit function start */
     public function edit($id)
     {
@@ -129,8 +131,7 @@ class GunCategoryController extends Controller
     }
     /** gun category edit function end */
 
-    /** gun category update function start*/
-  
+    /** gun category update function start*/  
     public function update(Request $request, $id)
     {
         try {
@@ -168,15 +169,22 @@ class GunCategoryController extends Controller
             return ['status' => 'false', 'message' => $e->getMessage()];
         }
     }
-
     /** gun category update function end*/
 
     /** gun category delete function start*/
     public function destroy(Request $request, $id){
-        $gun_category = GunCategory::find($id);
-        $gun_category->delete();
-        // Session::
-        return redirect()->back()->with('success_msg', "Category deleted successfully.");
+        try{
+
+            $gun_category = GunCategory::find($id);
+            $gun_category->delete();      
+            return redirect()->back()->with('success_msg', "Category deleted successfully.");
+        } catch(\Exception $e){
+            return [
+                'status' => 'false', 
+                'message' => $e->getMessage(),
+                'data'=>(object)[]
+            ];
+        }
     }
     /** gun category delete function end*/
 

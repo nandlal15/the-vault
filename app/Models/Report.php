@@ -17,4 +17,11 @@ class Report extends Model
         return $this->belongsTo(User::class , 'report_user_id');
 
     }
+
+    public function posts()
+    {
+        return $this->hasMany(Post::class, 'id');
+    }
+   
+    
 }

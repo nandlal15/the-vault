@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PostImage;
 use Illuminate\Http\Request;
 use App\Models\Post;
+use App\Models\Notification;
 use App\Models\Report;
 use App\Lib\Uploader;
 use DataTables;
@@ -77,6 +78,7 @@ class PostController extends Controller
 
             return $table;
         }
+
         return view('admin/posts/index', compact('title', 'breadcrumbs','type'));
     }
     /** create function start*/
@@ -261,6 +263,62 @@ class PostController extends Controller
         return redirect()->back()->with('success_msg', "post deleted successfully.");
     }
     /** gun category delete function end*/
+
+
+    /** notification count read function start*/
+    public function notificatinRead(Request $request){
+        try{
+             $title = "Report List";
+            $breadcrumbs = [
+                ['name' => $title, 'relation' => 'Current', 'url' => '']
+            ];     
+            $notification = Notification::where('is_read',0)->where('notification_type','post-report')
+            ->with('post_user','user_reported')
+            ->get();
+            // $notification = $notification_read->toArray();           
+            return view('admin.notification.index',compact('notification','title', 'breadcrumbs'));
+
+        } catch(\Exception $e){
+               return ['status' => 'false', 'message' => $e->getMessage()];
+        }
+    }
+    /** notification count read function end*/
+
+    /** reported post delete function start*/
+    public function reportPostDelete($id){
+        $delete = Post::where('id',$id)->first();
+        $delete->delete();
+        $report = Report::where('post_id',$id)->first();
+        $report->delete();
+        $notification = Notification::where('report_post_id',$id)->first();
+        $notification->delete();        
+        
+        return redirect()->route('admin.report')->with('success_msg','reported post deleted success');
+    }
+    /** reported post delete function end*/
+
+    /** */
+    public function viewReport($id)
+    {
+        $title = "View Report";
+        $breadcrumbs = [
+            ['name' => $title, 'relation' => 'Current', 'url' => '']
+        ];       
+        $notification = Notification::where('id',$id)
+        ->with('post_user','user_reported','report_post','report_post.post_images')
+        ->first();        
+        $notification->is_read =1;
+        $notification->save();
+
+
+        return view('admin/notification/view-report', compact('title', 'breadcrumbs', 'notification'));
+       
+    }
+
+       
+
+
+
 
 
 }

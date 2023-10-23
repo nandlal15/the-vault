@@ -57,85 +57,16 @@ function is_valid_auth_token()
     return $return_value;
 }
 
-
-
-
-
-// function sendNotification($row)
-// {    
-//       // dd($row['type']);
-//     if($row['ids'] != ""){
-//         foreach($row['ids'] as $row_ids){            
-//         $user = User::where('status' , 1)->find($row_ids); 
-//         if($user){   
-            
-//             $device_arr = [];
-//             $device_arr = UserDevice::select('user_devices.*')
-//                 ->leftJoin('users', 'users.id', '=', 'user_devices.user_id')
-//                 ->whereIn('user_devices.device_type', array('ANDROID', 'IOS'))
-//                 ->where('user_devices.user_id',$user->id)
-//                 ->whereNotNull('device_token')
-//                 ->pluck('device_token')->toArray();
-
-//             // Log::info(json_encode($device_arr));
-//             if (!empty($device_arr)) {
-
-//                 # code...
-//                 $fields['include_player_ids'] = $device_arr;
-//                 $fields['contents'] = ['en' => $row['description']];
-//                 $payload = [
-//                     'action' => $row['type'],
-//                     'user_id' => $user->id,
-//                 ];
-//                 $fields['data'] = $payload;
-
-//                 // $result = OneSignal::sendPush($fields);
-
-//                 // Log::info($result);
-//             }
-//         }      
-//         }
-       
-//         if($user){      
-//             // dd($user['ids']);
-//             $device_arr = [];
-//             $device_arr = UserDevice::select('user_devices.*')
-//                 ->leftJoin('users', 'users.id', '=', 'user_devices.user_id')
-//                 ->whereIn('user_devices.device_type', array('ANDROID', 'IOS'))
-//                 ->where('user_devices.user_id', $row['user_id'])
-//                 ->whereNotNull('device_token')
-//                 ->pluck('device_token')->toArray();
-
-//             // Log::info(json_encode($device_arr));
-//             if (!empty($device_arr)) {
-
-//                 # code...
-//                 $fields['include_player_ids'] = $device_arr;
-//                 $fields['contents'] = ['en' => $row['message']];
-//                 $payload = [
-//                     'action' => $row['notification_type'],
-//                     'user_id' => $row['sender_id'],
-//                 ];
-//                 $fields['data'] = $payload;
-
-//                 $result = OneSignal::sendPush($fields);
-
-//                 // Log::info($result);
-//             }
-//         }
-//     }
-    
-    
     
     // Send notification using firebase.
     function sendNotificationFirebase($data)
     {    
-        if ($data['user_id'] != "") {
-
+        if ($data['receiver_id'] != "") {
+           
             $message = $data['description'];
             // dd($message);
-             foreach($data['user_id'] as $notifacation){
-                
+             foreach($data['receiver_id'] as $notifacation){
+                // dd($notifacation);
                 $user = User::where('status' , 1)->find($notifacation);
                 if ($user && $user->notification_status == 1) {
         
@@ -189,6 +120,7 @@ function is_valid_auth_token()
     
         }
     }
+     
 
 
 

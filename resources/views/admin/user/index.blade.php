@@ -64,9 +64,9 @@
                    {
                        extend: 'excel',
                        exportOptions: {
-                           columns: [1,2,3] // Column index which needs to export
+                           columns: [1,2,3] // Column index which needs
+                   }, to export
                        }
-                   },
               ],*/
             columns: [{
                     data: 'DT_RowIndex',

@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Post;
 use App\Models\PostImage;
 use App\Models\Report;
+use App\Models\Notification;
 use App\Models\User;
 use Validator;
 use JWTAuth;
@@ -292,7 +293,6 @@ class PostController extends Controller
     }
     /** delete post function end*/
 
-
     /** Post Report function start */
     public function postReport(Request $request)
     {
@@ -311,15 +311,8 @@ class PostController extends Controller
                 ]);
             }
             $user_id = JWTAuth::toUser(JWTAuth::getToken())->id;            
-            $post = Post::where('id', $request->post_id)->first();
-            $post_user_id = $post->user_id;
-            // if($post_user_id == $user_id){
-            //     return response()->json([
-            //         'status' => false, 
-            //         'message' => 'Its your own post.', 
-            //         'data' => (object)[]
-            //     ]);
-            // }
+            $post = Post::where('id', $request->post_id)->with('post_images','user')->first();
+            $post_user_id = $post->user_id;        
             $report = Report::where('post_id',  $request->post_id)->where('user_id', $user_id)->first();
            
             if ($report) {
@@ -330,9 +323,31 @@ class PostController extends Controller
                 $reports->post_user_id = $post_user_id;
                 $reports->user_id = $user_id;
                 $reports->description = $request->description ? $request->description:'';
-                $reports->post_id = (integer)$request->post_id; 
+                $reports->post_id = (integer)$request->post_id;              
                 $reports->post_type = $request->post_type ?$request->post_type : '';
                 $reports->save();
+
+                Notification::create([                    
+                    'user_id'=>$user_id,
+                    'receiver_id' => $post_user_id,
+                    'title' => 'post-report',                    
+                    'notification_type' => "post-report",
+                    'description' => $request->description ? $request->description:'',
+                    'data'=>$post,
+                    'report_post_id'=>$request->post_id,
+                ]);
+                $post_user_id = $post->pluck('user_id')->toArray();
+
+                $value =[
+                    'user_id'=>$user_id,
+                    'receiver_id'=>$post_user_id,   
+                    'notification_type'=>'post-report',
+                    'description'=>$request->description,
+                    'title'=>$request->title,
+                    'data'=> $post
+                ];               
+              
+                sendNotificationFirebase($value);
            
                 return response()->json(['status' => true, 'message' => 'your report submited', 'data' => $reports]);
 
@@ -422,6 +437,7 @@ class PostController extends Controller
     }
     /** post search function end*/
 
+    
 
 
 

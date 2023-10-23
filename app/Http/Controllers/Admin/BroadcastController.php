@@ -75,9 +75,9 @@ class BroadcastController extends Controller
                 $ids = User::where('status', 1)->pluck('id')->toarray();
                 foreach($ids as $id){
                     Notification::create([
-                        'user_id' => $id,
+                        'receiver_id' => $id,
                         'title' => $request->title,                    
-                        'sender_name' => "Admin",
+                        'notification_type' => "broadcast-notification",
                         'description' => $request->message,
                     ]);
                 }
@@ -87,23 +87,22 @@ class BroadcastController extends Controller
                 $ids = User::whereIn('id',$request->users)->where('status', 1)->pluck('id')->toarray();
                 foreach($request->users as $user){
                     Notification::create([
-                        'user_id' => $user,
+                        'receiver_id' => $user,
                         'title' => $request->title,
                         'image' => 'public/assets/common/images/Login Logo@3x.png',
-                        'sender_name' => "the vault",
+                        'notification_type' => "broadcast-notification",
                         'description' => $request->message,
                     ]);
                 }                
             }
               
             $value = [
-                'user_id' => $ids ,
+                'receiver_id' => $ids ,
                 'title' =>  $request->title,
                 "description" =>  $request->message,
                 "image" => url('public/assets/common/images/Login Logo@3x.png'),    
                 "action" => "adminNotification",
-                "type" => "admin_notification",
-                'sender_name' => "Admin",
+                "type" => "admin_notification",               
                 "amount" => 0,
             ];
             $notification = sendNotificationFirebase($value);            

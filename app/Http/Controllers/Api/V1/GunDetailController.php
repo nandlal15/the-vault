@@ -136,19 +136,61 @@ class GunDetailController extends Controller
             if ($validator->fails()) {
                 return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
             } else {
-                $userId = JWTAuth::parseToken()->authenticate()->id;
+
+
+                $user = JWTAuth::parseToken()->authenticate();
+                $gun_details = GunDetail::where('user_id', $user->id)->where('serial_number', $request->serial_number)->first();
+
                 $api_log = new ApiLog();
-                $api_log->user_id = $userId;
+                $api_log->user_id = $user->id;
                 $api_log->uri = 'firearm-request';
                 $api_log->request = json_encode($request->all());
                 $api_log->save();
+                
 
-                $gun_details = GunDetail::where('user_id', $userId)->where('serial_number', $request->serial_number)->first();
 
                 if (!$gun_details && $gun_details == null && $gun_details == '') {
+                   
+                    if($user->is_free == 1){
+                        $count = GunDetail::where('is_free',1)->where('status',1)->where('user_id',$user->id)->where('deleted_at',0)->where('is_premium',1)->count();
+                        if($count <= 5){ 
+                        $gun_details = new GunDetail();
+                        $gun_details->user_id = $user->id;
 
+                        }
+                    }
+                    else{
+                        
+                        $count = GunDetail::where('user_id',$user->id)->where('deleted_at',0)->where('status',1)->where('is_premium',1)->where('is_free',0)->count();                       
+                       
+                        if($user->plan_id == 'com.thevaultupgrade' && $count <= 25){
+                            $gun_details = new GunDetail();
+                            $gun_details->user_id = $user->id;
+                        }
+                        else{
+                            return response()->json([
+                                'status'=>false,
+                                'message'=>'firearm add max 25.']);
+                        }
+
+                        if($user->plan_id == "com.thevaultlarge" && $count <= 75){
+                            $gun_details = new GunDetail();
+                            $gun_details->user_id = $user->id;
+
+                        }
+                        else{
+                            return response()->json([
+                                'status'=>false,
+                                'message'=>'firearm add max 75.']);
+                        }
+
+                        $gun_details = new GunDetail();
+                        $gun_details->user_id = $user->id;
+
+                    }
+                   
                     $gun_details = new GunDetail();
-                    $gun_details->user_id = $userId;
+                    $gun_details->user_id = $user->id;
                     $gun_details->firearm_name = $request->firearm_name;
                     $gun_details->firearm_category_id = $request->firearm_category_id;
                     $gun_details->manufacturer_id = $request->menufacturer_id;
@@ -165,7 +207,7 @@ class GunDetailController extends Controller
                             $firearm_image = new FirearmImage();
 
                             $firearm_image->firearm_id = $gun_details->id;
-                            $firearm_image->user_id = $userId;
+                            $firearm_image->user_id = $user->id;
 
                             if (isset($images)) {
                                 $image = $images;
@@ -231,7 +273,6 @@ class GunDetailController extends Controller
                 'data' => (object) []
             ]);
         }
-
     }
     /**gun create function end */
 

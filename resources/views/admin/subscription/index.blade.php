@@ -9,6 +9,8 @@
     display: contents;
 }
  </style>
+
+{{ dd($data)}}
 <div class="row">
     <div class="col-md-12">
         <div class="tile">
@@ -16,17 +18,18 @@
                 <div class="card-body">
                     <div class="tile-body">
                         <div class="table-responsive">
-                            <table class="table table-hover table-bordered" id="reportTable">
+                            <table class="table table-hover table-bordered" id="planTable">
                                 <thead>
                                     <tr>
-                                        <th>#</th>
-                                        <th>Post Image</th>
-                                        <th>Report Users</th>
-                                        <th>Post Status</th>
-                                        <th>Action</th>
+                                        <th style='width:5%;'>#</th>
+                                        <th style='width:40%;'>Subscription Plan</th>
+                                        <th style='width:15%;'>Duration</th>
+                                        <th style='width:10%;'>Amount</th>
+                                        <th style='width:10%;'>Status</th>
+                                        <th style='width:20%;'>Action</th>
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody> 
                                 </tbody>
                             </table>
                         </div>
@@ -38,32 +41,36 @@
 </div>
 @endsection
 
+
 @section('scripts')
     <script>
 
-        $('#reportTable').DataTable({
+        $('#planTable').DataTable({
             processing: true,
             serverSide: false,
-            ajax: "{{ route('admin.report-list') }}",
-        
+            method: 'POST',
+            ajax: "{{ route('admin.subscription.index') }}",
+            data: {
+                    "_token": "{{ csrf_token() }}",                   
+                },
+            
             columns: [{
                     data: 'DT_RowIndex',
                     searchable: false
                 },
                 {
-                    data: 'post_image',
-                    render: function(data, type, row) {
-                     return '<div><img src="{{url(base_url())}}/' + data + '" alt="Post Image" width="100" height="100"></div>';
-                    }
+                    data: 'plan_id',
+                    searchable: true
                 },
-                
                 {
-                    data: 'reports_count',
-                    render: function (data) {
-                    return '<span>User (' + data + ')</span>';
-                     }
+                    data: 'duration',
+                    searchable: false
+                }, 
+                {
+                    data: 'amount',
+                    searchable: false
                 },
-                
+                            
                 {
                     data: 'status',
                     searchable: false
@@ -75,8 +82,6 @@
                 }
             ],
         });
-
-
 
         /*change user status activate and deactivate*/
 

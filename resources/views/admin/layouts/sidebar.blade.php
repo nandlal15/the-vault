@@ -61,6 +61,8 @@ $controller = preg_replace('/.*\\\/', '', $controller);
             </a>
         </li>
 
+        
+
         <?php $active = $controller == 'AppPageController' && in_array($action, ['appPageList']) ? 'active selected' : ''; ?>
         <li class="nav-item {{ $active }}">
             <a class="nav-link" href="{{ route('appPage') }}">
@@ -85,6 +87,15 @@ $controller = preg_replace('/.*\\\/', '', $controller);
                 <span class="menu-title">App Version</span>
             </a>
         </li>
+
+     <?php $active = $controller == 'SubscriptionController' && in_array($action, ['index']) ? 'active selected' : ''; ?>
+        <li class="nav-item {{ $active }}">
+            <a class="nav-link" href="{{ route('admin.subscription.index') }}">
+                <i class="icon-bell menu-icon"></i>
+                <span class="menu-title">Subscription</span>
+            </a>
+        </li> 
+       
 
     </ul>
 </nav>

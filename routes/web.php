@@ -12,7 +12,7 @@ use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\GunCategoryController;
 use App\Http\Controllers\Admin\MenufracturerController;
 use App\Http\Controllers\Admin\BroadcastController;
-
+use App\Http\Controllers\Admin\SubscriptionController;
 
 
 
@@ -57,7 +57,7 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
     Route::any('profile', [HomeController::class, 'profile'])->name('admin.profile');
     Route::any('change-password', [HomeController::class, 'changePassword'])->name('admin.changepassword');
     Route::get('logout', [AuthController::class, 'logout'])->name('admin.logout');
-
+   
 
 
      //**************** User management *****************
@@ -77,13 +77,14 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
     // App Version
     Route::any('/editSetting', [SettingController::class, 'editSetting'])->name('edit_version');
 
-
+    
+     // -------- Subscription route ----------
+        Route::any('subscription-plan',[SubscriptionController::class,'index'])->name('admin.subscription.index');
+        
+        Route::any('setting-update',[SubscriptionController::class,'updateSetting'])->name('update-setting'); 
   
 
-    // Brodcasts
-    // Route::any('/brodcast', [BroadcastController::class, 'index'])->name('brodCast');
-    // Route::any('/submit-broadcast', [UserController::class, 'submitBrodcast'])->name('submitBrodcast');
-
+   
       //.............Broadcast Notification............./
 
       Route::get('broadcast-notification',[BroadcastController::class,'index'])->name('broadcast');
@@ -118,6 +119,19 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
      Route::get('/menufracturer/edit/{id}', [MenufracturerController::class, 'edit']);
      Route::post('/menufracturer/update/{id}', [MenufracturerController::class, 'update']);
      Route::any('/menufracturer/delete/{id}', [MenufracturerController::class, 'destroy']);
+
+
+
+     /**************Report Mangement********************/
+    
+    Route::any('notification-report', [PostController::class, 'notificatinRead'])->name('admin.report');
+    // Route::any('/reports-list', [PostController::class, 'reportList'])->name('admin.report-list');
+    Route::any('/report/delete/{id}', [PostController::class, 'reportPostDelete']); 
+    Route::get('/report/view/{id}', [PostController::class, 'viewReport']);
+
+
+
+
     
 
 

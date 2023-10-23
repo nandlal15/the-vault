@@ -308,7 +308,7 @@ class InAppController extends Controller
 
     
     /** get plan list function start*/
-    public function getPlanList(Request $request)       
+    public function getPlanList(Request $request)           
     {
 
         try {

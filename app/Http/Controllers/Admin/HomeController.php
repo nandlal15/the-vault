@@ -9,6 +9,7 @@ use App\Models\Admin;
 use App\Models\User;
 use App\Models\GunCategory;
 use App\Models\Post;
+use App\Models\Notification;
 use App\Lib\Uploader;
 use Auth;
 use Hash;
@@ -18,6 +19,7 @@ use DB;
 
 class HomeController extends Controller
 {
+    
    
     public function index()
     {
@@ -25,14 +27,13 @@ class HomeController extends Controller
         $category = GunCategory::count();
         $manufacturer = Menufracturer::count();
         $admin_post = Post::where('user_type','admin')->count();
-        $user_post = Post::where('user_id','!=',null)->count();
-        // dd($user_post);
+        $user_post = Post::where('user_id','!=',null)->count();        
         $title = "Dashboard";
         $breadcrumbs = [
             ['name' => 'Dashboard', 'relation' => 'Current', 'url' => '', 'icon' => 'fa fa-dashboard']
         ];
 
-        return view('admin.home.dashboard', compact('title', 'breadcrumbs', 'users','category','manufacturer','admin_post','user_post'));
+        return view('admin.home.dashboard', compact('title', 'breadcrumbs', 'users','category','manufacturer','admin_post','user_post',));
     }
 
     public function profile(Request $request)
@@ -120,4 +121,9 @@ class HomeController extends Controller
         }
         return view('admin.home.change_password', compact('title', 'breadcrumbs'));
     }
+
+
+
+
+   
 }

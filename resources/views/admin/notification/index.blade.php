@@ -26,7 +26,7 @@ div#userTable_length {
                                         <th>Report User</th>
                                         <th> Post Title</th>
                                         <th>Notification Type</th>                                              
-                                        <th>Description</th>                                              
+                                        <!-- <th>Description</th>                                               -->
                                         <th>Action</th>
                                     </tr>
                                 </thead>
@@ -45,7 +45,7 @@ div#userTable_length {
                                         <td>{{ $notification_read['user_reported'][0]['user_name']}}</td>
                                         <td>{{$post_user->post_title}}</td>                            
                                         <td>{{$notification_read['notification_type']}}</td>                              
-                                        <td>{{$notification_read['description'] ?? ''}}</td>                              
+                                       <!-- <td>{{$notification_read['description'] ?? ''}}</td>                               -->
                                         <td>
                                             <a href="{{ url('admin/report/view/' . $notification_read['id'])}}"><button class="btn btn-primary btn-sm updateData"><i class="icon-eye" aria-hidden="true"></i></button></a>
 

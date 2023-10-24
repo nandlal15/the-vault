@@ -90,7 +90,7 @@ $controller = preg_replace('/.*\\\/', '', $controller);
 
      <?php $active = $controller == 'SubscriptionController' && in_array($action, ['index']) ? 'active selected' : ''; ?>
         <li class="nav-item {{ $active }}">
-            <a class="nav-link" href="{{ route('admin.subscription.index') }}">
+            <a class="nav-link" href="{{ route('subscription.plan') }}">
                 <i class="icon-bell menu-icon"></i>
                 <span class="menu-title">Subscription</span>
             </a>

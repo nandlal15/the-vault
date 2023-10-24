@@ -8,7 +8,7 @@ use App\Models\GunDetail;
 use App\Models\Notifications;
 use Illuminate\Http\Request;
 use App\Models\UserDevice;
-use App\Models\FirearmAccessory;
+use App\Models\SubscriptionPlan;
 use App\Models\UserOtp;
 use App\Models\Post;
 use App\Lib\Uploader;
@@ -938,11 +938,13 @@ class UserController extends Controller
 
                 }
             }
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
         }
     }
     /** user notification status function end */
+
+   
 
     
 

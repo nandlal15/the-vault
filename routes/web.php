@@ -130,6 +130,14 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
     Route::get('/report/view/{id}', [PostController::class, 'viewReport']);
 
 
+    /*************************Subscription Mangement*************************/
+    Route::any('subscription-plan',[SubscriptionController::class,'index'])->name('subscription.plan'); 
+    Route::any('subscription/edit/{id?}',[SubscriptionController::class,'editSubscriptionPlan'])->name('admin.edit'); 
+    Route::any('subscription-update',[SubscriptionController::class,'updateSubscriptionPlan'])->name('update-subscription');
+    Route::any('/subscription/status', [SubscriptionController::class, 'status'])->name('admin.subscription.status');
+
+
+
 
 
     

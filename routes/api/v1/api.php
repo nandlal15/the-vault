@@ -40,6 +40,7 @@ Route::group(['namespace' => 'Api'], function () {
         Route::get("version-control", [HomeController::class, 'versionControl']);
         Route::get('get-category',[GunDetailController::class,'getCategory']);
         Route::get('get-manufacturer',[GunDetailController::class,'getMenufracturer']);
+        Route::post('subscripiton-plan', [InAppController::class, 'getPlanList']);
         
 
 

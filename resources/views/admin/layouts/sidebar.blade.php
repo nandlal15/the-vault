@@ -61,6 +61,14 @@ $controller = preg_replace('/.*\\\/', '', $controller);
             </a>
         </li>
 
+        <?php $active = $controller == 'PostController' && in_array($action, ['reportList']) ? 'active selected' : ''; ?>
+        <li class="nav-item {{ $active }}">
+            <a class="nav-link" href="{{ route('admin.report-list') }}">
+                <i class="icon-file menu-icon"></i>
+                <span class="menu-title">Report Post</span>
+            </a>
+        </li>
+
         
 
         <?php $active = $controller == 'AppPageController' && in_array($action, ['appPageList']) ? 'active selected' : ''; ?>

@@ -9,9 +9,9 @@
                 <div class="card">
                     <div class="card-body">
                         <table class="table table-striped table-bordered">
-                            <tbody>  
-                              
-                                <tr>                                   
+                            <tbody>
+
+                                <tr>
                                     <th>Post User</th>
                                     <td>{{ $notification->post_user[0]->user_name }}</td>
                                 </tr>
@@ -32,20 +32,26 @@
                                     <td>{{ $notification->report_post[0]->post_description }}</td>
                                 </tr>
                                 <tr>
+                                    <th>Report Count</th>
+                                    <td>{{ $notification->report_post[0]->post_description }}</td>
+                                </tr>
+                                <tr>
                                     <th>Post Images</th>
 
-                                    <td>                                    @foreach($notification->report_post[0]->post_images as $images)                                 
-                                     <img src="{!! url( $images->images)   !!}" height="100" width="90" style="margin:5px 15px;"/>               
-                                  
-                                    @endforeach
-</td>
-                                </tr>                        
+                                    <td> @foreach($notification->report_post[0]->post_images as $images)
+                                        <img src="{!! url( $images->images)   !!}" height="100" width="90"
+                                            style="margin:5px 15px;" />
 
-                             
+                                        @endforeach
+                                    </td>
+                                </tr>
+
+
                                 <tr>
                                     <th>Action</th>
                                     <td>
-                                        <a href="{{ url('admin/report/delete/' . $notification->report_post_id) }}" id="cat_delete">
+                                        <a href="{{ url('admin/report/delete/' . $notification->report_post_id) }}"
+                                            id="cat_delete">
                                             <button class="btn btn-primary btn-sm updateData"><i
                                                     class="bi bi-x-square"></i></button>
                                         </a>

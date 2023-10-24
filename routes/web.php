@@ -122,10 +122,9 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
 
 
 
-     /**************Report Mangement********************/
-    
+     /**************Report Mangement********************/         
     Route::any('notification-report', [PostController::class, 'notificatinRead'])->name('admin.report');
-    // Route::any('/reports-list', [PostController::class, 'reportList'])->name('admin.report-list');
+    Route::any('/reports-list', [PostController::class, 'reportList'])->name('admin.report-list');
     Route::any('/report/delete/{id}', [PostController::class, 'reportPostDelete']); 
     Route::get('/report/view/{id}', [PostController::class, 'viewReport']);
 

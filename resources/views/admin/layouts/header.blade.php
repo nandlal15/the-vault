@@ -47,10 +47,8 @@
 
         <ul class="navbar-nav navbar-nav-right">
             <li class="nav-item dropdown d-flex notification" >   
-                    @php                   
-                     
+                    @php           
                      $notification_count =  \App\Models\Notification::where('is_read',0)->where('notification_type','post-report')->count();              
-                    
                     @endphp                  
 
                     @if(!empty($notification_count))

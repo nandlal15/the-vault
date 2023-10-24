@@ -271,11 +271,16 @@ class PostController extends Controller
              $title = "Report List";
             $breadcrumbs = [
                 ['name' => $title, 'relation' => 'Current', 'url' => '']
-            ];     
+            ];  
+            
             $notification = Notification::where('is_read',0)->where('notification_type','post-report')
-            ->with('post_user','user_reported')
-            ->get();
-            // $notification = $notification_read->toArray();           
+            ->with('post_user','user_reported',);
+           
+            $notification =  $notification->get(); 
+            
+            
+            
+          
             return view('admin.notification.index',compact('notification','title', 'breadcrumbs'));
 
         } catch(\Exception $e){
@@ -283,6 +288,25 @@ class PostController extends Controller
         }
     }
     /** notification count read function end*/
+
+    /** report list function start*/
+     public function reportList(Request $request){
+        try{
+             $title = "Report List";
+            $breadcrumbs = [
+                ['name' => $title, 'relation' => 'Current', 'url' => '']
+            ];             
+            $notification = Notification::where('notification_type','post-report')
+            ->with('post_user','user_reported',)
+            ->get();    
+          
+            return view('admin.notification.index',compact('notification','title', 'breadcrumbs'));
+
+        } catch(\Exception $e){
+               return ['status' => 'false', 'message' => $e->getMessage()];
+        }
+    }
+    /** report list function start*/
 
     /** reported post delete function start*/
     public function reportPostDelete($id){
@@ -314,9 +338,11 @@ class PostController extends Controller
             ];       
             $notification = Notification::where('id',$id)
             ->with('post_user','user_reported','report_post','report_post.post_images')
-            ->first();        
+            ->first(); 
+
             $notification->is_read =1;
             $notification->save();
+            $report_count = Report::where('id',$notification->report_post_id)->count();            
             
             return view('admin/notification/view-report', compact('title', 'breadcrumbs', 'notification'));
         } catch(\Exception $e){

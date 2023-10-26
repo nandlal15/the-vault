@@ -92,8 +92,7 @@ class PostController extends Controller
         try {
             $validator = Validator::make($request->all(), [
                 'post_type' => 'required|in:news,rebate',
-                'post_search'=>'nullable'
-                
+                'post_search'=>'nullable'                
             ]);
             if ($validator->fails()) {
                 return response()->json([
@@ -113,7 +112,8 @@ class PostController extends Controller
                 ->where('deleted_at', 0)
                 ->orderBy('id','desc')
                 ->paginate(10);
-                // dd($post_search);          
+                // dd($post_search);  
+
                 
                 return response()->json([
                     'status' => true,
@@ -122,6 +122,7 @@ class PostController extends Controller
                 ]);
     
             }
+            
             $posts = Post::where('user_id', $userId)->where('post_type', $request->post_type)->where('status', 1)->where('deleted_at', 0)->with('post_images','user')->paginate(10);
             if (!$posts) {
                 return response()->json([
@@ -194,6 +195,7 @@ class PostController extends Controller
                     $post_images->save();
                 }
             }
+            
             $posts['user'] = User::where('id',$user_id)->where('deleted_at',0)->select('id','user_name','profile_picture')->first();
             $posts['post_images'] = PostImage::where('user_id', $user_id)->where('post_id', $posts->id)->select('id','post_id','images')->get();
 

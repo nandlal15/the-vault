@@ -1063,16 +1063,16 @@ class GunDetailController extends Controller
     public function exportData(Request $request)
     {
         try {           
-            $record = GunDetail::find($request->id); 
-    
-            $filePath = public_path('uploads/excel-data/firearm_' . $request->id . '.xlsx');
-    
-            Excel::store(new FirearmExport($record), $filePath);
+            $record = GunDetail::find($request->id);            
+
+            Excel::store(new FirearmExport($record), 'uploads/excel-data/firearm_' . $request->id . '.xlsx', 'real_public');  
+            $download_url = asset('uploads/excel-data/firearm_' . $request->id . '.xlsx') ; 
+        
     
             return response()->json([
                 'status' => true,
                 'message' => '',
-                'data' => '',
+                'data' =>  $download_url ,
             ]);
             // You can use `toCsv()` method for CSV export
         } catch (\Exception $e) {

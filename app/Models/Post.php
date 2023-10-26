@@ -31,7 +31,7 @@ class Post extends Model
 
     public function user()
     {
-        return $this->hasMany("App\Models\User" ,'id', 'user_id')->select('users.user_name','users.id','users.profile_picture');
+        return $this->hasOne("App\Models\User" ,'id', 'user_id')->select('users.user_name','users.id','users.profile_picture');
     }
 
     public function reports()

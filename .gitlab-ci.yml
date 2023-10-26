@@ -24,7 +24,7 @@ Deploy:
       - sudo chmod -R 777 bootstrap/
       #- php artisan optimize:clear
 
-      # - composer update
+      - composer update
       # - php artisan vendor:publish --provider="Tymon\JWTAuth\Providers\LaravelServiceProvider"
       # - php artisan jwt:secret
       # - php artisan vendor:publish --tag=datatables

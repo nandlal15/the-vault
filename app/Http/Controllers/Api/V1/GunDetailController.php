@@ -701,7 +701,7 @@ class GunDetailController extends Controller
 
             } else {
                 $firearm_history = FirearmHistory::where('firearm_histories.user_id', $user->id)
-                    ->with('user_transper','transfer_firearm','ransfer_firearm.firearm_categories','ransfer_firearm.firearm_manufacturers','transfer_firearm.firearm_images','transfer_firearm.firearm_accessories','transfer_firearm.firearm_accessories.accessories_images','transfer_firearm.firearm_accessories.accessories_menufracturers')
+                    ->with('user_transper','transfer_firearm','transfer_firearm.firearm_categories','transfer_firearm.firearm_manufacturers','transfer_firearm.firearm_images','transfer_firearm.firearm_accessories','transfer_firearm.firearm_accessories.accessories_images','transfer_firearm.firearm_accessories.accessories_menufracturers')
                     ->orderBy('id','desc')          
                     ->paginate(10);
             }

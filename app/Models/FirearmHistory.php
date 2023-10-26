@@ -14,12 +14,12 @@ class FirearmHistory extends Model
     protected $table = 'firearm_histories';
 
     public function transfer_firearm(){
-       return $this->hasMany("App\Models\GunDetail", 'id', 'firearm_id'); 
+       return $this->hasOne("App\Models\GunDetail", 'id', 'firearm_id'); 
     }
       
     public function user_transper()
     {
-        return $this->hasMany("App\Models\User", 'id', 'transfer_id')->select('id', 'user_name','profile_picture');
+        return $this->hasOne("App\Models\User", 'id', 'transfer_id')->select('id', 'user_name','profile_picture');
     } 
     
     public function transfer_accessory_images(){

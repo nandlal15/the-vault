@@ -524,11 +524,9 @@ class GunDetailController extends Controller
     public function firearmTransfer(Request $request)
     {
         try {
-
             $validator = Validator::make($request->all(), [
                 'transfer_email' => 'required|email',
                 'firearm_id' => 'required',
-
             ]);
 
             if ($validator->fails()) {
@@ -546,8 +544,7 @@ class GunDetailController extends Controller
 
                 $user_id = JWTAuth::parseToken()->authenticate()->id;
 
-                $transfer_id = FirearmHistory::where('transfer_id', $user_id)->where('firearm_id', $request->firearm_id)->first();  
-                
+                $transfer_id = FirearmHistory::where('transfer_id', $user_id)->where('firearm_id', $request->firearm_id)->first();            
 
                 if ($transfer_id) {
                     return response()->json([
@@ -581,9 +578,7 @@ class GunDetailController extends Controller
                         $firearm_history->transfer_id = $transferUser->id;
                         $firearm_history->firearm_id = $request->firearm_id ? $request->firearm_id : 0;
                         $firearm_history->transfer_date = date('Y-m-d');
-                        $firearm_history->save();
-
-                    
+                        $firearm_history->save();                   
                                      
 
                         $message = 'Firearm transfer/sold successful.';
@@ -706,7 +701,7 @@ class GunDetailController extends Controller
 
             } else {
                 $firearm_history = FirearmHistory::where('firearm_histories.user_id', $user->id)
-                    ->with('user_transper','transfer_firearm','transfer_firearm.firearm_images','transfer_firearm.firearm_accessories','transfer_firearm.firearm_accessories.accessories_images')
+                    ->with('user_transper','transfer_firearm','ransfer_firearm.firearm_categories','ransfer_firearm.firearm_manufacturers','transfer_firearm.firearm_images','transfer_firearm.firearm_accessories','transfer_firearm.firearm_accessories.accessories_images','transfer_firearm.firearm_accessories.accessories_menufracturers')
                     ->orderBy('id','desc')          
                     ->paginate(10);
             }
@@ -1065,16 +1060,44 @@ class GunDetailController extends Controller
         }
     }
     /** user delete accessory functions end */
-
+    public function exportData(Request $request)
+    {
+        try {           
+            $record = GunDetail::find($request->id); 
+    
+            $filePath = public_path('uploads/excel-data/firearm_' . $request->id . '.xlsx');
+    
+            Excel::store(new FirearmExport($record), $filePath);
+    
+            return response()->json([
+                'status' => true,
+                'message' => '',
+                'data' => '',
+            ]);
+            // You can use `toCsv()` method for CSV export
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage(),
+            ]);
+        }
+    }
+    
 
 
     // public function exportData(Request $request)
     // {
     //     try{           
-    //         $record = GunDetail::find($request->id);
-            
-
-    //         return Excel::download(new FirearmExport($record), 'firearm_' . $$request->id . '.xlsx');
+    //         $record = GunDetail::find($request->id); 
+          
+    //        Excel::store(new FirearmExport($record), public_path('/uploads/excel-data/'),'firearm_' . $request->id . '.xlsx');
+         
+          
+    //    return response()->json([
+    //       'status'=>true,
+    //       'message'=>'',
+    //       'data'=>'',
+    //    ]);
     //         // You can use `toCsv()` method for CSV export
     //     }
     //     catch(\Exception $e){

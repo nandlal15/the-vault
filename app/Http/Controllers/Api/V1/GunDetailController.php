@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Exports\FirearmExport;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\GunCategory;
@@ -16,6 +17,9 @@ use JWTAuth;
 use Validator;
 use App\Models\ApiLog;
 use App\Models\Notification;
+use Urvin\Export\Facades\Export;
+use Maatwebsite\Excel\Facades\Excel;
+
 
 
 class GunDetailController extends Controller
@@ -541,25 +545,36 @@ class GunDetailController extends Controller
             } else {
 
                 $user_id = JWTAuth::parseToken()->authenticate()->id;
+
                 $transfer_id = FirearmHistory::where('transfer_id', $user_id)->where('firearm_id', $request->firearm_id)->first();  
+                
 
                 if ($transfer_id) {
                     return response()->json([
                         'status' => false,
                         'message' => 'You cannot tranfer that Firearm.'
                     ]);
+
                 } else {
 
-                    $firearm = GunDetail::where('user_id', $user_id)
-                        ->where('id', $request->firearm_id)
-                        ->first();
+                    $firearm = GunDetail::where('firearms_detail.user_id', $user_id)
+                    ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
+                    ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
+                    ->select(
+                        'firearm_categories.category_name',
+                        'firearm_menufracturers.manufacturer_name',
+                        'firearms_detail.*',
+                    )
+                    ->with('firearm_accessories','firearm_accessories.accessories_menufracturers','firearm_images','firearm_accessories.accessories_images')
+                    ->where('firearms_detail.id', $request->firearm_id)
+                    ->first();  
+                    // dd($firearm);       
 
                     if ($firearm) {
                         // firearm transfer
                         $firearm->user_id = $transferUser->id;
                         $firearm->is_transfer = 1;
                         $firearm->save();
-
                         // create firearm history
                         $firearm_history = new FirearmHistory();
                         $firearm_history->user_id = $user_id;
@@ -568,8 +583,11 @@ class GunDetailController extends Controller
                         $firearm_history->transfer_date = date('Y-m-d');
                         $firearm_history->save();
 
+                    
+                                     
+
                         $message = 'Firearm transfer/sold successful.';
-                        
+                      // notification content store  
                         Notification::create([                    
                             'user_id'=>$user_id,
                             'receiver_id' => $transferUser->id,
@@ -588,8 +606,11 @@ class GunDetailController extends Controller
                             'title'=>$request->title,
                             'data'=> $transfer_id
                         ];   
-
+                       // send notification
                         sendNotificationFirebase($value);
+
+                        $firearm_history->firearm = $firearm;
+                        
                         return response()->json([
                             'status' => true,
                             'message' =>  $message,
@@ -1044,5 +1065,24 @@ class GunDetailController extends Controller
         }
     }
     /** user delete accessory functions end */
+
+
+
+    // public function exportData(Request $request)
+    // {
+    //     try{           
+    //         $record = GunDetail::find($request->id);
+            
+
+    //         return Excel::download(new FirearmExport($record), 'firearm_' . $$request->id . '.xlsx');
+    //         // You can use `toCsv()` method for CSV export
+    //     }
+    //     catch(\Exception $e){
+    //         return response()->json([
+    //             'status'=>false,
+    //             'message'=>$e->getMessage(),
+    //         ]);
+    //     }
+    // }
 
 }

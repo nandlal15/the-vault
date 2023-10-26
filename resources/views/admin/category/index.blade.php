@@ -60,7 +60,7 @@
 
         $('#categoryTable').DataTable({
             processing: true,
-            serverSide: false,
+            serverSide: true,
             ajax: "{{ route('admin.category-list') }}",
             
             columns: [{

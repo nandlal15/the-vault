@@ -41,10 +41,6 @@ Route::group(['namespace' => 'Api'], function () {
         Route::get('get-category',[GunDetailController::class,'getCategory']);
         Route::get('get-manufacturer',[GunDetailController::class,'getMenufracturer']);
         Route::post('subscripiton-plan', [InAppController::class, 'getPlanList']);
-        
-
-
-
     });
 
 });
@@ -96,6 +92,7 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
     Route::post('firearm-filter',[GunDetailController::class,'firearmFilter']);
     Route::post('firearm-update',[GunDetailController::class,'fireamUpdate']);
     Route::post('accessory-update',[GunDetailController::class,'accessoryUpdate']);
+    Route::post('export-firearm',[GunDetailController::class,'exportData']);
 
     Route::any('lookup-value',[GunDetailController::class,'lookupValue']);  
    

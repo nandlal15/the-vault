@@ -55,7 +55,7 @@
                     <span class="notification-icon">{{ $notification_count }}</span>
                     @endif
                     <a class="nav-link count-indicator dropdown-toggle d-flex align-items-center justify-content-center"
-                    href="{{route('admin.report')}}"   id="notification" >
+                    href="{{route('admin.notification')}}"   id="notification" >
                     <i class="icon-bell menu-icon"></i>
                 </a>       
             </li>

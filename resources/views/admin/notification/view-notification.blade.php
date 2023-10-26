@@ -31,10 +31,7 @@
                                     <th>Description</th>
                                     <td>{{ $notification->report_post[0]->post_description }}</td>
                                 </tr>
-                                <tr>
-                                    <th>Report Count</th>
-                                    <td>{{ $notification->report_post[0]->post_description }}</td>
-                                </tr>
+                                
                                 <tr>
                                     <th>Post Images</th>
 

@@ -7,15 +7,18 @@ use App\Models\PostImage;
 use Illuminate\Http\Request;
 use App\Models\Post;
 use App\Models\Notification;
+use App\Models\GunCategory;
 use App\Models\Report;
 use App\Lib\Uploader;
 use DataTables;
 use Validator;
+use DB;
 
 class PostController extends Controller
 {
+    /**post list show function start */
     public function postList(Request $request)
-    {    
+    {   
         $type = $request->type;
         // dd($request->type);
         $title = "Post List";
@@ -71,8 +74,6 @@ class PostController extends Controller
                     return '<label class="switch"><input type="checkbox" ' . $status . ' class="status_togBtn" data-id=' . $row->id . ' id="togBtn"><div class="slider round"> <span class="on">Active</span>  <span class="off">Inactive</span></div></label>';
                 })
 
-
-
                 ->rawColumns(['action', 'status'])
                 ->make(true);
 
@@ -81,6 +82,9 @@ class PostController extends Controller
 
         return view('admin/posts/index', compact('title', 'breadcrumbs','type'));
     }
+    /**post list show function start */
+
+
     /** create function start*/
     public function create(Request $request)
     {
@@ -262,45 +266,46 @@ class PostController extends Controller
         // Session::
         return redirect()->back()->with('success_msg', "post deleted successfully.");
     }
-    /** gun category delete function end*/
-
-
-    /** notification count read function start*/
-    public function notificatinRead(Request $request){
-        try{
-             $title = "Report List";
-            $breadcrumbs = [
-                ['name' => $title, 'relation' => 'Current', 'url' => '']
-            ];  
-            
-            $notification = Notification::where('is_read',0)->where('notification_type','post-report')
-            ->with('post_user','user_reported',);
-           
-            $notification =  $notification->get(); 
-            
-            
-            
-          
-            return view('admin.notification.index',compact('notification','title', 'breadcrumbs'));
-
-        } catch(\Exception $e){
-               return ['status' => 'false', 'message' => $e->getMessage()];
-        }
-    }
-    /** notification count read function end*/
+    /** gun category delete function end*/   
 
     /** report list function start*/
      public function reportList(Request $request){
         try{
-             $title = "Report List";
+            $title = "Report List";
+            
             $breadcrumbs = [
                 ['name' => $title, 'relation' => 'Current', 'url' => '']
-            ];             
-            $notification = Notification::where('notification_type','post-report')
-            ->with('post_user','user_reported',)
-            ->get();    
-          
-            return view('admin.notification.index',compact('notification','title', 'breadcrumbs'));
+            ];            
+           
+            if ($request->ajax()) {
+               
+                $data = Report::select('posts.*', 'reports.user_id as reporter_user', 'reports.post_id as report_post', 'reports.description as report_description','users.id','users.user_name')
+                ->selectRaw('(SELECT COUNT(*) FROM reports AS subquery WHERE subquery.post_id = reports.post_id) as report_count')
+                ->join('posts', 'posts.id', '=', 'reports.post_id')                
+                ->join('users', 'users.id', '=', 'reports.user_id')                
+                ->where('reports.post_id', '!=', 0)
+                ->groupBy('reports.post_id')
+                ->get();     
+               
+                $table = DataTables::of($data)
+    
+                    ->addIndexColumn()
+                    ->addColumn('action', function ($row) {
+                    //    dd($row);
+                        $btn = '<div class="action-width">
+                        <a href="' . url('admin/report/view-report/' . $row['report_post']) . '"><button class="btn btn-primary btn-sm updateData"><i class="icon-eye" aria-hidden="true"></i></button></a>
+                        </div>';
+                        return $btn;
+                    })
+                  
+                    ->rawColumns(['action'])
+                    ->make(true);
+    
+                return $table;
+            }
+                return view('admin.report.index',compact('title', 'breadcrumbs',));         
+
+      
 
         } catch(\Exception $e){
                return ['status' => 'false', 'message' => $e->getMessage()];
@@ -319,7 +324,7 @@ class PostController extends Controller
             $notification = Notification::where('report_post_id',$id)->first();
             $notification->delete();        
             
-            return redirect()->route('admin.report')->with('success_msg','reported post deleted success');
+            return redirect()->route('admin.report.index')->with('success_msg','reported post deleted success');
         
         }catch(\Exception $e){
             return ['status' => 'false', 'message' => $e->getMessage()];
@@ -328,29 +333,83 @@ class PostController extends Controller
     /** reported post delete function end*/
 
     /** view report function start*/
-    public function viewReport($id)
-    {
+    public function viewReport(Request $request, $id)
+    { 
         try{
-
             $title = "View Report";
             $breadcrumbs = [
                 ['name' => $title, 'relation' => 'Current', 'url' => '']
-            ];       
-            $notification = Notification::where('id',$id)
-            ->with('post_user','user_reported','report_post','report_post.post_images')
-            ->first(); 
-
-            $notification->is_read =1;
-            $notification->save();
-            $report_count = Report::where('id',$notification->report_post_id)->count();            
+            ]; 
             
-            return view('admin/notification/view-report', compact('title', 'breadcrumbs', 'notification'));
+            $report_post = Post::where('id',$id)->with('user','post_images','reports','reports.report_post_user')->first();            
+            
+
+            if ($request->ajax()) {
+                // dd('hllo');
+                $data = Report::where('post_id',$id)
+                ->select('reports.*','users.id','users.user_name')
+                ->join('users','users.id','=','reports.user_id')
+                ->get();
+                   
+                 $table = DataTables::of($data)
+                 ->addIndexColumn()            
+                    ->make(true);
+    
+                return $table;
+            }
+                               
+            
+            return view('admin/report/view-report', compact('title', 'breadcrumbs', 'report_post',));
         } catch(\Exception $e){
             return ['status' => 'false', 'message' => $e->getMessage()];
         }
        
     }
-    /** view report function end*/    
+    /** view report function end*/ 
+    
+     /** notification count read function start*/
+     public function notificatinRead(Request $request){
+        try{
+             $title = "Notification List";
+            $breadcrumbs = [
+                ['name' => $title, 'relation' => 'Current', 'url' => '']
+            ];  
+            
+            $notification = Notification::where('is_read',0)->where('notification_type','post-report')
+            ->with('post_user','user_reported')->get();          
+                    
+        
+            return view('admin.notification.index',compact('notification','title', 'breadcrumbs'));
+
+        } catch(\Exception $e){
+               return ['status' => 'false', 'message' => $e->getMessage()];
+        }
+    }
+    /** notification count read function end*/
+    
+     /** view report function start*/
+     public function viewNotification($id)
+     {
+         try{
+             $title = "View Report";
+             $breadcrumbs = [
+                 ['name' => $title, 'relation' => 'Current', 'url' => '']
+             ];       
+             $notification = Report::where('id',$id)->with('user','post_images','reports','reports.report_post_user')->first();
+            
+             $notification->is_read =1;
+             $notification->save();
+                      
+             
+             return view('admin/notification/view-report', compact('title', 'breadcrumbs', 'notification','report_count'));
+         } catch(\Exception $e){
+             return ['status' => 'false', 'message' => $e->getMessage()];
+         }
+        
+     }
+     /** view report function end*/ 
+
+     
 
 
 

@@ -94,70 +94,67 @@ class GunDetailController extends Controller
                 $api_log->user_id = $user->id;
                 $api_log->uri = 'firearm-request';
                 $api_log->request = json_encode($request->all());
-                $api_log->save();              
-
-
-              
+                $api_log->save();     
                    
-                    if($user->plan_id && $user->plan_type == 'unlimited' && $user->is_premium == 1){                     
-                        $gun_details = new GunDetail();
-                        $gun_details->user_id = $user->id; 
-                    }
-                    else{
-                        return response()->json([
-                            'status'=> false,
-                            'message'=>'You have exhausted all your your firearm space!
-                            Kindly purchase more space from subscription page.',
-                            'data'=>(object)[],
-                        ]);
-                    }
-                    if($user->plan_id && $user->plan_type == 'large' && $user->is_premium == 1){
-                        $count = GunDetail::where('status',1)->where('user_id',$user->id)->where('deleted_at',0)->count();
-                        if($count <= 75){ 
-                        $gun_details = new GunDetail();
-                        $gun_details->user_id = $user->id;
+                    // if($user->plan_id && $user->plan_type == 'unlimited' && $user->is_premium == 1){                     
+                    //     $gun_details = new GunDetail();
+                    //     $gun_details->user_id = $user->id; 
+                    // }
+                    // else{
+                    //     return response()->json([
+                    //         'status'=> false,
+                    //         'message'=>'You have exhausted all your your firearm space!
+                    //         Kindly purchase more space from subscription page.',
+                    //         'data'=>(object)[],
+                    //     ]);
+                    // }
+                    // if($user->plan_id && $user->plan_type == 'large' && $user->is_premium == 1){
+                    //     $count = GunDetail::where('status',1)->where('user_id',$user->id)->where('deleted_at',0)->count();
+                    //     if($count <= 75){ 
+                    //     $gun_details = new GunDetail();
+                    //     $gun_details->user_id = $user->id;
 
-                        }                        
-                    }
-                    else{
-                        return response()->json([
-                            'status'=> false,
-                            'message'=>'You have exhausted all your your firearm space!
-                            Kindly purchase more space from subscription page.',
-                            'data'=>(object)[],
-                        ]);
-                    }
-                    if($user->plan_id && $user->plan_type == 'upgradede' && $user->is_premium == 1){
-                        $count = GunDetail::where('status',1)->where('user_id',$user->id)->where('deleted_at',0)->count();
-                        if($count <= 75){ 
-                        $gun_details = new GunDetail();
-                        $gun_details->user_id = $user->id;
+                    //     }                        
+                    // }
+                    // else{
+                    //     return response()->json([
+                    //         'status'=> false,
+                    //         'message'=>'You have exhausted all your your firearm space!
+                    //         Kindly purchase more space from subscription page.',
+                    //         'data'=>(object)[],
+                    //     ]);
+                    // }
+                    // if($user->plan_id && $user->plan_type == 'upgradede' && $user->is_premium == 1){
+                    //     $count = GunDetail::where('status',1)->where('user_id',$user->id)->where('deleted_at',0)->count();
+                    //     if($count <= 75){ 
+                    //     $gun_details = new GunDetail();
+                    //     $gun_details->user_id = $user->id;
 
-                        }
-                    }
-                    else{
-                        return response()->json([
-                            'status'=> false,
-                            'message'=>'You have exhausted all your your firearm space!
-                            Kindly purchase more space from subscription page.',
-                            'data'=>(object)[],
-                        ]);
-                    }
-                    if($user->is_premium == 0 ){
-                        $count = GunDetail::where('user_id',$user->id)->where('deleted_at',0)->where('status',1)->count(); 
-                        if($count <= 5){
-                            $gun_details = new GunDetail();
-                            $gun_details->user_id = $user->id;
-                        }  
-                        else{
-                            return response()->json([
-                                'status'=> false,
-                                'message'=>'You have exhausted all your your firearm space!
-                                Kindly purchase more space from subscription page.',
-                                'data'=>(object)[],
-                            ]);
-                        }                    
-                    }       
+                    //     }
+                    // }
+                    // else{
+                    //     return response()->json([
+                    //         'status'=> false,
+                    //         'message'=>'You have exhausted all your your firearm space!
+                    //         Kindly purchase more space from subscription page.',
+                    //         'data'=>(object)[],
+                    //     ]);
+                    // }
+                    // if($user->is_premium == 0 ){
+                    //     $count = GunDetail::where('user_id',$user->id)->where('deleted_at',0)->where('status',1)->count(); 
+                    //     if($count <= 5){
+                    //         $gun_details = new GunDetail();
+                    //         $gun_details->user_id = $user->id;
+                    //     }  
+                    //     else{
+                    //         return response()->json([
+                    //             'status'=> false,
+                    //             'message'=>'You have exhausted all your your firearm space!
+                    //             Kindly purchase more space from subscription page.',
+                    //             'data'=>(object)[],
+                    //         ]);
+                    //     }                    
+                    // }       
                     
                     $gun_details->firearm_name = $request->firearm_name;
                     $gun_details->firearm_category_id = $request->firearm_category_id;
@@ -1062,12 +1059,18 @@ class GunDetailController extends Controller
     /** user delete accessory functions end */
     public function exportData(Request $request)
     {
-        try {           
-            $record = GunDetail::find($request->id);            
+        try {            
+            // $record = GunDetail::find($request->id);  
+            $firearmId = (int) $request->id;
+        $export = new FirearmExport($firearmId);
 
-            Excel::store(new FirearmExport($record), 'uploads/excel-data/firearm_' . $request->id . '.xlsx', 'real_public');  
-            $download_url = asset('uploads/excel-data/firearm_' . $request->id . '.xlsx') ; 
-        
+        // Generate and store the export file
+        $fileName = 'firearm_' . time() . '-' . $firearmId . '.xlsx';
+        Excel::store($export, 'uploads/excel-data/' . $fileName, 'real_public');          
+
+            // Excel::store(new FirearmExport((integer)$request['id']), 'uploads/excel-data/firearm_' .time(). '-'.$request->id . '.xlsx', 'real_public'); 
+            $download_url = asset('uploads/excel-data/firearm_' .time() .'-'. $request->id . '.xlsx') ;  
+
     
             return response()->json([
                 'status' => true,

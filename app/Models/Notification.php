@@ -15,14 +15,14 @@ class Notification extends Model
     ];
     
     public function user_reported(){
-        return $this->hasMany("App\Models\User", 'id', 'user_id')->select('users.user_name','users.id',);
+        return $this->hasOne("App\Models\User", 'id', 'user_id')->select('users.user_name','users.id',);
     }
 
     public function post_user(){
-        return $this->hasMany("App\Models\User", 'id', 'receiver_id')->select('users.user_name','users.id',);
+        return $this->hasOne("App\Models\User", 'id', 'receiver_id')->select('users.user_name','users.id',);
     }
     public function report_post(){
-        return $this->hasMany("App\Models\Post", 'id', 'report_post_id');
+        return $this->hasOne("App\Models\Post", 'id', 'report_post_id');
     }
     
 }

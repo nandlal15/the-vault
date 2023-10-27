@@ -11,8 +11,9 @@
                         <table class="table table-striped table-bordered">
                             <tbody>
                                 <tr>
+                                
                                     <th>Post User</th>
-                                    <td>{{$report_post['user'][0]['user_name']}}</td>
+                                    <td>{{$report_post['user']->user_name}}</td>
                                 </tr>
 
                                 <tr>
@@ -39,6 +40,7 @@
                                 <tr>
                                     <th>Action</th>
                                     <td>
+                                    
                                         <a href="{{ url('admin/report/delete/' . $report_post->id) }}" id="cat_delete">
                                             <button class="btn btn-primary btn-sm updateData"><i
                                                     class="bi bi-x-square"></i></button>

@@ -126,7 +126,9 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
     Route::any('notification-list', [PostController::class, 'notificatinRead'])->name('admin.notification');
     Route::any('/reports-list', [PostController::class, 'reportList'])->name('admin.report-list');
     Route::any('/report/delete/{id}', [PostController::class, 'reportPostDelete']); 
+    Route::any('/notification/delete/{id}', [PostController::class, 'reportNotificationPostDelete']); 
     Route::any('/report/view-report/{id}', [PostController::class, 'viewReport'])->name('admin.view-report');
+    Route::any('/notification/view-notification/{id}', [PostController::class, 'viewNotification']);
     
     
 

@@ -316,7 +316,7 @@ class PostController extends Controller
     /** reported post delete function start*/
     public function reportPostDelete($id){
         try{
-
+            // dd($id);        
             $delete = Post::where('id',$id)->first();
             $delete->delete();
             $report = Report::where('post_id',$id)->first();
@@ -324,7 +324,7 @@ class PostController extends Controller
             $notification = Notification::where('report_post_id',$id)->first();
             $notification->delete();        
             
-            return redirect()->route('admin.report.index')->with('success_msg','reported post deleted success');
+            return redirect()->route('admin.report-list')->with('success_msg','reported post deleted success');
         
         }catch(\Exception $e){
             return ['status' => 'false', 'message' => $e->getMessage()];
@@ -343,7 +343,7 @@ class PostController extends Controller
             
             $report_post = Post::where('id',$id)->with('user','post_images','reports','reports.report_post_user')->first();            
             
-
+            // dd($report_post);
             if ($request->ajax()) {
                 // dd('hllo');
                 $data = Report::where('post_id',$id)
@@ -373,13 +373,37 @@ class PostController extends Controller
              $title = "Notification List";
             $breadcrumbs = [
                 ['name' => $title, 'relation' => 'Current', 'url' => '']
-            ];  
-            
-            $notification = Notification::where('is_read',0)->where('notification_type','post-report')
-            ->with('post_user','user_reported')->get();          
-                    
+            ];    
+    
+            if ($request->ajax()) {
+               
+                $data = Notification::where('is_read', 0)
+                ->where('notification_type', 'post-report')
+                ->select('sender.id as user_id', 'sender.user_name as sender_name','receiver.id as receiver_id', 'receiver.user_name', 'notifications.*')
+                ->join('users as sender', 'sender.id', '=', 'notifications.user_id')
+                ->join('users as receiver', 'receiver.id', '=', 'notifications.receiver_id')
+                ->get();
+
+                // dd($data);             
+               
+                $table = DataTables::of($data)
+
+                    ->addIndexColumn()
+                    ->addColumn('action', function ($row) {
+                    //    dd($row);
+                        $btn = '<div class="action-width">
+                        <a href="' . url('admin/notification/view-notification/' . $row['id']) . '"><button class="btn btn-primary btn-sm updateData"><i class="icon-eye" aria-hidden="true"></i></button></a>
+                        </div>';
+                        return $btn;
+                    })
+                  
+                    ->rawColumns(['action'])
+                    ->make(true);
+    
+                return $table;
+            }       
         
-            return view('admin.notification.index',compact('notification','title', 'breadcrumbs'));
+            return view('admin.notification.index',compact('title', 'breadcrumbs'));
 
         } catch(\Exception $e){
                return ['status' => 'false', 'message' => $e->getMessage()];
@@ -388,26 +412,63 @@ class PostController extends Controller
     /** notification count read function end*/
     
      /** view report function start*/
-     public function viewNotification($id)
+     public function viewNotification(Request $request, $id)
      {
          try{
-             $title = "View Report";
+           
+             $title = "View Notification";
              $breadcrumbs = [
                  ['name' => $title, 'relation' => 'Current', 'url' => '']
-             ];       
-             $notification = Report::where('id',$id)->with('user','post_images','reports','reports.report_post_user')->first();
-            
+             ];    
+            //notification status update user read    
+             $notification = Notification::where('id',$id)->first();                
              $notification->is_read =1;
              $notification->save();
-                      
+            
+             //post detail of report 
+             $report_post = Post::where('id',$notification->report_post_id)->with('user','post_images','reports','reports.report_post_user')->first();            
+            
+           
+             if ($request->ajax()) {
+                //report data with reporter name 
+                 $data = Report::where('post_id',$notification->report_post_id)
+                 ->select('reports.*','users.id','users.user_name')
+                 ->join('users','users.id','=','reports.user_id')
+                 ->get();
+                    
+                  $table = DataTables::of($data)
+                  ->addIndexColumn()            
+                     ->make(true);
+     
+                 return $table;
+             }                    
              
-             return view('admin/notification/view-report', compact('title', 'breadcrumbs', 'notification','report_count'));
+             return view('admin/notification/view-notification', compact('title', 'breadcrumbs', 'report_post'));
          } catch(\Exception $e){
              return ['status' => 'false', 'message' => $e->getMessage()];
          }
         
      }
      /** view report function end*/ 
+
+      /** reported post delete function start*/
+    public function reportNotificationPostDelete($id){
+        try{
+            // dd($id);        
+            $delete = Post::where('id',$id)->first();
+            $delete->delete();
+            $report = Report::where('post_id',$id)->first();
+            $report->delete();
+            $notification = Notification::where('report_post_id',$id)->first();
+            $notification->delete();        
+            
+            return redirect()->route('admin.notification')->with('success_msg','reported post deleted success');
+        
+        }catch(\Exception $e){
+            return ['status' => 'false', 'message' => $e->getMessage()];
+        }
+    }
+    /** reported post delete function end*/
 
      
 

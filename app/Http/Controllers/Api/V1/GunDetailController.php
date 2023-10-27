@@ -156,6 +156,8 @@ class GunDetailController extends Controller
                     //     }                    
                     // }       
                     
+                    $gun_details = new GunDetail();
+                     $gun_details->user_id = $user->id;
                     $gun_details->firearm_name = $request->firearm_name;
                     $gun_details->firearm_category_id = $request->firearm_category_id;
                     $gun_details->manufacturer_id = $request->menufacturer_id;

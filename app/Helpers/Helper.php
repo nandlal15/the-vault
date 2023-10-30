@@ -89,8 +89,8 @@ function is_valid_auth_token()
                         ]
                     ];
                     $encodedData = json_encode($data);
-                    // $secret_key = base64_decode(config('constants.google_fcm_value'),config('constants.google_fcm_salt'));
-                    $secret_key = 'AAAAnS4fGCs:APA91bGbQit4TK4LQ7ZdM4ZNSh5vH7EhkUAT9KzZwKfohiAmY2fz70v5b4EhRwPb_OOsxRoUhRpXHsKIgON7hCE-eRcbsEtMUXprClhvVFNrnC6ggFyOR3PPYwvf-Cqvos7iKBpqyLMo';
+                    $secret_key = base64_decode(config('constants.google_fcm_value'),config('constants.google_fcm_salt'));
+                    // $secret_key = 'AAAAnS4fGCs:APA91bGbQit4TK4LQ7ZdM4ZNSh5vH7EhkUAT9KzZwKfohiAmY2fz70v5b4EhRwPb_OOsxRoUhRpXHsKIgON7hCE-eRcbsEtMUXprClhvVFNrnC6ggFyOR3PPYwvf-Cqvos7iKBpqyLMo';
 
                     //  dd($secret_key);
                     $headers = [
@@ -112,6 +112,7 @@ function is_valid_auth_token()
                     // curl_setopt($ch, CURLOPT_POSTFIELDS, $message);
                     // Execute post
                     $result = curl_exec($ch);
+                    
                     // if ($result === FALSE) {
                     //     die('Curl failed: ' . curl_error($ch));
                     // }

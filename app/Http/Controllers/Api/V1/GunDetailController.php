@@ -102,51 +102,52 @@ class GunDetailController extends Controller
                 if (!$gun_details && $gun_details == null && $gun_details == '') {
                 
                     
-                    if($user->firearm_count <= 5 && $user->firearm_count > 0){
-                        // firearm create reduce in user table 
-                        $user->firearm_count = $user->firearm_count - 1;
-                        $user->save();
+                    // if($user->firearm_count <= 5 && $user->firearm_count > 0){
+                    //     // firearm create reduce in user table 
+                    //     $user->firearm_count = $user->firearm_count - 1;
+                    //     $user->save();
                       
-                        //create firearm                      
-                        $gun_details = new GunDetail();
-                        $gun_details->user_id = $userId;
-                    }
-                    if($user->firearm_count <= 25 && $user->firearm_count > 0 ){
-                        // firearm create reduce in user table 
-                        $user->firearm_count = $user->firearm_count - 1;
-                        $user->save();
+                    //     //create firearm                      
+                    //     $gun_details = new GunDetail();
+                    //     $gun_details->user_id = $userId;
+                    // }
+                    // if($user->firearm_count <= 25 && $user->firearm_count > 0 ){
+                    //     // firearm create reduce in user table 
+                    //     $user->firearm_count = $user->firearm_count - 1;
+                    //     $user->save();
 
-                        //create firearm
-                        $gun_details = new GunDetail();
-                        $gun_details->user_id = $userId;
+                    //     //create firearm
+                    //     $gun_details = new GunDetail();
+                    //     $gun_details->user_id = $userId;
 
-                    }
-                    if($user->firearm_count <= 75 && $user->firearm_count > 0 ){
-                        // firearm create reduce in user table 
-                        $user->firearm_count = $user->firearm_count - 1;
-                        $user->save();
+                    // }
+                    // if($user->firearm_count <= 75 && $user->firearm_count > 0 ){
+                    //     // firearm create reduce in user table 
+                    //     $user->firearm_count = $user->firearm_count - 1;
+                    //     $user->save();
 
-                        //create firearm
-                        $gun_details = new GunDetail();
-                        $gun_details->user_id = $userId;
-                    }
-                    if($user->subscription_plan_id == '' ){
-                        // firearm create reduce in user table 
-                        $user->firearm_count = $user->firearm_count - 1;
-                        $user->save();
-                        
-                        $gun_details = new GunDetail();
-                        $gun_details->user_id = $userId;
-                    }
-                    else{
-                        return response()->json([
-                            'status'=>false,
-                            'message'=>'You have exhausted all your firearm space limit!
-                            Kindly purchase more firearm space from subscription page.',
-                            'data'=>(object)[]
-                        ]);
-                    }
-                   
+                    //     //create firearm
+                    //     $gun_details = new GunDetail();
+                    //     $gun_details->user_id = $userId;
+                    // }
+                    // if($user->subscription_plan_id == '' ){
+                    //     // firearm create reduce in user table 
+                    //     $user->firearm_count = $user->firearm_count - 1;
+                    //     $user->save();
+
+                    //     $gun_details = new GunDetail();
+                    //     $gun_details->user_id = $userId;
+                    // }
+                    // else{
+                    //     return response()->json([
+                    //         'status'=>false,
+                    //         'message'=>'You have exhausted all your firearm space limit!
+                    //         Kindly purchase more firearm space from subscription page.',
+                    //         'data'=>(object)[]
+                    //     ]);
+                    // }
+                    $gun_details = new GunDetail();
+                    $gun_details->user_id = $userId;
                     $gun_details->firearm_name = $request->firearm_name;
                     $gun_details->firearm_category_id = $request->firearm_category_id;
                     $gun_details->manufacturer_id = $request->menufacturer_id;

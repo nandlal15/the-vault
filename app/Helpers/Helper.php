@@ -107,7 +107,8 @@ function is_valid_auth_token()
                     curl_setopt($ch, CURLOPT_HTTP_VERSION, CURL_HTTP_VERSION_1_1);
                     // Disabling SSL Certificate support temporarly
                     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-                    curl_setopt($ch, CURLOPT_POSTFIELDS, $encodedData);
+                    // curl_setopt($ch, CURLOPT_POSTFIELDS, $encodedData);
+                    curl_setopt($ch, CURLOPT_POSTFIELDS, $message);
                     // Execute post
                     $result = curl_exec($ch);
                     // if ($result === FALSE) {

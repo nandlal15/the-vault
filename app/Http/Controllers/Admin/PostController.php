@@ -176,7 +176,7 @@ class PostController extends Controller
         $post = Post::find($id);
         $post_images = PostImage::where('post_id', $id)->get();
         // dd($post_images);       
-        $reports = Report::with('user')->where('post_id', $id)->get();
+        // $reports = Report::with('user')->where('post_id', $id)->get();
         
         if ($post) {
             return view('admin/posts/view-post', compact('title', 'breadcrumbs', 'post', 'post_images', 'reports'));

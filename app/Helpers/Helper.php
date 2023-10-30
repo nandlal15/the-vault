@@ -115,7 +115,7 @@ function is_valid_auth_token()
                     //     die('Curl failed: ' . curl_error($ch));
                     // }
                     // Close connection
-                    // dd($result);
+                    dd($result);
                     curl_close($ch);
                     // FCM response
                 }

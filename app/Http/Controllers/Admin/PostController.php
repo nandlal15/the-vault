@@ -179,12 +179,11 @@ class PostController extends Controller
         // $reports = Report::with('user')->where('post_id', $id)->get();
         
         if ($post) {
-            return view('admin/posts/view-post', compact('title', 'breadcrumbs', 'post', 'post_images', 'reports'));
+            return view('admin/posts/view-post', compact('title', 'breadcrumbs', 'post', 'post_images'));
         } else {
             
             return redirect('admin/posts-list')->with('error_msg', "post does not exist.");
         }
-
     }
     /** view post function end */
     

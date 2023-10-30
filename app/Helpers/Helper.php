@@ -87,10 +87,11 @@ function is_valid_auth_token()
                         ]
                     ];
                     $encodedData = json_encode($data);
-                    $secret_key = base64_decode(config('constants.google_fcm_value'),config('constants.google_fcm_salt'));
+                    // $secret_key = base64_decode(config('constants.google_fcm_value'),config('constants.google_fcm_salt'));
                     //  dd($secret_key);
                     $headers = [
-                        'Authorization:key=' . $secret_key,
+                        'Authorization:key=' . 'AAAAnS4fGCs:APA91bGbQit4TK4LQ7ZdM4ZNSh5vH7EhkUAT9KzZwKfohiAmY2fz70v5b4EhRwPb_OOsxRoUhRpXHsKIgON7hCE-eRcbsEtMUXprClhvVFNrnC6ggFyOR3PPYwvf-Cqvos7iKBpqyLMo
+                        ',
                         'Content-Type: application/json',
                     ];
         
@@ -111,9 +112,9 @@ function is_valid_auth_token()
                     //     die('Curl failed: ' . curl_error($ch));
                     // }
                     // Close connection
+                    // dd($result);
                     curl_close($ch);
                     // FCM response
-                    // dd($result);
                 }
              }
 

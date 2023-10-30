@@ -70,7 +70,7 @@ function is_valid_auth_token()
                 $user = User::where('status' , 1)->find($notifacation);
                 if ($user && $user->notification_status == 1) {
         
-                    $serverKey = Config::get('constants.FCM_SECRET');
+                    // $serverKey = Config::get('constants.FCM_SECRET');
         
                     $url = 'https://fcm.googleapis.com/fcm/send';
                     $FcmToken = UserDevice::whereNotNull('device_token')->pluck('device_token')->all();
@@ -89,7 +89,7 @@ function is_valid_auth_token()
                     $encodedData = json_encode($data);
                      // dd($encodedData);
                     $headers = [
-                        'Authorization:key=' . $serverKey,
+                        'Authorization:key=' .base64_decode(config('constants.fcm_key_value'),config('constants.fcm_key_salt')),
                         'Content-Type: application/json',
                     ];
         

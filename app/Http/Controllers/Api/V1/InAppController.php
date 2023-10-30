@@ -248,7 +248,7 @@ class InAppController extends Controller
         $plan_status = ['status' => false, 'data' => []];
         if ($platform == 'IOS') {
 
-            $sharedSecret = Config::get('constants.IOS_SHARED_SECRET'); // Generated in iTunes Connect's In-App Purchase menu 
+            $sharedSecret = base64_decode(config('constants.ios_shared_secret_value'), config('constants.ios_shared_secret_salt')); // Generated in iTunes Connect's In-App Purchase menu 
 
             $data = [
                 'receipt-data' => $receipt_data,
@@ -314,7 +314,7 @@ class InAppController extends Controller
                 $response = $validator->setPackageName($receipt->packageName)
                     ->setProductId($receipt->productId)
                     ->setPurchaseToken($receipt->purchaseToken)
-                    ->validateSubscription();
+                    ->validateSubscription();  
 
                 foreach ((array)$response as $key => $value) {
                     foreach ((array)$value as $key_inner => $value_inner) {

@@ -22,4 +22,12 @@ class FirearmAccessory extends Model
     {
         return $this->hasMany("App\Models\FirearmImage", 'accessory_id', 'id')->select('id', 'image','accessory_id');
     }
+
+    public function user(){
+        return $this->hasOne('App\Models\User', 'id','user_id')->select('id','user_name');
+    }
+    public function firearm(){
+        return $this->hasOne('App\Models\GunDetail', 'id','firearm_id')->select('id','firearm_name');
+    }
+
 }

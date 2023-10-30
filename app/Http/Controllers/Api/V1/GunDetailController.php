@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Exports\FirearmExport;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\GunCategory;
@@ -19,6 +18,9 @@ use App\Models\ApiLog;
 use App\Models\Notification;
 use Urvin\Export\Facades\Export;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\FirearmExport;
+use App\Exports\FirearmAccessoryExport;
+
 
 
 
@@ -770,7 +772,7 @@ class GunDetailController extends Controller
                 'firearm_category_id' => 'required',
                 'menufacturer_id' => 'nullable',
                 'model_name' => 'nullable',
-                'serial_number' => 'nullable|unique:firearms_detail,serial_number,' . $userId . ',user_id,deleted_at,0',
+                'serial_number' => 'nullable|unique:firearms_detail,serial_number,' . $request->firearm_id . ',user_id,deleted_at,0',
                 'condition' => 'nullable',
                 'firearm_market_value' => 'nullable',
                 'firearm_cost' => 'nullable',
@@ -1002,6 +1004,8 @@ class GunDetailController extends Controller
         }
     }
     /** user delete accessory functions end */
+
+    /** firearm export data function start */
     public function exportData(Request $request)
     {
         try {             
@@ -1028,6 +1032,38 @@ class GunDetailController extends Controller
             ]);
         }
     }
+    /** firearm export data function end */
+
+    /** accessory export data function start */
+    public function accessoryExportData(Request $request)
+    {
+        try {     
+
+            $accessoryId = (int) $request->id;
+            $export = new FirearmAccessoryExport($accessoryId);
+    
+            // Generate and store the export file
+            $fileName = 'accessory_' . time() . '-' . $accessoryId . '.xlsx';
+            Excel::store($export, 'uploads/excel-data/' . $fileName, 'real_public');            
+            
+            $download_url = asset('uploads/excel-data/'.$fileName) ; 
+       
+            return response()->json([
+                'status' => true,
+                'message' => '',
+                'data' =>  $download_url ,
+            ]);
+            
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage(),
+            ]);
+        }
+    }
+    /** firearm export function end */
+
+
     
 
 

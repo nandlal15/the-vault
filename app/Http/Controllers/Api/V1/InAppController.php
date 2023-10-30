@@ -11,8 +11,8 @@ use App\Models\ApiLog;
 use App\Models\SubscriptionPlan;
 use App\Models\Notification;
 use Config;
-use Mail;
-use Auth;
+use Mail;   
+
 use DB;
 use JWTAuth;
 class InAppController extends Controller
@@ -104,11 +104,8 @@ class InAppController extends Controller
             }
         }
         else{
-
-            $res = $this->checkPlanStatus($request->platform, $request->receipt);
-    
-            if ($res['status']) {
-    
+            $res = $this->checkPlanStatus($request->platform, $request->receipt);    
+            if ($res['status']) {    
                 $payment = SubscriptionPayment::where('user_id', $user_id)->first();
     
                 if (!$payment) {
@@ -153,7 +150,7 @@ class InAppController extends Controller
     /** Check if user is subscribed  */
     public function checkSubscriptionStatus(Request $request)
     {
-        $is_subscribed = Auth::user()->is_premium;
+        $is_subscribed = JWTAuth::parseToken()->authenticate->is_premium;
 
         if ($is_subscribed) {
             $message = "You have an active subscription";

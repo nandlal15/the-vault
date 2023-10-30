@@ -52,13 +52,8 @@ class User extends Authenticatable implements JWTSubject
     ];
 
 
-    protected $appends = [
-        // 'follower_count',
-        // 'following_count',
-        // 'follow_status',
-        // 'like_count',
+    protected $appends = [       
         'setup_profile'
-
     ];
 
 
@@ -82,47 +77,7 @@ class User extends Authenticatable implements JWTSubject
         return [];
     }
 
-    // User Follower Count
-    // public function getFollowerCountAttribute()
-    // {
-    //     $total = Follower::where('follower_id',$this->id)-> groupBy('follower_id')
-    //     ->selectRaw('count(*) as count')->pluck('count');
-    //     return (count($total) > 0) ? $total[0] : 0;
-    // }
-
-     // User Following Count
-     // public function getFollowingCountAttribute()
-     // {
-     //     $total = Follower::where('following_id',$this->id)-> groupBy('following_id')
-     //     ->selectRaw('count(*) as count')->pluck('count');
-     //     return (count($total) > 0) ? $total[0] : 0;
-     // }
-
-     // likes the user posts.
-     // public function getLikeCountAttribute()
-     // {
-     //    $userId = auth()->id()?auth()->id():0;
-
-     //    $post_id = Post::where('user_id',$userId)->pluck('id')->Toarray();
-     //    $total=Like::whereIn('post_id',$post_id)->count();
-     //    // dd($total);
-     //    //return $total->isEmpty() ? 0 : $total->sum();
-     //    return $total;
-     // }
-
-     // User Following Status
-     // public function getFollowStatusAttribute()
-     // {
-     //    $userId = auth()->id()?auth()->id():0;
-
-     //    $follow_status = Follower::where('following_id',$userId)->where('follower_id',$this->id)->first();
-     //    if($follow_status){
-     //        return 1;
-     //    }else{
-     //        return 0;
-     //    }
-     // }
-
+   
      // User Setup Profile
      public function getSetupProfileAttribute()
      {

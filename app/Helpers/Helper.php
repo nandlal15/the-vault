@@ -87,9 +87,10 @@ function is_valid_auth_token()
                         ]
                     ];
                     $encodedData = json_encode($data);
-                     // dd($encodedData);
+                    $secret_key = base64_decode(config('constants.google_fcm_value'),config('constants.google_fcm_salt'));
+                    //  dd($secret_key);
                     $headers = [
-                        'Authorization:key=' .base64_decode(config('constants.fcm_key_value'),config('constants.fcm_key_salt')),
+                        'Authorization:key=' . $secret_key,
                         'Content-Type: application/json',
                     ];
         

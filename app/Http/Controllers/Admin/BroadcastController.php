@@ -100,7 +100,7 @@ class BroadcastController extends Controller
                 'receiver_id' => $ids ,
                 'title' =>  $request->title,
                 "description" =>  $request->message,
-                "image" => url('public/assets/common/images/Login Logo@3x.png'),    
+                // "image" => url('public/assets/common/images/Login Logo@3x.png'),    
                 "action" => "adminNotification",
                 "type" => "admin_notification",               
                 "amount" => 0,

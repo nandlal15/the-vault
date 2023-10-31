@@ -11,8 +11,7 @@ use App\Models\ApiLog;
 use App\Models\SubscriptionPlan;
 use App\Models\Notification;
 use Config;
-use Mail;   
-
+use Mail;  
 use DB;
 use JWTAuth;
 class InAppController extends Controller
@@ -104,10 +103,10 @@ class InAppController extends Controller
             }
         }
         else{
-            $res = $this->checkPlanStatus($request->platform, $request->receipt);    
+            $res = $this->checkPlanStatus($request->platform, $request->receipt);  
+
             if ($res['status']) {    
-                $payment = SubscriptionPayment::where('user_id', $user_id)->first();
-    
+                $payment = SubscriptionPayment::where('user_id', $user_id)->first();    
                 if (!$payment) {
                     $payment = new SubscriptionPayment;
                     $payment->user_id = $user_id;
@@ -131,7 +130,7 @@ class InAppController extends Controller
                     $payment->receipt = $request->receipt;
                 }
                 $payment->save();
-                User::whereId($user_id)->update(['is_premium' => '1', 'subscription_plan_id' => $plan->name]);
+                User::whereId($user_id)->update(['is_premium' => '1', 'subscription_plan_id' => $plan->plan_id]);
     
                 return response()->json([
                     'status' => true,
@@ -225,7 +224,9 @@ class InAppController extends Controller
         $plan_status = ['status' => false, 'data' => []];
         if ($platform == 'IOS') {
 
-            $sharedSecret = base64_decode(config('constants.ios_shared_secret_value'), config('constants.ios_shared_secret_salt')); // Generated in iTunes Connect's In-App Purchase menu 
+            // $sharedSecret = base9_decode(config('constants.ios_shared_secret_value'), config('constants.ios_shared_secret_salt')); // Generated in iTunes Connect's In-App Purchase menu 
+           
+            $sharedSecret = Config::get('constants.ios_secret_key');
 
             $data = [
                 'receipt-data' => $receipt_data,
@@ -278,11 +279,10 @@ class InAppController extends Controller
         } elseif ($platform == 'ANDROID') {
             $pathToServiceAccountJsonFile = public_path() . '/inapp_android.json';
 
-            $googleClient = new \Google_Client();
+            $googleClient = new \Google\Client();
             $googleClient->setScopes([\Google_Service_AndroidPublisher::ANDROIDPUBLISHER]);
             $googleClient->setApplicationName(env('APP_NAME'));
             $googleClient->setAuthConfig($pathToServiceAccountJsonFile);
-
             $googleAndroidPublisher = new \Google_Service_AndroidPublisher($googleClient);
             $validator = new \ReceiptValidator\GooglePlay\Validator($googleAndroidPublisher);
 

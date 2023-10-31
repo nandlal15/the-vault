@@ -246,7 +246,7 @@ class UserController extends Controller
                             $user->isdont_askon = $device->isdont_askon;
                             $device->update(['isdont_askon' => 1]);
                         }else{
-                            $user->isdont_askon = 1;
+                            $user->isdont_askon = 0;
                         }
 
                         return response()->json([

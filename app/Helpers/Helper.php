@@ -9,6 +9,13 @@ use Illuminate\Support\Facades\Crypt;
 
 // use OneSignal;
 
+if (!function_exists('base9_decode')) {
+
+    function base9_decode() {
+
+            return '';
+    }
+} 
 
 function base_url($url = "")
 {
@@ -79,7 +86,9 @@ function sendNotification($data)
                 $FcmToken = UserDevice::whereNotNull('device_token')->pluck('device_token')->all();
 
                 // $secret_key = base64_decode(config('constants.google_fcm_value'),config('constants.google_fcm_salt'));
-                $secret_key = 'AAAAnS4fGCs:APA91bGbQit4TK4LQ7ZdM4ZNSh5vH7EhkUAT9KzZwKfohiAmY2fz70v5b4EhRwPb_OOsxRoUhRpXHsKIgON7hCE-eRcbsEtMUXprClhvVFNrnC6ggFyOR3PPYwvf-Cqvos7iKBpqyLMo';
+                
+                
+                $secret_key = Config::get('constants.google_fcm_key');
 
                 //  dd($secret_key);
                 $headers = [
@@ -136,55 +145,3 @@ function sendNotification($data)
 
 
 
-
-// function sendNotification_firebase($value, $data = [])
-// {
-//     $firebaseToken = UserDevice::whereHas('user_id', function($q)
-//     {
-//         $q->where('notification_setting', '=' , 1 );
-//     })->distinct('-')->whereIn('user_id' ,$value['ids'])->whereNotNull('device_id')->pluck('device_id')->all();
-
-//     $SERVER_API_KEY = Config::get('constants.FCM_SECRET');
-
-//     $notification = [
-//             'title' => $value['title'],
-//             'body' =>  $value['message'],
-//             'message' => $value['message'],
-//             'sound' => true,
-//         ];
-
-//     $extraNotificationData = [
-//             "force-start" => 1,
-//             "click_action" => 'FLUTTER_NOTIFICATION_CLICK',
-//             'title' => $value['title'],
-//             'message' => $value['message'],
-//             'value' => $value
-//         ];
-
-//     $fcmNotification = [
-//             'registration_ids' => $firebaseToken, //single token
-//             //'notification' => $notification,
-//             'data' => $extraNotificationData,
-//             'priority'=>'high'
-//         ];
-
-
-//     $headers = [
-//         'Authorization: key=' . $SERVER_API_KEY,
-//         'Content-Type: application/json',
-//     ];
-
-//     $ch = curl_init();
-
-//     curl_setopt($ch, CURLOPT_URL, 'https://fcm.googleapis.com/fcm/send');
-//     curl_setopt($ch, CURLOPT_POST, true);
-//     curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-//     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-//     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-//     curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($fcmNotification));
-
-//     $response = curl_exec($ch);
-//     curl_close($ch);
-//     Log::info($response);
-//     // dd($response); 
-// }

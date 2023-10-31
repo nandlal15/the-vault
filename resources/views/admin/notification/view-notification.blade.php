@@ -28,7 +28,8 @@
                                 <tr>
                                     <th>Post Images</th>
 
-                                    <td> @foreach($report_post['post_images'] as $images)
+                                    <td> 
+                                        @foreach($report_post['post_images'] as $images)
                                         <img src="{!! url( $images->images)   !!}" height="100" width="90"
                                             style="margin:5px 15px;" />
 

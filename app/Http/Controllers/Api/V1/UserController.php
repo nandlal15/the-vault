@@ -578,7 +578,7 @@ class UserController extends Controller
 
                     } else {
 
-                        $device = new UserDevice();
+                        $device = new UserDevice();     
                         $device->user_id = $user->id;
                         $device->device_id = $request->device_id;
                         $device->device_type = $request->device_type;
@@ -615,7 +615,7 @@ class UserController extends Controller
     }
     /** Verify Two Factor Auth function end*/
 
-
+    
     /** User Logout function start*/
     public function userLogout(Request $request)
     {

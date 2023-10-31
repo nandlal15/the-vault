@@ -344,7 +344,7 @@ class PostController extends Controller
                     'user_id'=>$user_id,
                     'receiver_id'=>$post_user_id,   
                     'notification_type'=>'post-report',
-                    'description'=>$request->description,
+                    'message'=>$request->description,
                     'title'=>$request->title,
                     'data'=> $post
                 ];               

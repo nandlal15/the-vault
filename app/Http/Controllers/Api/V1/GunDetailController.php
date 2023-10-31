@@ -526,7 +526,7 @@ class GunDetailController extends Controller
             
             
             $transferUser = User::where('email', $request->transfer_email)->where('status', 1)->where('deleted_at', 0)->first();
-            // $transferUser = User::where('email', $request->transfer_email)->where('status', 1)->where('deleted_at', 0)->pluck('id');             
+                       
 
             if (!$transferUser && $transferUser == null && $transferUser == '') {
                 return response()->json([
@@ -558,7 +558,8 @@ class GunDetailController extends Controller
                     )
                     ->with('firearm_accessories','firearm_accessories.accessories_menufracturers','firearm_images','firearm_accessories.accessories_images')
                     ->where('firearms_detail.id', $request->firearm_id)
-                    ->first();                         
+                    ->first();  
+                                          
 
                     if ($firearm) {
                         // firearm transfer
@@ -573,7 +574,7 @@ class GunDetailController extends Controller
                         $firearm_history->transfer_date = date('Y-m-d');
                         $firearm_history->save();                           
 
-                        $message = 'firearm transfer by' . $firearm->user_name;                        
+                        $message = 'firearm transfer by' . JWTAuth::parseToken()->authenticate()->user_name;                        
 
                       // notification content store  
                         Notification::create([                    
@@ -584,14 +585,15 @@ class GunDetailController extends Controller
                             'description' =>  $message,
                             'data'=>$transfer_id,                            
                         ]);
-                        $transfer = $transferUser->pluck('id')->toArray();
+                        $transfer = User::where('email', $request->transfer_email)->where('status', 1)->where('deleted_at', 0)->pluck('id');
+                      
                         
                         $value =[
                             'user_id'=>$user_id,
                             'receiver_id'=>$transfer,   
                             'notification_type'=>'firearm transfer',
                             'title'=>'firearm transfer',
-                            'description'=>$message,
+                            'message'=>$message,
                             'data'=> $transfer_id
                         ];  
 

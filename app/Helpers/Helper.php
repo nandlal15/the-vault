@@ -67,7 +67,7 @@ function sendNotification($data)
     
     if ($data['receiver_id'] != "") {
 
-        $message = $data['description'];
+        $message = $data['message'];
         $title = $data['title'];   
         // dd($data['receiver_id']);     
     

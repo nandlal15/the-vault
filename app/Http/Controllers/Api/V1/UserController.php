@@ -236,18 +236,18 @@ class UserController extends Controller
                         ]);
 
                         //get device detail
-                        // $device = UserDevice::where(['user_id' => $user->id, 'device_type' => $data['device_type'], 'device_id' => $data['device_id']])->first();
+                        $device = UserDevice::where(['user_id' => $user->id, 'device_type' => $data['device_type'], 'device_id' => $data['device_id']])->first();
 
 
                         //if isdont_askon = 1 then dont send otp
                         //if isdont_askon = 0 then send otp
 
-                        // if($user->is_two_factor == 1){
-                        //     $user->isdont_askon = $device->isdont_askon;
-                        //     $device->update(['isdont_askon' => 1]);
-                        // }else{
-                        //     $user->isdont_askon = 1;
-                        // }
+                        if($user->is_two_factor == 1){
+                            $user->isdont_askon = $device->isdont_askon;
+                            // $device->update(['isdont_askon' => 1]);
+                        }else{
+                            $user->isdont_askon = 1;
+                        }
 
                         return response()->json([
                             'status' => true,                          

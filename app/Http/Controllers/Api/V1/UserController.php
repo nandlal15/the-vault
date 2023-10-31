@@ -560,7 +560,7 @@ class UserController extends Controller
             }
 
             //vaildate OTP
-            if ($formData['otp'] && UserOtp::where(['otp_code' => $request->otp, 'email' => $request->email])->exists() == true) {
+            if ($formData['otp'] && UserOtp::where(['otp' => $request->otp, 'email' => $request->email])->exists() == true) {
 
                 $user = User::whereEmail($request->email)->first();
                 if ($user) {
@@ -643,13 +643,15 @@ class UserController extends Controller
                 $userLogged = JWTAuth::toUser(JWTAuth::getToken());
                 $userDevice = UserDevice::where(['user_id' => $userLogged->id, 'device_type' => $data['device_type'], 'device_token' => $data['device_token']])->first();
                 if ($userDevice) {
+
                     JWTAuth::invalidate(JWTAuth::getToken());
                     $userDevice->device_type = NULL;
                     $userDevice->device_token = NULL;
                     $userDevice->save();
                     $response['status'] = true;
                     $response['message'] = 'Logout successful';
-                } else {
+                
+                } else {                    
                     $response['message'] = 'Invalid Device ID';
                 }
             }

@@ -118,10 +118,11 @@ class InAppController extends Controller
                 $start_date = date('Y/m/d h:i:s', $request->start_date / 1000);
     
                 $payment->platform = $request->platform;
+                $payment->transaction_id = $request->transaction_id;
                 $payment->start_date = $start_date;
                 $payment->end_date = date('Y-m-d', strtotime("$start_date + $plan->time_limit $plan->duration"));
-                $payment->plan_id = $plan->id;
-                $payment->amount = $request->amount;
+                $payment->plan_id = $plan->plan_id;
+                $payment->amount = $request->amount ;
                 $payment->status = 1;
     
                 if ($request->platform == 'IOS') {
@@ -130,7 +131,7 @@ class InAppController extends Controller
                     $payment->receipt = $request->receipt;
                 }
                 $payment->save();
-                User::whereId($user_id)->update(['app_access' => 2,'is_premium' => '1', 'plan_id' => $plan->id]);
+                User::whereId($user_id)->update(['is_premium' => '1', 'subscription_plan_id' => $plan->name]);
     
                 return response()->json([
                     'status' => true,
@@ -144,28 +145,7 @@ class InAppController extends Controller
 
 
     }
-    /** Subscription purchase plan function start*/
-
-
-    /** Check if user is subscribed  */
-    public function checkSubscriptionStatus(Request $request)
-    {
-        $is_subscribed = JWTAuth::parseToken()->authenticate->is_premium;
-
-        if ($is_subscribed) {
-            $message = "You have an active subscription";
-        } else {
-            $message = "Your subscription plan is expired.";
-        }
-        $status = $is_subscribed ? true : false;      
-
-        return response()->json([
-            'status'  => true,
-            'message' => $message,
-            'data'    => ['is_subscribed' => $status],
-        ]);
-    }
-    /** Check if user is subscribed end */
+    /** Subscription purchase plan function start*/    
 
     /**plan Restore function start  */
     public function restorePlan(Request $request)
@@ -184,7 +164,7 @@ class InAppController extends Controller
             return response()->json($this->response, $this->status_code);
         }
         $user_id = JWTAuth::parseToken()->authenticate()->id;
-        $userData = User::whereId($user_id)->first();
+        $userData = User::whereId($user_id)->first();   
 
         $res = $this->checkPlanStatus($request->platform, $request->receipt);
         if ($res['status']) {

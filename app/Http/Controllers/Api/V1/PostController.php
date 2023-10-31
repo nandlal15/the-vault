@@ -349,7 +349,7 @@ class PostController extends Controller
                     'data'=> $post
                 ];               
               
-                sendNotificationFirebase($value);
+                sendNotification($value);
            
                 return response()->json(['status' => true, 'message' => 'your report submited', 'data' => $reports]);
 

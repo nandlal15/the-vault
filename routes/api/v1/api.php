@@ -96,7 +96,13 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
     Route::post('export-accessory',[GunDetailController::class,'accessoryExportData']);
 
     Route::any('lookup-value',[GunDetailController::class,'lookupValue']);  
-   
+    
+    /*** subscription plan route */
+    Route::post('purchase-plan',[InAppController::class,'purchasePlan']);
+    Route::post('restore-plan',[InAppController::class,'restorePlan']);
+    Route::post('restore-plan',[InAppController::class,'restorePlan']);
+
+
 
 
     

@@ -77,7 +77,7 @@ class GunDetailController extends Controller
                 'firearm_category_id' => 'required',
                 'menufacturer_id' => 'nullable',
                 'model_name' => 'nullable',
-                'serial_number' => 'nullable',
+                'serial_number' => 'required',
                 'condition' => 'nullable',
                 'firearm_market_value ' => 'nullable',
                 'firearm_cost' => 'nullable',
@@ -158,12 +158,6 @@ class GunDetailController extends Controller
                     $gun_details->firearm_cost = $request->firearm_cost;
                     $gun_details->save();
 
-                    $api_log = new ApiLog();
-                    $api_log->user_id = $userId;
-                    $api_log->uri = 'firearm-request';
-                    $api_log->request = json_encode($gun_details);
-                    $api_log->save();
-
                     if ($request->hasFile('images')) {
                         // $images = json_decode($request->images);
                         foreach ($request->images as $images) {
@@ -215,9 +209,7 @@ class GunDetailController extends Controller
                         'firearm_menufracturers.manufacturer_name',
                         'firearms_detail.*',
                     )
-                    ->where('user_id', $userId)
-                    // ->where('serial_number', $request->serial_number)
-                    ->where('firearms_detail.id',$gun_details->id)->first();
+                    ->where('user_id', $userId)->where('serial_number', $request->serial_number)->where('firearms_detail.id',$gun_details->id)->first();
 
                 $gun_details['firearm_images'] = FirearmImage::where('user_id', $userId)->where('firearm_id', $gun_details->id)->select('id', 'image')->get();
 
@@ -840,7 +832,7 @@ class GunDetailController extends Controller
                 'firearm_category_id' => 'required',
                 'menufacturer_id' => 'nullable',
                 'model_name' => 'nullable',
-                'serial_number' => 'nullable|unique:firearms_detail,serial_number,' . $request->firearm_id . ',id,deleted_at,0',
+                'serial_number' => 'nullable|unique:firearms_detail,serial_number,' . $request->firearm_id . ',user_id,deleted_at,0',
                 'condition' => 'nullable',
                 'firearm_market_value' => 'nullable',
                 'firearm_cost' => 'nullable',

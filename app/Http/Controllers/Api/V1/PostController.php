@@ -339,18 +339,18 @@ class PostController extends Controller
                     'report_post_id'=>$request->post_id,
                 ]);
 
-                $post_user_id = $post->pluck('user_id')->toArray();
-                $value =[
-                    'user_id'=>$user_id,
-                    'receiver_id'=>$post_user_id,   
-                    'notification_type'=>'post-report',
-                    'message'=>$request->description,
-                    'title'=>$request->title,
-                    'data'=> $post
-                ];               
+                // $post_user_id = $post->pluck('user_id')->toArray();
+                // $value =[
+                //     'user_id'=>$user_id,
+                //     'receiver_id'=>$post_user_id,   
+                //     'notification_type'=>'post-report',
+                //     'message'=>$request->description,
+                //     'title'=>$request->title,
+                //     'data'=> $post
+                // ];               
               
-                //notification send 
-                sendNotification($value);
+                // //notification send 
+                // sendNotification($value);
            
                 return response()->json([
                     'status' => true, 

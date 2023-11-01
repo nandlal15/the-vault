@@ -832,7 +832,7 @@ class GunDetailController extends Controller
                 'firearm_category_id' => 'required',
                 'menufacturer_id' => 'nullable',
                 'model_name' => 'nullable',
-                'serial_number' => 'nullable|unique:firearms_detail,serial_number,' . $request->firearm_id . ',user_id,deleted_at,0',
+                'serial_number' => 'nullable|unique:firearms_detail,serial_number,' . $request->firearm_id . ',id,deleted_at,0',
                 'condition' => 'nullable',
                 'firearm_market_value' => 'nullable',
                 'firearm_cost' => 'nullable',

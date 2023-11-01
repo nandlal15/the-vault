@@ -209,7 +209,7 @@ class GunDetailController extends Controller
                         'firearm_menufracturers.manufacturer_name',
                         'firearms_detail.*',
                     )
-                    ->where('user_id', $userId)->where('serial_number', $request->serial_number)->where('id',$gun_details->id)->first();
+                    ->where('user_id', $userId)->where('serial_number', $request->serial_number)->where('firearms_detail.id',$gun_details->id)->first();
 
                 $gun_details['firearm_images'] = FirearmImage::where('user_id', $userId)->where('firearm_id', $gun_details->id)->select('id', 'image')->get();
 

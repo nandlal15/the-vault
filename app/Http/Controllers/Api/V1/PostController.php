@@ -176,7 +176,7 @@ class PostController extends Controller
             $posts->post_type = $request->post_type;
             $posts->post_title = ($request->post_title) ? $request->post_title : '';
             $posts->post_description = $request->post_description ? $request->post_description : '';
-            $posts->url = $url ?? '';
+            $posts->url = $url ?? null;
             $posts->save();
         
             if (!empty($request->post_images)) {

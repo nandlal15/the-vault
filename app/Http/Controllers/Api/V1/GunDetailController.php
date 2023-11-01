@@ -232,7 +232,6 @@ class GunDetailController extends Controller
         }
 
     }
-
     /**gun create function end */
 
     /**Firearm accessories function start */

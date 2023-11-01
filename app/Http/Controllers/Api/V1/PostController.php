@@ -338,8 +338,8 @@ class PostController extends Controller
                     'data'=>$post,
                     'report_post_id'=>$request->post_id,
                 ]);
-                $post_user_id = $post->pluck('user_id')->toArray();
 
+                $post_user_id = $post->pluck('user_id')->toArray();
                 $value =[
                     'user_id'=>$user_id,
                     'receiver_id'=>$post_user_id,   
@@ -349,10 +349,14 @@ class PostController extends Controller
                     'data'=> $post
                 ];               
               
+                //notification send 
                 sendNotification($value);
            
-                return response()->json(['status' => true, 'message' => 'your report submited', 'data' => $reports]);
-
+                return response()->json([
+                    'status' => true, 
+                    'message' => 'your report submited', 
+                    'data' => $reports
+                ]);
             }
 
         } catch (\Exception $e) {

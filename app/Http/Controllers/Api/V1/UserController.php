@@ -192,7 +192,6 @@ class UserController extends Controller
     protected function login(Request $request)
     {
         try {
-
             $data = $request->all();
             $date = date('Y-m-d h:i:s', time());
             $validator = Validator::make($data, [

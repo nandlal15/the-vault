@@ -572,6 +572,7 @@ class GunDetailController extends Controller
 
                         $message = 'firearm transfer by' . ' ' . JWTAuth::parseToken()->authenticate()->user_name;                        
 
+                        $firearm->transferer_name = $user;
                       // notification content store  
                         Notification::create([                    
                             'user_id'=>$user->id,
@@ -582,7 +583,6 @@ class GunDetailController extends Controller
                             'data'=> json_encode($firearm),                            
                         ]);
                         
-                        $firearm->transferer_name = $user;
                         $transfer = User::where('email', $request->transfer_email)->where('status', 1)->where('deleted_at', 0)->pluck('id');
                     //   dd($transfer);
                       

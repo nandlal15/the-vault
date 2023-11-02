@@ -87,12 +87,12 @@ function sendNotification($data)
 
                 // $secret_key = base64_decode(config('constants.google_fcm_value'),config('constants.google_fcm_salt'));
                 
-                
-                $secret_key = Config::get('constants.google_fcm_key');
+                // dd($secret_key);
+                // $secret_key = Config::get('constants.google_fcm_key');
 
                 //  dd($secret_key);
                 $headers = [
-                    'Authorization:key=' . $secret_key,
+                    'Authorization:key=' . base64_decode(config('constants.google_fcm_value'),config('constants.google_fcm_salt')),
                     'Content-Type: application/json',
                 ];
 
@@ -109,11 +109,11 @@ function sendNotification($data)
                 ];
                 $encodedData = json_encode($rowdata);
 
-                $url = 'https://fcm.googleapis.com/fcm/send';
+                // $url = 'https://fcm.googleapis.com/fcm/send';
 
                 $ch = curl_init();
 
-                curl_setopt($ch, CURLOPT_URL, $url);
+                curl_setopt($ch, CURLOPT_URL, 'https://fcm.googleapis.com/fcm/send');
                 curl_setopt($ch, CURLOPT_POST, true);
                 curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
                 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);

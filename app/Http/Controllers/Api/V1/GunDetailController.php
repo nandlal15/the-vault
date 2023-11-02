@@ -573,7 +573,7 @@ class GunDetailController extends Controller
                         $firearm_history->transfer_date = date('Y-m-d');
                         $firearm_history->save();                           
 
-                        $message = 'firearm transfer by' . JWTAuth::parseToken()->authenticate()->user_name;                        
+                        $message = 'firearm transfer by' . ' ' . JWTAuth::parseToken()->authenticate()->user_name;                        
 
                       // notification content store  
                         Notification::create([                    
@@ -586,7 +586,7 @@ class GunDetailController extends Controller
                         ]);
                         
                         $transfer = User::where('email', $request->transfer_email)->where('status', 1)->where('deleted_at', 0)->pluck('id');
-                      
+                    //   dd($transfer);
                         
                         $value =[
                             'user_id'=>$user_id,

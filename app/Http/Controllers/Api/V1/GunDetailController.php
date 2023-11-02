@@ -795,7 +795,6 @@ class GunDetailController extends Controller
 
     }
     /** firearm filter function end */
-
    
     /** lookup value function start*/
     public function lookupValue()
@@ -1121,7 +1120,7 @@ class GunDetailController extends Controller
             ]);
         }
     }
-    /** firearm export function end */
+    /** accessory export data function end */
 
 
     

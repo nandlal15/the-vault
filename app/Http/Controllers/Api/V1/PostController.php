@@ -395,42 +395,7 @@ class PostController extends Controller
             ]);
         }
     }
-    /**edit post function end */
-
-
-    /** post search function start*/
-    public function postSearch(Request $request)
-    {
-        try {
-            $validator = Validator::make($request->all(), [
-                'post_search' => 'required',
-                // 'post_type' => 'required',
-            ]);
-            if ($validator->fails()) {
-                return response()->json([
-                    'status' => false,
-                    'message' => $validator->errors()->first(),
-                    'data' => (object) [],
-                ]);
-            }
-            $post_search = Post::where('post_title', $request->post_search)->where('status', 1)->with('user', 'post_images')->where('deleted_at', 0)->get();
-            // dd($post_search);          
-            
-            return response()->json([
-                'status' => true,
-                'message' => 'search post list',
-                'data' => $post_search,
-            ]);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => false,
-                'message' => $e->getMessage(),
-                'data' => (object) []
-            ]);
-        }
-    }
-    /** post search function end*/
+    /**edit post function end */  
 
     
 

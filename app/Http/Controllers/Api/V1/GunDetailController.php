@@ -521,12 +521,10 @@ class GunDetailController extends Controller
 
             if ($validator->fails()) {
                 return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
-            }
-            
+            }            
             
             $transferUser = User::where('email', $request->transfer_email)->where('status', 1)->where('deleted_at', 0)->first();
-                       
-
+            
             if (!$transferUser && $transferUser == null && $transferUser == '') {
                 return response()->json([
                     'status' => false,
@@ -535,7 +533,6 @@ class GunDetailController extends Controller
             } else {
             
                 $user_id = JWTAuth::parseToken()->authenticate()->id;
-
                 $transfer_id = FirearmHistory::where('transfer_id', $user_id)->where('firearm_id', $request->firearm_id)->first();            
             
                 if ($transfer_id) {
@@ -582,7 +579,7 @@ class GunDetailController extends Controller
                             'title' => 'firearm transfer',                    
                             'notification_type' => "firearm transfer",
                             'description' =>  $message,
-                            'data'=>$transfer_id,                            
+                            'data'=> json_encode($transfer_id),                            
                         ]);
                         
                         $transfer = User::where('email', $request->transfer_email)->where('status', 1)->where('deleted_at', 0)->pluck('id');

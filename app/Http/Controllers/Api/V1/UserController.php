@@ -341,7 +341,7 @@ class UserController extends Controller
                             $email_data['link'] .= '<p>The Verification Code Is: <b>' . $otp . '</b></p>';
                             $email_data['link'] .= '<p>Please use this for verification check.</p>';
                             $email_data['url'] = '';
-                            // Email::send('reset-password', $email_data, $request->email, "Reset Password Verification Code");
+                           // Email::send('reset-password', $email_data, $request->email, "Reset Password Verification Code");
                             return response()->json(['status' => true, 'message' => 'OTP for resetting your password has been sent to your mail. Check your inbox.', 'data' => $data]);
                         }
                     }

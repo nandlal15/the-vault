@@ -532,8 +532,8 @@ class GunDetailController extends Controller
                 ]);
             } else {
             
-                $user_id = JWTAuth::parseToken()->authenticate()->id;
-                $transfer_id = FirearmHistory::where('transfer_id', $user_id)->where('firearm_id', $request->firearm_id)->first();            
+                $user = JWTAuth::parseToken()->authenticate();
+                $transfer_id = FirearmHistory::where('transfer_id', $user->id)->where('firearm_id', $request->firearm_id)->first();            
             
                 if ($transfer_id) {
                    
@@ -544,7 +544,7 @@ class GunDetailController extends Controller
 
                 } else {
 
-                    $firearm = GunDetail::where('firearms_detail.user_id', $user_id)
+                    $firearm = GunDetail::where('firearms_detail.user_id', $user->id)
                     ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
                     ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
                     ->select(
@@ -564,7 +564,7 @@ class GunDetailController extends Controller
                         $firearm->save();
                         // create firearm history
                         $firearm_history = new FirearmHistory();
-                        $firearm_history->user_id = $user_id;
+                        $firearm_history->user_id = $user->id;
                         $firearm_history->transfer_id = $transferUser->id;
                         $firearm_history->firearm_id = $request->firearm_id ? $request->firearm_id : 0;
                         $firearm_history->transfer_date = date('Y-m-d');
@@ -574,7 +574,7 @@ class GunDetailController extends Controller
 
                       // notification content store  
                         Notification::create([                    
-                            'user_id'=>$user_id,
+                            'user_id'=>$user->id,
                             'receiver_id' => $transferUser->id,
                             'title' => 'firearm transfer',                    
                             'notification_type' => "firearm transfer",
@@ -582,11 +582,12 @@ class GunDetailController extends Controller
                             'data'=> json_encode($firearm),                            
                         ]);
                         
+                        $firearm->transferer_name = $user;
                         $transfer = User::where('email', $request->transfer_email)->where('status', 1)->where('deleted_at', 0)->pluck('id');
                     //   dd($transfer);
                       
                         $value =[
-                            'user_id'=>$user_id,
+                            'user_id'=>$user->id,
                             'receiver_id'=>$transfer,   
                             'notification_type'=>'firearm transfer',
                             'title'=>'firearm transfer',

@@ -584,6 +584,7 @@ class GunDetailController extends Controller
                             'description' =>  $message,
                             'data'=>$transfer_id,                            
                         ]);
+                        
                         $transfer = User::where('email', $request->transfer_email)->where('status', 1)->where('deleted_at', 0)->pluck('id');
                       
                         

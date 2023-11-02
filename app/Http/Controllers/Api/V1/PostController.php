@@ -9,6 +9,7 @@ use App\Models\PostImage;
 use App\Models\Report;
 use App\Models\Notification;
 use App\Models\User;
+use App\Models\ApiLog;
 use Validator;
 use JWTAuth;
 
@@ -312,7 +313,7 @@ class PostController extends Controller
                     'data' => (object) [],
                 ]);
             }
-            $user_id = JWTAuth::toUser(JWTAuth::getToken())->id;            
+            $user_id = JWTAuth::parseToken()->authenticate()->id;            
             $post = Post::where('id', $request->post_id)->with('post_images','user')->first();
             $post_user_id = $post->user_id;        
             $report = Report::where('post_id',  $request->post_id)->where('user_id', $user_id)->first();
@@ -338,19 +339,7 @@ class PostController extends Controller
                     'data'=>$post,
                     'report_post_id'=>$request->post_id,
                 ]);
-
-                // $post_user_id = $post->pluck('user_id')->toArray();
-                // $value =[
-                //     'user_id'=>$user_id,
-                //     'receiver_id'=>$post_user_id,   
-                //     'notification_type'=>'post-report',
-                //     'message'=>$request->description,
-                //     'title'=>$request->title,
-                //     'data'=> $post
-                // ];               
-              
-                // //notification send 
-                // sendNotification($value);
+               
            
                 return response()->json([
                     'status' => true, 

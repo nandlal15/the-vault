@@ -579,19 +579,19 @@ class GunDetailController extends Controller
                             'title' => 'firearm transfer',                    
                             'notification_type' => "firearm transfer",
                             'description' =>  $message,
-                            'data'=> json_encode($transfer_id),                            
+                            'data'=> json_encode($firearm),                            
                         ]);
                         
                         $transfer = User::where('email', $request->transfer_email)->where('status', 1)->where('deleted_at', 0)->pluck('id');
                     //   dd($transfer);
-                        
+                      
                         $value =[
                             'user_id'=>$user_id,
                             'receiver_id'=>$transfer,   
                             'notification_type'=>'firearm transfer',
                             'title'=>'firearm transfer',
                             'message'=>$message,
-                            'data'=> $transfer_id
+                            'data'=> $firearm
                         ];  
 
                        // send notification

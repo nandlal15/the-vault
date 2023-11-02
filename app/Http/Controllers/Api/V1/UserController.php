@@ -13,6 +13,7 @@ use App\Models\UserOtp;
 use App\Models\Post;
 use App\Lib\Uploader;
 use App\Models\User;
+use App\Models\Notification;
 use App\Lib\Email;
 use Validator;
 use JWTAuth;
@@ -783,6 +784,7 @@ class UserController extends Controller
         try {
 
             $user = JWTAuth::parseToken()->authenticate();
+            $user->notification_count = Notification::where('receiver_id',$user->id)->where('is_read',0)->count();
 
             if (!$user) {
                 return response()->json(['status' => false, 'message' => 'User not found.', 'data' => (object) []]);
@@ -948,10 +950,41 @@ class UserController extends Controller
     }
     /** user notification status function end */
 
-   
+    /** get notification function start */
+    public function getNotification(Request $request)
+    {
+        try {
 
-    
+            $userId = JWTAuth::parseToken()->authenticate()->id;
+            Notification::where('receiver_id', $userId)->update(['is_read' => '1']);
+            $user_notifications = Notification::where('receiver_id', $userId)->orderBy('id', 'DESC')->paginate();
 
+            if (!$user_notifications && $user_notifications == ''&& $user_notifications == null) {
+
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Notification not found.',
+                    'data' => [],
+                ]);
+            }
+
+
+            return response()->json([
+                'status' => true,
+                'message' => 'notification list.',
+                'data' => $user_notifications
+
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                "status" => false,
+                "message" => $e->getMessage(),
+                "data" => []
+            ]);
+        }
+    }
+    /** get notification function end */
 
 
 }

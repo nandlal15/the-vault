@@ -55,6 +55,7 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
     Route::post('delete-account', [UserController::class, 'deleteAccount']);
     Route::post('two-factor-authenticate', [UserController::class, 'updateTwoFactorStatus']);
     Route::post('notification-status', [UserController::class, 'updateNotificationStatus']);
+    Route::post('notification-list', [UserController::class, 'getNotification']);
     
     
     //delete request

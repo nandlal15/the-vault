@@ -156,7 +156,7 @@ class MenufracturerController extends Controller
                     $menufracturer = Menufracturer::find($id);
                     $menufracturer->menufracturer_name = $request->makers_name;
                     $menufracturer->save();
-                    dd($menufracturer);
+                  
 
                     if ($menufracturer) {
                         return ['status' => 'true', 'message' => __("Manufacturer updated successfully.")];

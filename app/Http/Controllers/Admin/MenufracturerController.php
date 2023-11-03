@@ -129,40 +129,7 @@ class MenufracturerController extends Controller
     /** gun category edit function end */
 
     /** gun category update function start*/
-    // public function update(Request $request, $id)
-    // {
-    //     try {
-            
-    //         $validator = Validator::make($request->all(), [               
-    //             'gun_category_name' => 'required|max:100|min:5',
-               
-    //         ]);
    
-    //         if ($validator->fails()) {
-    //             foreach ($validator->messages()->getMessages() as $field_name => $messages) {
-    //                 if (!isset($firstError))
-    //                     $firstError = $messages[0];
-    //                 $error[$field_name] = $messages[0];
-    //             }
-    //             return response()->json(array(
-    //                 'errors' => $validator->messages()
-    //             ), 422);
-    //         } else {
-    //             // dd($request->all());
-    //             $category = GunCategory::find($id);
-    //             if($category && $category != "" && $category != null){
-    //                 $category->gun_category_name = $request->gun_category_name;
-    //                 $category->save();
-
-    //                 dd($category);
-    //                 return redirect()->back()->with(['status' => 'true', 'message' => __("User data updated successfully.")]);
-    //             }        
-
-    //         }
-    //     } catch (\Exception $e) {
-    //         return ['status' => 'false', 'message' => $e->getMessage()];
-    //     }
-    // }
     public function update(Request $request, $id)
     {
         try {
@@ -206,9 +173,10 @@ class MenufracturerController extends Controller
     /** gun category delete function start*/
     public function destroy(Request $request, $id){
         $gun_category = Menufracturer::find($id);
-        $gun_category->delete();
+        $gun_category->deleted_at= 1;
+        $gun_category->save();
         // Session::
-        return redirect()->back()->with('success_msg', "Menufracturer deleted successfully.");
+        return redirect()->back()->with('success_msg', "manufacturer deleted successfully.");
     }
     /** gun category delete function end*/
 

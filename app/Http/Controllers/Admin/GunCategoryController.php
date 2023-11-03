@@ -176,8 +176,10 @@ class GunCategoryController extends Controller
         try{
 
             $gun_category = GunCategory::find($id);
-            $gun_category->delete();      
-            return redirect()->back()->with('success_msg', "Category deleted successfully.");
+            $gun_category->deleted_at = 1; 
+            $gun_category->save(); 
+
+            return redirect()->back()->with('success_msg', "category deleted successfully.");
         } catch(\Exception $e){
             return [
                 'status' => 'false', 

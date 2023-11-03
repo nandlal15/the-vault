@@ -24,7 +24,7 @@ class GunCategoryController extends Controller
         ];
         //dd($request);
         if ($request->ajax()) {
-            $data = GunCategory::latest()->get();
+            $data = GunCategory::latest()->where('deleted_at',0)->where('status',1)->get();
             
             $table = DataTables::of($data)
 

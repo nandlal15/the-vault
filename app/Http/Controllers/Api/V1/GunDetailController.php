@@ -30,7 +30,7 @@ class GunDetailController extends Controller
     public function getCategory()
     {
         try {
-            $category = GunCategory::where('status', '1')->get();
+            $category = GunCategory::where('status', '1')->where('deleted_at',0)->get();
             return response()->json([
                 'status' => true,
                 'message' => "category list.",
@@ -51,7 +51,7 @@ class GunDetailController extends Controller
     public function getMenufracturer()
     {
         try {
-            $category = Menufracturer::where('status', '1')->get();
+            $category = Menufracturer::where('status', '1')->where('deleted_at',0)->get();
             return response()->json([
                 'status' => true,
                 'message' => "manufacturer list.",

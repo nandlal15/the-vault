@@ -21,20 +21,25 @@ class FirearmExport implements FromCollection ,WithHeadings
     public function collection()
     {
         // dd($this->id);
-        $firearm_export = GunDetail::where('firearms_detail.id', $this->id)->where('firearms_detail.deleted_at',0)
-        ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
-        ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
+        $firearm_export =  GunDetail::where('firearms_detail.id', $this->id)
+        ->where('firearms_detail.deleted_at', 0)
         ->with('firearm_images','firearm_accessories','firearm_accessories.accessories_images','firearm_accessories.accessories_menufracturers','user')
-        
-        ->select('firearms_detail.id','firearms_detail.user_id','firearms_detail.firearm_name','firearms_detail.firearm_category_id','firearms_detail.model_name','firearms_detail.serial_number','firearms_detail.manufacturer_id','firearms_detail.firearm_condition','firearms_detail.firearm_market_value','firearms_detail.firearm_cost')  
+        ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')   
+        ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
+        ->select(
+            'firearm_categories.category_name',
+            'firearm_menufracturers.manufacturer_name',
+            'firearms_detail.*',
+        )        
         ->first();
+
+
+       
 
         $baseURL= env('APP_URL');
         $image = $firearm_export->firearm_images->pluck('image')->map(function ($imagePath) use ($baseURL) {
             return $baseURL . $imagePath;
-        })->implode(',');
-
-       
+        })->implode(',');       
 
 
         $firearm_accessory =[];
@@ -52,7 +57,7 @@ class FirearmExport implements FromCollection ,WithHeadings
                 return $baseURL . $imagePath;
             })->implode(',');       
           
-            // dd($accessories->accessories_images);
+            dd($firearm_export->manufacturer_name);
             
         }
       
@@ -63,7 +68,7 @@ class FirearmExport implements FromCollection ,WithHeadings
             'Category Name' => $firearm_export->category_name,
             'Model' => $firearm_export->model_name, 
             'Serial Number' => $firearm_export->serial_number, 
-            'Manufacturer Name' => $firearm_export->manufacturer_name,
+            'Manufacturer Name' => $firearm_export->manufacturer_name,  
             'Condition' => $firearm_export->firearm_condition,
             'Market Value' => $firearm_export->firearm_market_value,
             'Cost' => $firearm_export->	firearm_cost,

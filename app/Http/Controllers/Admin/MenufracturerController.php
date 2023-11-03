@@ -24,7 +24,7 @@ class MenufracturerController extends Controller
         ];
         //dd($request);
         if ($request->ajax()) {
-            $data = Menufracturer::latest()->where('deleted_at',0)->where('status',0)->get();
+            $data = Menufracturer::latest()->where('deleted_at',0)->where('status',1)->get();
             
             $table = DataTables::of($data)
 

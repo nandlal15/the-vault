@@ -58,7 +58,7 @@ class FirearmExport implements FromCollection ,WithHeadings
             'id'=>$firearm_export->id,
             'User Id' => $firearm_export->user->user_name,
             'Firearm Name' => $firearm_export->firearm_name,
-            'Category Name' => $firearm_export->category_name,
+            'Category Name' => $firearm_export->firearm_categories->category_name,
             'Model' => $firearm_export->model_name, 
             'Serial Number' => $firearm_export->serial_number, 
             'Manufacturer Name' => $firearm_export->manufacturer_name,

@@ -32,7 +32,7 @@
                           
 
                             <button type="submit" class="btn btn-primary mr-2">Submit</button>
-                            <a href="#"><button type="button"
+                            <a href="{{ url('admin/category-list') }}"><button type="button"
                                     class="btn btn-light">Cancel</button></a>
                         </form>
                     </div>

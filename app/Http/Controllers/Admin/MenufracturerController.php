@@ -18,7 +18,7 @@ class MenufracturerController extends Controller
     public function makersList(Request $request)
     {
 
-        $title = "Menufracturer List";
+        $title = "Manufacturer List";
         $breadcrumbs = [
             ['name' => $title, 'relation' => 'Current', 'url' => '']
         ];
@@ -52,8 +52,11 @@ class MenufracturerController extends Controller
 
     /** create function start*/
      public function create(Request $request) {
-        
-        return view('admin.menufracturer.create');
+        $title = "Manufacturer Create";
+        $breadcrumbs = [
+            ['name' => $title, 'relation' => 'Current', 'url' => '']
+        ];
+        return view('admin.menufracturer.create',compact('title', 'breadcrumbs'));
     }
     /** create function start*/
 
@@ -81,7 +84,7 @@ class MenufracturerController extends Controller
                 $firearmMenufracturer->save();        
                 return json_encode([
                     'status' => true, 
-                    'message' => __("Firearm Menufracturer add successfully.")
+                    'message' => __("Firearm Manufacturer add successfully.")
                 ]);
        
             }       
@@ -107,23 +110,23 @@ class MenufracturerController extends Controller
         $row->status = $row->status == 1 ? 0 : 1;
         $row->save();
 
-        return response()->json(['success' => 'Menufracturer status update successfully.', 'val' => $row->status]);
+        return response()->json(['success' => 'Manufacturer status update successfully.', 'val' => $row->status]);
     }
     /** gun category status update function start*/
 
     /** gun category edit function start */
     public function edit($id)
     {
-        $title = "Edit Menufracturer";
+        $title = "Edit Manufacturer";
         $breadcrumbs = [
-            ['name' => 'Edit Menufracturer', 'relation' => 'Current', 'url' => '']
+            ['name' => 'Edit Manufacturer', 'relation' => 'Current', 'url' => '']
         ];
 
         $menufracturer = Menufracturer::find($id);
         if ($menufracturer) {
             return view('admin/menufracturer/edit', compact('title', 'breadcrumbs', 'menufracturer'));
         } else {
-            return redirect('admin/menufracturer-list')->with('error_msg', "menufracturer does not exist.");
+            return redirect('admin/menufracturer-list')->with('error_msg', "manufacturer does not exist.");
         }
     }
     /** gun category edit function end */
@@ -156,7 +159,7 @@ class MenufracturerController extends Controller
                     dd($menufracturer);
 
                     if ($menufracturer) {
-                        return ['status' => 'true', 'message' => __("Menufracturer updated successfully.")];
+                        return ['status' => 'true', 'message' => __("Manufacturer updated successfully.")];
                         
                     } else {
                         return ['status' => 'true', 'message' => __("Something went wrong, Please try again!")];

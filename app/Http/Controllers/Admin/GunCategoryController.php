@@ -53,8 +53,11 @@ class GunCategoryController extends Controller
 
     /** create function start*/
      public function create(Request $request) {
-        
-        return view('admin.category.create');
+        $title = "Category Create";
+        $breadcrumbs = [
+            ['name' => $title, 'relation' => 'Current', 'url' => '']
+        ];
+        return view('admin.category.create', compact('title', 'breadcrumbs'));
     }
     /** create function end*/
     

@@ -29,22 +29,26 @@
                             <textarea type="text" class="form-control" id="post_desc" placeholder="Post Description"
                                 name="post_desc">{{ $post->post_description}}</textarea>
                         </div>
-                        <?php
-
-                            $posts = json_decode($post->url);                   
-                          
-                            
-                            foreach($posts as $post){
-                                ?>
-                                <div class="form-group" style="margin-bottom:5px" id="url">
-                                    <label for="post_url">url</label>
-                                    <input type="text" class="form-control mt" id="post_url" placeholder="http://www.google.com"
-                                        name="post_url[]" value="{{$post}}"> 
-                                </div>
+                        <div class="form-group" style="margin-bottom:5px" id="url">
+                            <label for="post_url">url</label>
                             <?php
-                            } 
-                        ?>
 
+                                $posts = json_decode($post->url);                   
+                            
+                                
+                                foreach($posts as $post){
+                                    ?>
+                                    
+                                    <input type="text" class="form-control mb-2" id="post_url" placeholder="http://www.google.com"
+                                        name="post_url[]" value="{{$post}}"> 
+                                <?php
+                                } 
+                            ?>
+                            <!-- <div>
+                                <a href="" class="btn btn-primary mr-2" style="font-size:30px; margin-bottom:30px; padding:4px 12px"
+                                id="new_url">&#43</a>
+                            </div> -->
+                        </div>
 
 
                         <button type="submit" class="btn btn-primary mr-2">Submit</button>

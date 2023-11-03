@@ -59,7 +59,7 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
     
     
     //delete request
-   // Route::post('delete-request', [UserController::class, 'deleteRequest']);
+//    Route::post('delete-request', [UserController::class, 'deleteRequest']);
 
    // M3 API's sss
    // User post

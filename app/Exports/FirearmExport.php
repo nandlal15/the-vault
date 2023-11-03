@@ -22,9 +22,7 @@ class FirearmExport implements FromCollection ,WithHeadings
     {
         // dd($this->id);
         $firearm_export = GunDetail::where('firearms_detail.id', $this->id)->where('firearms_detail.deleted_at',0)
-        ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
-        ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
-        ->with('firearm_images','firearm_accessories','firearm_accessories.accessories_images','firearm_accessories.accessories_menufracturers','user')
+        ->with('firearm_categories','firearm_manufacturers','firearm_images','firearm_accessories','firearm_accessories.accessories_images','firearm_accessories.accessories_menufracturers','user')
         
         ->select('firearms_detail.id','firearms_detail.user_id','firearms_detail.firearm_name','firearms_detail.firearm_category_id','firearms_detail.model_name','firearms_detail.serial_number','firearms_detail.manufacturer_id','firearms_detail.firearm_condition','firearms_detail.firearm_market_value','firearms_detail.firearm_cost')  
         ->first();

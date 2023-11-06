@@ -843,8 +843,8 @@ class GunDetailController extends Controller
 
                        $api_log = new ApiLog();
                        $api_log->user_id = $userId;
-                       $api_log->uri = "firearm-user_id-request";
-                       $api_log->request = $userId;
+                       $api_log->uri = "firearm request";
+                       $api_log->request = $request->all();
                        $api_log->save();        
 
                 $gun_details =GunDetail::where('firearms_detail.user_id', $userId)->where('firearms_detail.id', $request->firearm_id)->first();
@@ -863,11 +863,11 @@ class GunDetailController extends Controller
                     $gun_details->firearm_cost =  $request->firearm_cost;
                     $gun_details->save();
 
-                       $api_log = new ApiLog();
-                       $api_log->user_id = $userId;
-                       $api_log->uri = "firearm-edit-request";
-                       $api_log->request = $gun_details;
-                       $api_log->save();        
+                    //    $api_log = new ApiLog();
+                    //    $api_log->user_id = $userId;
+                    //    $api_log->uri = "firearm-edit-request";
+                    //    $api_log->request = $gun_details;
+                    //    $api_log->save();        
 
                     if ($request->hasFile('images')) {
 

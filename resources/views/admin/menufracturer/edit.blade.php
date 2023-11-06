@@ -31,8 +31,6 @@
                                 id="makers_name" placeholder="Manufacturer Name" name="makers_name">
                         </div>
 
-
-
                         <button type="submit" class="btn btn-primary mr-2">Submit</button>
                         <a href="{{ url('admin/menufracturer-list') }}"><button type="button"
                                 class="btn btn-light">Cancel</button></a>

@@ -25,11 +25,10 @@
                         class="forms-sample" accept-charset="UTF-8" id="menufractureform" enctype="multipart/form-data">
                         @csrf
                         <div class="form-group">
-                            <label for="makers_name">Menufracturer</label>
+                            <label for="makers_name">Manufsacturer</label>
                             <input type="text" class="form-control"
                                 value="{{ old('menufracturer_name') ?? $menufracturer->menufracturer_name }}"
-                                id="makers_name" placeholder="
-                                Menufracturer Name" name="makers_name">
+                                id="makers_name" placeholder="Manufacturer Name" name="makers_name">
                         </div>
 
 

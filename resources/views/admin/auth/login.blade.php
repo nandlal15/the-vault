@@ -115,7 +115,7 @@
                                         <span id="span-password-eye">
                                             <i class="mdi mdi-eye-off text-primary password-eye-icon"></i>
                                         </span>
-                                    </div>
+                                    </div>  
                                 </div>
                                 <div class="my-2 d-flex justify-content-between align-items-center">
                                     <div class="form-check">

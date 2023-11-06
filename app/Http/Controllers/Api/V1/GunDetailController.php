@@ -489,9 +489,12 @@ class GunDetailController extends Controller
             }
             $firearm_value[] = [
                 'user_id' => $user_id,
-                'total_market_value' => $total_value,
-                'total_cost' => $total_cost,
+                // 'total_market_value' => $total_value,
+                // 'total_cost' => $total_cost,
+                'total_market_value' => $this->nice_number($total_value),
+                'total_cost' =>$this->nice_number($total_cost),
             ];
+            // dd($firearm_value);
 
             return response()->json([
                 'status' => true,
@@ -506,6 +509,22 @@ class GunDetailController extends Controller
                 'data' => []
             ]);
         }
+    }
+
+     function nice_number($n) {
+        // first strip any formatting;
+        $n = (0+str_replace(",", "", $n));
+
+        // is this a number?
+        if (!is_numeric($n)) return false;
+
+        // now filter it;
+        if ($n > 1000000000000) return round(($n/1000000000000), 2).'T';
+        elseif ($n > 1000000000) return round(($n/1000000000), 2).'B';
+        elseif ($n > 1000000) return round(($n/1000000), 2).'M';
+        elseif ($n > 1000) return round(($n/1000), 2).'K';
+
+        return number_format($n);
     }
     /** count user cost and value function end */
 

@@ -9,6 +9,6 @@ class Menufracturer extends Model
 {
   protected $table = 'firearm_menufracturers';
   protected $fillable = [
-    'menufracturer_name',
+    'menufracturer_name','deleted_at'
   ];
 }

@@ -9,5 +9,5 @@ class GunCategory extends Model
 {
     use HasFactory;
     protected $table ='firearm_categories';
-    protected $fillable = ['category_name'];
+    protected $fillable = ['category_name','deleted_at'];
 }

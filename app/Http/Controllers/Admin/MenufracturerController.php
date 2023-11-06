@@ -17,14 +17,14 @@ class MenufracturerController extends Controller
     /**gun category list function start*/
     public function makersList(Request $request)
     {
-
         $title = "Manufacturer List";
         $breadcrumbs = [
             ['name' => $title, 'relation' => 'Current', 'url' => '']
         ];
         //dd($request);
         if ($request->ajax()) {
-            $data = Menufracturer::latest()->where('deleted_at',0)->where('status',1)->get();
+            $data = Menufracturer::latest()->where('firearm_menufracturers.deleted_at', 0)->where('status',1)->get();
+            // dd($data);
             
             $table = DataTables::of($data)
 

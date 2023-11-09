@@ -107,7 +107,7 @@ class PostController extends Controller
                 'post_title.required'=>'please enter your post title.',
                 'post_type.required'=>'please enter your post type.',
                 'post_desc.required'=>'please enter your post description.',
-                'post_url.*.required'=>'please enter your post url.',
+               
             ];     
             $validator = Validator::make($request->all(), [
                 'post_title' => 'required',

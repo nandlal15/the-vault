@@ -100,21 +100,29 @@ class PostController extends Controller
     /** Category Store function Start */
     public function store(Request $request)
     {
-        try {              
 
+        // dd("sdsdsdsd");
+        try { 
+            $message = [
+                'post_title.required'=>'please enter your post title.',
+                'post_type.required'=>'please enter your post type.',
+                'post_desc.required'=>'please enter your post description.',
+                'post_url.*.required'=>'please enter your post url.',
+            ];     
             $validator = Validator::make($request->all(), [
                 'post_title' => 'required',
                 'post_type' => 'required|in:news,rebate,News,Rebate',
-                'post_desc' =>  $request->post_desc == 'news' ? 'required|string|max:500' : '',
+                'post_desc' =>  $request->post_type == 'news' ? 'required|string|max:500' : '',
                 'post_url.*' => $request->post_type == 'news' ? '' : 'required',
                 'post_image'=> 'nullable',
 
-            ]);
-
+            ],$message);
+            
             if ($validator->fails()) {
-                $errors = $validator->errors();
-                return back()->withErrors($errors)->withInput();
+                // dd("if");
+                return response()->json(['status' => false , 'error' => $validator->messages()], 200);
             } else {
+        // dd("else");
                
                 $admin_post = new Post();
                 $admin_post->user_type = 'admin';
@@ -143,11 +151,14 @@ class PostController extends Controller
 
                 $admin_post['$post_images'] = PostImage::latest()->get();
 
-                return json_encode([
-                    'status' => true, 
-                    'message' => __("Firearm Category add successfully."),
-                    'data'=> $admin_post
-                ]);
+                // return json_encode([
+                //     'status' => true, 
+                //     'success' => __("Firearm Category add successfully."),
+                //     'data'=> $admin_post
+                // ]);
+
+                return response()->json(['status'=>true ,'message'=>'Firearm Category add successfully.']);   
+
 
             }
 

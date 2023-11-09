@@ -24,7 +24,7 @@
         <!-- inject:css -->
         <link rel="stylesheet" href="{{ asset('assets/common/css/style.css') }}">
         <!-- endinject -->
-        <link rel="shortcut icon" href="{{ asset('assets/common/images/logo.png') }}" />
+        <link rel="shortcut icon" href="{{ asset('assets/common/images/android-chrome-512x512.png') }}" />
     <style>
         .text-primary {
              color: #001a14 !important;

@@ -130,7 +130,17 @@ class InAppController extends Controller
                     $payment->receipt = $request->receipt;
                 }
                 $payment->save();
-                User::whereId($user_id)->update(['is_premium' => '1', 'subscription_plan_id' => $plan->plan_id]);
+                $count = '';
+                if($request->plan_id == 'upgradevaultplanapp'){
+                    $count = 25;
+                }
+                if($request->plan_id == 'largevaultplanapp'){
+                    $count = 75;                    
+                }
+                if($request->plan_id == 'unlimitedvaultplanapp'){
+                    $count =null;                    
+                }             
+                User::whereId($user_id)->update(['is_premium' => '1', 'subscription_plan_id' => $plan->plan_id, 'firearm_count'=>$count]);
     
                 return response()->json([
                     'status' => true,
@@ -151,10 +161,10 @@ class InAppController extends Controller
     {
         $rules = [
             'receipt' => 'required',
-            // 'platform' => 'required|String|in:ANDROID,IOS',
+            'platform' => 'required|String|in:ANDROID,IOS',
             // 'plan_id' => 'required',
             // 'start_date' => 'required',
-            // 'amount' => 'required'
+            'amount' => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -174,7 +184,7 @@ class InAppController extends Controller
                 $payment = new SubscriptionPayment;
                 $payment->user_id = $user_id;
             }
-            $plan = SubscriptionPlan::where('plan_id', $request->plan_id)->first();
+            $plan = SubscriptionPlan::where('plan_id', $res['data']['product_id'])->first();
 
             $start_date = date('Y/m/d h:i:s', $request->start_date / 1000);
 
@@ -190,7 +200,18 @@ class InAppController extends Controller
                 $payment->receipt = $request->receipt;
             }
             $payment->save();
-            User::whereId($user_id)->update(['is_premium' => '1', 'plan_id' => $plan->id]);
+            $count = '';
+            if( $res['data']['product_id'] == 'upgradevaultplanapp'){
+                $count = 25;
+            }
+            if( $res['data']['product_id'] == 'largevaultplanapp'){
+                $count = 75;                    
+            }
+            if( $res['data']['product_id'] == 'unlimitedvaultplanapp'){
+                $count = null;                    
+            }             
+
+            User::whereId($user_id)->update(['is_premium' => '1', 'subscription_plan_id' => $res['data']['product_id'],'firearm_count'=>$count]);
 
             $this->response['status'] = true;
             $this->response['message'] = "Plan successfully restored";
@@ -260,11 +281,16 @@ class InAppController extends Controller
                 $decodeResponse = json_decode($encodedResponse, TRUE);
                 $applestatus1 = $decodeResponse['status'];
             }
+            // dd($applestatus1);
 
-            if ($applestatus1 == 21002) {
+            if ($applestatus1 == 21002 ) {
                 // throw new \Exception('Invalid receipt code 21002');
                 return  $data = ['status' => false, 'message' => 'Receipt is not valid.', 'data' => []];
-            } else {
+            } 
+            elseif($applestatus1 == 21003){
+                return  $data = ['status' => false, 'message' => 'Receipt is incompleted.', 'data' => []];
+
+            }else {
 
                 $plan_status['status'] = true;
 

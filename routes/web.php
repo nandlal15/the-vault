@@ -40,7 +40,7 @@ Route::get('/', function () {
 //Auth::routes();
 Route::get('page/{slug}', [CustomPageViewController::class,'showPages'])->name('show-custom-page');
 
-//Support page route
+ /*****************************Support Page Management****************************/
 Route::get('/support', [CustomPageViewController::class,'support']);
 Route::post('submit-support-form', [CustomPageViewController::class, 'submitSupportForm'])->name('submit_support-form');
 
@@ -133,16 +133,22 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
     
 
 
-    /*************************Subscription Mangement*************************/
+    /*************************Subscription Mangement****************************/
     Route::any('subscription-plan',[SubscriptionController::class,'index'])->name('subscription.plan'); 
     Route::any('subscription/edit/{id?}',[SubscriptionController::class,'editSubscriptionPlan'])->name('admin.edit'); 
     Route::any('subscription-update',[SubscriptionController::class,'updateSubscriptionPlan'])->name('update-subscription');
     Route::any('/subscription/status', [SubscriptionController::class, 'status'])->name('admin.subscription.status');
 
+    /**************************Delete Request Mangement**************************/
+    Route::any('/delete-request-list', [UserController::class, 'deleteRequestslist'])->name('deleteRequests');
+    Route::any('/delete-user-account', [UserController::class, 'deleteUserAccount'])->name('deleteUserAccount');
 
-
-
-
+    /**************************Delete Request Page Route**************************/ 
+    Route::any('/delete-request-form', [UserController::class, 'deleteFormRequests'])->name('submitDeleteRequest');
+    Route::any('/submit-delete-request', [UserController::class, 'submitDeleteRequest'])->name('submitDeleteRequest');
+ 
+    // Route::get('/support', [CustomPageViewController::class,'support']);
+    // Route::post('submit-support-form', [CustomPageViewController::class, 'submitSupportForm'])->name('submit_support-form');
     
 
 

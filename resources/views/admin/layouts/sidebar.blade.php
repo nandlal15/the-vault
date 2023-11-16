@@ -103,6 +103,14 @@ $controller = preg_replace('/.*\\\/', '', $controller);
                 <span class="menu-title">Subscription</span>
             </a>
         </li> 
+
+        @php $active = $controller == 'UserController' && in_array($action, ['deleteRequests']) ? 'active selected' : ''; @endphp
+        <li class="nav-item {{ $active }}">
+            <a class="nav-link" href="{{ route('deleteRequests') }}">
+                <i class="icon-book menu-icon"></i>
+                <span class="menu-title">User Delete Requests</span>
+            </a>
+        </li>
        
 
     </ul>

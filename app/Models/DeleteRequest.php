@@ -11,4 +11,5 @@ class DeleteRequest extends Model
     protected $fillable = [
         'user_id','email','reason','created_at','updated_at'
     ];
+    protected $table = 'delete_requests';
 }

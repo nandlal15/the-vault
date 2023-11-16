@@ -251,11 +251,8 @@ class UserController extends Controller
     public function deleteUserAccount(Request $request)
     {
         try{
-       
-
-       $id = $request->id;
-       $uid = $request->uid;
-
+            $id = $request->id;
+            $uid = $request->uid;
            //dd($uid);
             User::whereId($id)->delete();
             DeleteRequest::whereId($uid)->delete();

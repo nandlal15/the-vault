@@ -503,7 +503,6 @@ class GunDetailController extends Controller
             ]);
         }
     }
-
      function nice_number($n) {
         // first strip any formatting;
         $n = (0+str_replace(",", "", $n));

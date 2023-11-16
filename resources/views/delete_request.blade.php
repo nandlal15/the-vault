@@ -93,7 +93,7 @@
                 </form>
             </div>
             <div class="box-two">
-                <img class="supportImage" src="{{ asset('public/uploads/support.png') }}" />
+                <img class="supportImage" src="{{ asset('uploads/support_bg.png') }}" />
             </div>
         </div>
 

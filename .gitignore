@@ -15,5 +15,8 @@ yarn-error.log
 /config/constants.php
 .htaccess
 .gitlab-ci.yml
+/public/inapp_android.json
+/public/storage
+/storage/*.key
 
 

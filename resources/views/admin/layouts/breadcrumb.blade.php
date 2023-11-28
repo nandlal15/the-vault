@@ -33,7 +33,7 @@
 }
 .alert {
   padding: 20px;
-  background-color:#04AA6D;
+  background-color:#455251;
   color: white;
   opacity: 1;
   transition: opacity 0.6s;

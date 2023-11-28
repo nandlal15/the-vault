@@ -63,8 +63,7 @@ class GunCategoryController extends Controller
     
 
     /** Category Store function Start */
-    public function store(Request $request){     
-     
+    public function store(Request $request){   
         try {
             
             $message = [

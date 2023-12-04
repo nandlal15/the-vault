@@ -5,11 +5,11 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
-use Validator;
 use App\Models\SubscriptionPayment;
 use App\Models\ApiLog;
 use App\Models\SubscriptionPlan;
 use App\Models\Notification;
+use Validator;
 use Config;
 use Mail;  
 use DB;
@@ -82,9 +82,12 @@ class InAppController extends Controller
         ];      
 
         $validator = Validator::make($request->all(), $rules);
-        if ($validator->fails()) {
-            $this->response['message'] = $validator->errors()->first();
-            return response()->json($this->response, $this->status_code);
+        if ($validator->fails()) {            
+            return response()->json([
+                'status'=>false,
+                'message'=>$validator->errors()->first(),
+                'data'=>(object)[]
+            ]);
         }
         $user_id = JWTAuth::parseToken()->authenticate()->id;
         // $userData = User::whereId($user_id)->first();
@@ -96,10 +99,14 @@ class InAppController extends Controller
             ]);
             // exit;
         }
-        if($this->check_transaction_id($request->transaction_id)>0){
+       if($request->transaction && $this->check_transaction_id($request->transaction_id)>0){
             $user_subscription = SubscriptionPayment::where(['user_id' => $user_id, 'transaction_id' => $request->transaction_id])->first();
             if($user_subscription){
-                return response()->json(['status' => false, 'message' => 'Transaction id is already exist.', 'data' => []]);
+                return response()->json([
+                    'status' => false, 
+                    'message' => 'Transaction id is already exist.', 
+                    'data' => (object)[]
+                ]);
             }
         }
         else{
@@ -112,7 +119,8 @@ class InAppController extends Controller
                     $payment->user_id = $user_id;
                     $payment->transaction_id = $request->transaction_id;
                 }
-                $plan = SubscriptionPlan::where('id', $request->plan_id)->first();
+                $plan = SubscriptionPlan::where('plan_id', $request->plan_id)->first();
+                // dd($plan);
     
                 $start_date = date('Y/m/d h:i:s', $request->start_date / 1000);
     
@@ -140,12 +148,12 @@ class InAppController extends Controller
                 if($request->plan_id == 'unlimitedvaultplanapp'){
                     $count =null;                    
                 }             
-                User::whereId($user_id)->update(['is_premium' => '1', 'subscription_plan_id' => $plan->plan_id, 'firearm_count'=>$count]);
+                $user = User::whereId($user_id)->update(['is_premium' => '1', 'subscription_plan_id' => $plan->plan_id, 'firearm_count'=>$count]);
     
                 return response()->json([
                     'status' => true,
                     'message'=> "Plan successfully purchased",
-                    'data'=> (object)[],
+                    'data'=> $user,
                 ]);
             } else {
                 return response()->json($res);

@@ -122,8 +122,8 @@ class InAppController extends Controller
                 $plan = SubscriptionPlan::where('plan_id', $request->plan_id)->first();
                 // dd($plan);
     
-                $start_date = date('Y/m/d h:i:s', $request->start_date / 1000);
-    
+                $start_date = date('Y/m/d h:i:s');
+                // dd($start_date);
                 $payment->platform = $request->platform;
                 $payment->transaction_id = $request->transaction_id;
                 $payment->start_date = $start_date;
@@ -148,8 +148,13 @@ class InAppController extends Controller
                 if($request->plan_id == 'unlimitedvaultplanapp'){
                     $count =null;                    
                 }             
-                $user = User::whereId($user_id)->update(['is_premium' => '1', 'subscription_plan_id' => $plan->plan_id, 'firearm_count'=>$count]);
-    
+                // $user = User::whereId($user_id)->update(['is_premium' => '1', 'subscription_plan_id' => $plan->plan_id, 'firearm_count'=>$count]);
+                $user = User::whereId($user_id)->first();
+                $user->is_premium = 1;
+                $user->subscription_plan_id = $plan->plan_id;
+                $user->firearm_count=$count;
+                $user->save();
+                
                 return response()->json([
                     'status' => true,
                     'message'=> "Plan successfully purchased",
@@ -159,8 +164,6 @@ class InAppController extends Controller
                 return response()->json($res);
             }
         }
-
-
     }
     /** Subscription purchase plan function start*/    
 
@@ -219,13 +222,18 @@ class InAppController extends Controller
                 $count = null;                    
             }             
 
-            User::whereId($user_id)->update(['is_premium' => '1', 'subscription_plan_id' => $res['data']['product_id'],'firearm_count'=>$count]);
-
-            $this->response['status'] = true;
-            $this->response['message'] = "Plan successfully restored";
-            $this->response['data'] = [];
-
-            return response()->json($this->response, $this->status_code);
+            // User::whereId($user_id)->update(['is_premium' => '1', 'subscription_plan_id' => $res['data']['product_id'],'firearm_count'=>$count]);
+            $user = User::whereId($user_id)->first();
+            $user->is_premium = 1;
+            $user->subscription_plan_id = $plan->plan_id;
+            $user->firearm_count=$count;
+            $user->save();
+            return response()->json([
+                'status' => true,
+                'message'=> "Plan successfully restored",
+                'data'=> $user,
+            ]);
+                    
         } else {
             return response()->json($res);
         }

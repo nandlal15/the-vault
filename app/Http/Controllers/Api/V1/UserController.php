@@ -57,8 +57,8 @@ class UserController extends Controller
                     $userOtp = UserOtp::where('email', '=', $req->email)->first();
                     if ($userOtp) {
 
-                        $current_time = date('Y-m-d H:i:s');
-                        $otp_expiry_time = date('Y-m-d H:i:s', strtotime($userOtp->opt_expiry));
+                        
+                        $otp_expiry = date('Y-m-d H:i:s', strtotime($userOtp->opt_expiry));
 
 
                         /*  if (strtotime($current_time) <= strtotime($otp_expiry_time)) {
@@ -99,7 +99,7 @@ class UserController extends Controller
                             'email' => $req->email,
                             'otp' => $otp
                         ];                       
-  
+                        
                           $email_subject = "Otp From ".config('app.name');
                             Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $formData) {
                                 $message->to($formData['email'], config('app.name'))->subject($email_subject);

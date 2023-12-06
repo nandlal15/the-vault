@@ -1132,9 +1132,4 @@ class GunDetailController extends Controller
     }
     /** accessory export data function end */
 
-
-    
-
-
-
 }

@@ -15,6 +15,7 @@ use App\Lib\Uploader;
 use App\Models\User;
 use App\Models\Notification;
 use App\Lib\Email;
+use Illuminate\Support\Facades\Mail;
 use Validator;
 use JWTAuth;
 use Hash;
@@ -67,29 +68,48 @@ class UserController extends Controller
 
 
                         $userOtp->update(['otp' => $otp, 'opt_expiry' => $otp_expiry]);
+                        
+                        $message = "OTP resent successfully.";
 
+                        $mail_data = [
+                          'email' => $req->email,
+                          'otp' => $otp
+                      ];                       
 
-                        $email_data['link'] = '<h2>Hello, ' . $req->email . '</h2>';
-                        $email_data['link'] .= '<h3>Welcome to My Next Vote family</h3>';
-                        $email_data['link'] .= '<p>Your verification code is <b>' . $otp . '</b> please verify your account.</p>';
+                        $email_subject = "Otp From ".config('app.name');
+                          Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $formData) {
+                              $message->to($formData['email'], config('app.name'))->subject($email_subject);
+                          });
+                        // $email_data['link'] = '<h2>Hello, ' . $req->email . '</h2>';
+                        // $email_data['link'] .= '<h3>Welcome to My Next Vote family</h3>';
+                        // $email_data['link'] .= '<p>Your verification code is <b>' . $otp . '</b> please verify your account.</p>';
 
                         // Email::send('email-verification', $email_data, $req->email, "Verify Email OTP");
 
-                        $message = "OTP resent successfully.";
+                        // $message = "OTP resent successfully.";
 
                         $formData['otp'] = $otp;
 
                         return response()->json(['status' => true, 'message' => $message, 'data' => $formData]);
                     } else {
                         UserOtp::create(['email' => $req->email, 'otp' => $otp, 'opt_expiry' => $otp_expiry]);
-
-                        $email_data['link'] = '<h2>Hello, ' . $req->email . '</h2>';
-                        $email_data['link'] .= '<h3>Welcome to My Next Vote family</h3>';
-                        $email_data['link'] .= '<p>Your verification code is <b>' . $otp . '</b> please verify your account.</p>';
+                    
+                        $message = "OTP for verification has been sent to your email. Please check your mail box.";
+                        $mail_data = [
+                            'email' => $req->email,
+                            'otp' => $otp
+                        ];                       
+  
+                          $email_subject = "Otp From ".config('app.name');
+                            Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $formData) {
+                                $message->to($formData['email'], config('app.name'))->subject($email_subject);
+                            });
+                        // $email_data['link'] = '<h2>Hello, ' . $req->email . '</h2>';
+                        // $email_data['link'] .= '<h3>Welcome to My Next Vote family</h3>';
+                        // $email_data['link'] .= '<p>Your verification code is <b>' . $otp . '</b> please verify your account.</p>';
 
                         // Email::send('email-verification', $email_data, $req->email, "Verify Email OTP");
 
-                        $message = "OTP for verification has been sent to your email. Please check your mail box.";
                         $formData['otp'] = $otp;
 
                         return response()->json(['status' => true, 'message' => $message, 'data' => $formData]);
@@ -177,7 +197,9 @@ class UserController extends Controller
 
                     $message = "Sign-up successful.";
                     return response()->json(['status' => true, 'message' => $message, 'data' => $user, 'token' => $jwtToken]);
+                    
                 } else {
+
                     $message = "Invalid OTP, please try again.";
                     return response()->json(['status' => false, 'message' => $message, 'data' => (object) []]);
                 }
@@ -292,9 +314,19 @@ class UserController extends Controller
                     return response()->json(['status' => false, 'message' => 'User does not exist.']);
                 } else {
                     if ($user->otp_verify == 0 && $user->status == 0) {
-                        return response()->json(['status' => false, 'message' => 'Your account is not verified. Please try again.', 'data' => (object) []]);
+                        return response()->json([
+                            'status' => false, 
+                            'message' => 'Your account is not verified. Please try again.', 
+                            'data' => (object) []
+                        ]);
+
                     } else if ($user->status == 0) {
-                        return response()->json(['status' => false, 'message' => 'Your account is deactivated. Please contact to adminstrator.', 'data' => (object) []]);
+                        return response()->json([
+                            'status' => false, 
+                            'message' => 'Your account is deactivated. Please contact to adminstrator.', 
+                            'data' => (object) []
+                        ]);
+
                     } else {
 
                         $otp_expiry = date('Y-m-d H:i:s', strtotime($this->otpExpiryTime));
@@ -304,9 +336,7 @@ class UserController extends Controller
                         $userOtp = UserOtp::where('email', '=', $request->email)->first();
                         if ($userOtp) {
 
-                            $current_time = date('Y-m-d H:i:s');
-                            $otp_expiry_time = date('Y-m-d H:i:s', strtotime($userOtp->opt_expiry));
-
+                            $otp_expiry = date('Y-m-d H:i:s', strtotime($userOtp->opt_expiry));
 
                             /* if (strtotime($current_time) <= strtotime($otp_expiry_time)) {
                                  $message = "You can resend OTP after 5 minute.";
@@ -317,32 +347,64 @@ class UserController extends Controller
                             $userOtp->update(['otp' => $otp, 'opt_expiry' => $otp_expiry]);
 
                             // Send Email
-                            if (!empty($user->first_name)) {
-                                $email_data['link'] = '<h2>Hello, ' . $user->first_name . '</h2>';
-                            } else {
-                                $email_data['link'] = '<h2>Hello, ' . $user->email . '</h2>';
-                            }
-                            $email_data['link'] .= '<h3>You are receiving this email because we received a password reset request for your account.</h3>';
-                            $email_data['link'] .= '<p>The Verification Code Is: <b>' . $otp . '</b></p>';
-                            $email_data['link'] .= '<p>Please use this for verification check.</p>';
-                            $email_data['url'] = '';
+                            $mail_data = [
+                                'email' => $request->email,
+                                'otp' => $otp
+                            ];                       
+      
+                              $email_subject = "Otp From ".config('app.name');
+                                Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $data) {
+                                    $message->to($data['email'], config('app.name'))->subject($email_subject);
+                                });
+
+                            // if (!empty($user->first_name)) {
+                            //     $email_data['link'] = '<h2>Hello, ' . $user->first_name . '</h2>';
+                            // } else {
+                            //     $email_data['link'] = '<h2>Hello, ' . $user->email . '</h2>';
+                            // }
+                            // $email_data['link'] .= '<h3>You are receiving this email because we received a password reset request for your account.</h3>';
+                            // $email_data['link'] .= '<p>The Verification Code Is: <b>' . $otp . '</b></p>';
+                            // $email_data['link'] .= '<p>Please use this for verification check.</p>';
+                            // $email_data['url'] = '';
                             // Email::send('reset-password', $email_data, $request->email, "Reset Password Verification Code");
-                            return response()->json(['status' => true, 'message' => 'OTP for resetting your password has been sent to your mail. Check your inbox.', 'data' => $data]);
+
+                            return response()->json([
+                                'status' => true, 
+                                'message' => 'OTP for resetting your password has been sent to your mail. Check your inbox.', 
+                                'data' => $data
+                            ]);
+                        
                         } else {
+
                             UserOtp::create(['email' => $request->email, 'otp' => $otp, 'opt_expiry' => $otp_expiry]);
 
+                            $mail_data = [
+                                'email' => $request->email,
+                                'otp' => $otp
+                            ];                       
+      
+                            $email_subject = "Otp From ".config('app.name');
+                            Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $data) {
+                                $message->to($data['email'], config('app.name'))->subject($email_subject);
+                            });
+
                             // Send Email
-                            if (!empty($user->first_name)) {
-                                $email_data['link'] = '<h2>Hello, ' . $user->first_name . '</h2>';
-                            } else {
-                                $email_data['link'] = '<h2>Hello, ' . $user->email . '</h2>';
-                            }
-                            $email_data['link'] .= '<h3>You are receiving this email because we received a password reset request for your account.</h3>';
-                            $email_data['link'] .= '<p>The Verification Code Is: <b>' . $otp . '</b></p>';
-                            $email_data['link'] .= '<p>Please use this for verification check.</p>';
-                            $email_data['url'] = '';
+                            // if (!empty($user->first_name)) {
+                            //     $email_data['link'] = '<h2>Hello, ' . $user->first_name . '</h2>';
+                            // } else {
+                            //     $email_data['link'] = '<h2>Hello, ' . $user->email . '</h2>';
+                            // }
+                            // $email_data['link'] .= '<h3>You are receiving this email because we received a password reset request for your account.</h3>';
+                            // $email_data['link'] .= '<p>The Verification Code Is: <b>' . $otp . '</b></p>';
+                            // $email_data['link'] .= '<p>Please use this for verification check.</p>';
+                            // $email_data['url'] = '';
                            // Email::send('reset-password', $email_data, $request->email, "Reset Password Verification Code");
-                            return response()->json(['status' => true, 'message' => 'OTP for resetting your password has been sent to your mail. Check your inbox.', 'data' => $data]);
+
+                            return response()->json([
+                                'status' => true, 
+                                'message' => 'OTP for resetting your password has been sent to your mail. Check your inbox.', 
+                                'data' => $data
+                            ]);
                         }
                     }
                 }

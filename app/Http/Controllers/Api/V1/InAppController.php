@@ -233,7 +233,7 @@ class InAppController extends Controller
                 'message'=> "Plan successfully restored",
                 'data'=> $user,
             ]);
-                    
+
         } else {
             return response()->json($res);
         }
@@ -247,12 +247,12 @@ class InAppController extends Controller
     }
     /** receipt check function end*/
 
-     //check_transaction_id if used already
-     public function check_transaction_id($transaction_id)
-     {
-         return SubscriptionPayment::where(['transaction_id' => $transaction_id])->count();
-     }
-     /** check_transaction_id if used already end */
+    //check_transaction_id if used already
+    public function check_transaction_id($transaction_id)
+    {
+        return SubscriptionPayment::where(['transaction_id' => $transaction_id])->count();
+    }
+    /** check_transaction_id if used already end */
 
 
     /** check plan receipt status function start*/
@@ -390,8 +390,6 @@ class InAppController extends Controller
         }
     }
     /** check free trail function end*/
-
-
     
 
 }

@@ -321,13 +321,20 @@ class InAppController extends Controller
                 $plan_status['data'] = ['start_date' => $start_date, 'transaction_id' => $transaction_id, 'product_id' => $product_id];
             }
         } elseif ($platform == 'ANDROID') {
-            $pathToServiceAccountJsonFile = public_path() . '/inapp_android.json';
+            $google_secret = public_path() . '/inapp_android.json';
 
-            $googleClient = new \Google\Client();
-            $googleClient->setScopes([\Google_Service_AndroidPublisher::ANDROIDPUBLISHER]);
-            $googleClient->setApplicationName(env('APP_NAME'));
-            $googleClient->setAuthConfig($pathToServiceAccountJsonFile);
-            $googleAndroidPublisher = new \Google_Service_AndroidPublisher($googleClient);
+            // $googleClient = new \Google\Client();
+            // $googleClient->setScopes([\Google_Service_AndroidPublisher::ANDROIDPUBLISHER]);
+            // $googleClient->setApplicationName(env('APP_NAME'));
+            // $googleClient->setAuthConfig($pathToServiceAccountJsonFile);
+            // $googleAndroidPublisher = new \Google_Service_AndroidPublisher($googleClient);
+            // $validator = new \ReceiptValidator\GooglePlay\Validator($googleAndroidPublisher);
+
+            $client = new \Google_Client();
+            $client->setApplicationName(env('APP_NAME'));
+            $client->setAuthConfig(json_decode($google_secret, true));
+            $client->setScopes([\Google_Service_AndroidPublisher::ANDROIDPUBLISHER]);
+            $googleAndroidPublisher = new \Google_Service_AndroidPublisher($client);
             $validator = new \ReceiptValidator\GooglePlay\Validator($googleAndroidPublisher);
 
             $receipt = json_decode($receipt_data);

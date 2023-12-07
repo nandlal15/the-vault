@@ -14,7 +14,9 @@ use Config;
 use Mail;  
 use DB;
 use JWTAuth;
-use Google\Client;
+
+
+
 
 class InAppController extends Controller
 {
@@ -321,21 +323,15 @@ class InAppController extends Controller
                 $plan_status['data'] = ['start_date' => $start_date, 'transaction_id' => $transaction_id, 'product_id' => $product_id];
             }
         } elseif ($platform == 'ANDROID') {
-            $google_secret = public_path() . '/inapp_android.json';
-
-            // $googleClient = new \Google\Client();
-            // $googleClient->setScopes([\Google_Service_AndroidPublisher::ANDROIDPUBLISHER]);
-            // $googleClient->setApplicationName(env('APP_NAME'));
-            // $googleClient->setAuthConfig($pathToServiceAccountJsonFile);
-            // $googleAndroidPublisher = new \Google_Service_AndroidPublisher($googleClient);
-            // $validator = new \ReceiptValidator\GooglePlay\Validator($googleAndroidPublisher);
-
+            $google_secret = public_path() . '/inapp_android.json';            
+           
             $client = new \Google\Client();
-            $client->setApplicationName(env('APP_NAME'));
+            $client->setApplicationName(config('app.name'));
             $client->setAuthConfig(json_decode($google_secret, true));
             $client->setScopes([\Google_Service_AndroidPublisher::ANDROIDPUBLISHER]);
             $googleAndroidPublisher = new \Google_Service_AndroidPublisher($client);
             $validator = new \ReceiptValidator\GooglePlay\Validator($googleAndroidPublisher);
+            // dd('hello');
 
             $receipt = json_decode($receipt_data);
             try {

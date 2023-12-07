@@ -14,6 +14,8 @@ use Config;
 use Mail;  
 use DB;
 use JWTAuth;
+use Google\Client;
+
 class InAppController extends Controller
 {
    public $response = ['status' => false, 'message' => "", 'data' => []];
@@ -165,7 +167,7 @@ class InAppController extends Controller
             }
         }
     }
-    /** Subscription purchase plan function start*/    
+    /** Subscription purchase plan function end*/    
 
     /**plan Restore function start  */
     public function restorePlan(Request $request)

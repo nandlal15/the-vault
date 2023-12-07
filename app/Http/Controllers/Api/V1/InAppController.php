@@ -330,7 +330,7 @@ class InAppController extends Controller
             // $googleAndroidPublisher = new \Google_Service_AndroidPublisher($googleClient);
             // $validator = new \ReceiptValidator\GooglePlay\Validator($googleAndroidPublisher);
 
-            $client = new \Google_Client();
+            $client = new \Google\Client();
             $client->setApplicationName(env('APP_NAME'));
             $client->setAuthConfig(json_decode($google_secret, true));
             $client->setScopes([\Google_Service_AndroidPublisher::ANDROIDPUBLISHER]);

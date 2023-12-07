@@ -707,7 +707,7 @@ class GunDetailController extends Controller
                 $firearm_history = GunDetail::where('firearms_detail.user_id', $user->id)
                 ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
                 ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
-                ->select('firearm_menufracturers.manufacturer_name', 'firearms_detail.*')->with('firearm_accessories','firearm_images','firearm_accessories.accessories_images','firearm_accessories.accessories_menufracturers')->where('deleted_at', 1)
+                ->select('firearm_menufracturers.manufacturer_name', 'firearms_detail.*')->with('firearm_accessories','firearm_images','firearm_accessories.accessories_images','firearm_accessories.accessories_menufracturers')->where('firearms_detail.deleted_at', 1)
                     ->orderBy('id','desc')
                     ->paginate(10);
 

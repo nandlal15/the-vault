@@ -1053,6 +1053,7 @@ class UserController extends Controller
         }
     }
     /** get notification function end */
+   
     /**notification delete function start */
     public function deleteNotification(Request $request){
         try{

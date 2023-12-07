@@ -323,29 +323,16 @@ class InAppController extends Controller
                 $plan_status['data'] = ['start_date' => $start_date, 'transaction_id' => $transaction_id, 'product_id' => $product_id];
             }
         } elseif ($platform == 'ANDROID') {
-            // $google_secret = public_path() . '/inapp_android.json';
 
-            $google_secret = '{
-                "type": "service_account",
-                "project_id": "vault-guard",
-                "private_key_id": "af82e736fce475267394f79ab30025b7f9e28426",
-                "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDbs0XC+HHx7plL\nx6hElNW3KB413CRsM55myN5VW2ASbKMWJE5tVhMkAD/i4FvKRuhowwf8sTitkLZY\nO2F2q9jcC4ESnvhiEY84FzHvDTuu/Ue1+T5Jyx0EeW+GLjquDQA64E4Oxk5wn2Zo\nqZpTO0hKC7VTtRiNeGdYE6sD+wzi0exeg3qYXiWt8iN2KtK7vkHelF/fdW5z4OaA\npO9m3M2Fx+b9SLOt+wya76OC91lhaBXu7pWaZYb7dsq1e1xmf5fNG67hYIBylFvj\n8Y1y2nsyqtGtA7pZd+JIryfh5MdDuulQfToEJ9wv/s2hzGNYqHi5KymhNTqUdh+u\nB1k34RyDAgMBAAECggEAIc7bjF45ApbJ5jxqK2uP26iDxZwDytbCqGR+ujnedddb\n3Vtm6jJVrbOQITSPS3hP6Vch0oPfCe578OXqYJ2fOHVYvmnSJR04odQH7hZmOc5m\nC524NRjZdUfOnqJci04a2/SKboGbrn8I/lAjHG3B+QsGM0Rp69M8a/RS28D1Qa3t\nBGAV4DS1UcH9quHzEnQ9QtjbfFIGCAm9vRwxDtlkEQQRywxaCRXoxnn94tC1vHJO\nvSMbRVoDu4BqtxN6ceVIRj42/+oQBPircVgzl4Es68KPifFGfjAZHVSeaZ65MWko\ncJcoUAxGsMCKnWgKAKXy+epprzswkMMgV/PzqMQlyQKBgQD8jw2GNn2pXBZgTRbX\nXa/cYcXuKRY+2QBT2jLqwZKTho3CI4imFrkJbFiWlGuZ1JmiyFhcyU7JrAbjjj63\nYPBvwXv1XJnk1gaFaanIex/4p6F1rLAWWwSpUB/MxDNyVPkRCLkCK9aDvDMKgpKR\nTg6bFIv3ZrOUmRugxRNIgfWtTQKBgQDesZs2WTs/DkcZ+k38bF1zPluy8gMIQgNH\nXUOwCfpRsg476/9vdhuCEWdyJMbhJ5+v9cbfh12iscwXzWWtfZUxjRizJNji3T2w\nc6OCd+zCidTOci4CltePCbn7icz63bCp2+TJ4BIEvAIZu/t3Zvm5583WUj5voqs3\nBRJVR9VJDwKBgQC/fU9JxaL9d/7XQVviKvyd4dwKuUhOmoWvDi+w4tfZ1xlAa2S+\nWVguluGMOjhjSFi8nZ6xq0h7jF0kx8MxkuR6N39fB7j/Um9bVEQQ55nUFHVNHYPd\nT2F3ZnLV9KT1OQwnKC/uP4LEGzuv6lRqq35Tgv6ktE/QiU3zVblLLo4xuQKBgCRp\nrhNo68MXtpCM2QuZPH6Hh77uy4giIx8cJOE4AHIzRxiNMisriLvv1JZZZRuTuwyu\nh2ItZCYiJFkQALwpeKethohkUgJmYpvjjKzcpx34I4/OI6/QslZ1JK/4jEfI0AY2\nKmbH+KpFg6JplmijsdmwCXwt3n+qfYx1i9Xd9QYJAoGATazG3P0WiecgzKyK/68t\nQxCD75PiDHTEPVSt7nklVnI3BEU3LnrpnlpsKrdzxGNgjVH9aTt1FTMgkGhDQy5G\njsiXgxk1CEqaksNKatMpH2BOW86Qn/MCANKzIp8Hfc1YJDjZAPX/PSaULBShA8EM\nG/JOS7DJJ1K4H9aRV6s2ugs=\n-----END PRIVATE KEY-----\n",
-                "client_email": "firebase-adminsdk-1g2w8@vault-guard.iam.gserviceaccount.com",
-                "client_id": "102570917828063043054",
-                "auth_uri": "https://accounts.google.com/o/oauth2/auth",
-                "token_uri": "https://oauth2.googleapis.com/token",
-                "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
-                "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-1g2w8%40vault-guard.iam.gserviceaccount.com",
-                "universe_domain": "googleapis.com"
-              }';
-           
+            $google_secret = public_path() . '/inapp_android.json';
+            $google_secret = file_get_contents($google_secret);
+            
             $client = new \Google\Client();
             $client->setApplicationName(config('app.name'));
             $client->setAuthConfig(json_decode($google_secret, true));
             $client->setScopes([\Google_Service_AndroidPublisher::ANDROIDPUBLISHER]);
             $googleAndroidPublisher = new \Google_Service_AndroidPublisher($client);
             $validator = new \ReceiptValidator\GooglePlay\Validator($googleAndroidPublisher);
-            // dd('hello');
 
             $receipt = json_decode($receipt_data);
             try {

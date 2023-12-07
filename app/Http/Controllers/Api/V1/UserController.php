@@ -1053,6 +1053,26 @@ class UserController extends Controller
         }
     }
     /** get notification function end */
+    /**notification delete function start */
+    public function deleteNotification(Request $request){
+        try{
+            $user_id = JWTAuth::parseToken()->authenticate()->id;
+            Notification::where('receiver_id',$user_id)->delete();
+
+            return response()->json([
+                'status'=>true,
+                'message'=>'notification delete successfully.',
+                'data'=>(object)[]
+            ]);
+        }catch (\Exception $e){
+            return response()->json([
+                'status'=>false,
+                'message'=>$e->getMessage(),
+                'data'=>(object)[]
+            ]);
+        }
+    }
+    /** notification delete function end */
 
 
 }

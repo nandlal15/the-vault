@@ -83,7 +83,7 @@ function sendNotification($data)
             $user = User::where('status', 1)->find($notifacation);
             if ($user && $user->notification_status == 1) {
 
-                $FcmToken = UserDevice::whereNotNull('device_token')->pluck('device_token')->all();
+                $FcmToken = UserDevice::where('user_id',$user->id)->whereNotNull('device_token')->pluck('device_token')->all();
 
                 // $secret_key = base64_decode(config('constants.google_fcm_value'),config('constants.google_fcm_salt'));
                 

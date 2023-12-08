@@ -144,10 +144,10 @@ class InAppController extends Controller
                 $payment->save();
                 $count = '';
                 if($request->plan_id == 'upgradevaultplanapp'){
-                    $count = 25;
+                    $count = 2;
                 }
                 if($request->plan_id == 'largevaultplanapp'){
-                    $count = 75;                    
+                    $count = 3;                    
                 }
                 if($request->plan_id == 'unlimitedvaultplanapp'){
                     $count =null;                    

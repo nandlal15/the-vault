@@ -10,7 +10,7 @@ body {
 body {
     margin: 0;
     padding: 0;
-    background: #1c272b;
+    background: #3d4649;
 }
 
 .alert-success {
@@ -189,7 +189,7 @@ textarea.input100 {
     -o-transform: translateX(-50%);
     transform: translateX(-50%);
     border-radius: 31px;
-    background-color: #7eaf92;
+    background:linear-gradient(180deg, rgba(51,52,52,1) 20%, rgba(76,99,92,1) 100%);
     pointer-events: none;
     -webkit-transition: all 0.4s;
     -o-transition: all 0.4s;
@@ -198,8 +198,8 @@ textarea.input100 {
 }
 
 .contact100-form-btn:hover:before {
-    background-color: #7eaf92;
-    width: calc(100% + 20px);
+    background: linear-gradient(180deg, rgba(76,99,92,1) 20%, rgba(51,52,52,1) 100%);
+    /* width: calc(100% + 20px); */
 }
 
 .main-container .box-two {

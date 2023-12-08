@@ -93,8 +93,8 @@ class HomeController extends Controller
             try {
                 $validator = Validator::make($request->all(), [
                     'current_password'      => 'required|max:45',
-                    'new_password'          => 'required|max:45|min:8|same:confirm_password',
-                    'confirm_password'      => 'required|max:45|min:8'
+                    'new_password'          => 'required|max:45|min:8|different:current_password',
+                    'confirm_password'      => 'required|max:45|min:8|same:new_password'
                 ]);
                 if ($validator->fails()) {
                     foreach ($validator->messages()->getMessages() as $field_name => $messages) {

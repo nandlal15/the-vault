@@ -70,8 +70,7 @@ function is_valid_auth_token()
 
 // Send notification using firebase.
 function sendNotification($data)
-{
-    
+{    
     if ($data['receiver_id'] != "") {
 
         $message = $data['message'];

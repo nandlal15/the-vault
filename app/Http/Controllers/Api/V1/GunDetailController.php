@@ -104,7 +104,7 @@ class GunDetailController extends Controller
                         $gun_details = new GunDetail();
                         $gun_details->user_id = $userId;
                     }
-                    elseif($user->firearm_count <= 25 && $user->firearm_count > 0 ){
+                    elseif($user->firearm_count <= 2 && $user->firearm_count > 0 ){
                         // firearm create reduce in user table 
                         $user->firearm_count = $user->firearm_count - 1;
                         $user->save();
@@ -114,7 +114,7 @@ class GunDetailController extends Controller
                         $gun_details->user_id = $userId;
 
                     }
-                    elseif($user->firearm_count <= 75 && $user->firearm_count > 0 ){
+                    elseif($user->firearm_count <= 3 && $user->firearm_count > 0 ){
                         // firearm create reduce in user table 
                         $user->firearm_count = $user->firearm_count - 1;
                         $user->save();

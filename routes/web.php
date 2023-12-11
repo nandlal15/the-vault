@@ -144,11 +144,11 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
     Route::any('/delete-user-account', [UserController::class, 'deleteUserAccount'])->name('deleteUserAccount');
 
     /**************************Delete Request Page Route**************************/ 
-    Route::any('/delete-request-form', [UserController::class, 'deleteFormRequests'])->name('submitDeleteRequest');
+    // Route::any('/delete-request-form', [UserController::class, 'deleteFormRequests'])->name('submitDeleteRequest');
     // Route::any('/submit-delete-request', [UserController::class, 'submitDeleteRequest'])->name('submitDeleteRequest');
  
     // Route::get('/support', [CustomPageViewController::class,'support']);
-    // Route::post('submit-support-form', [CustomPageViewController::class, 'submitSupportForm'])->name('submit_support-form');
+    Route::post('submit-support-form', [CustomPageViewController::class, 'submitSupportForm'])->name('submit_support-form');
     
 
 

@@ -273,7 +273,7 @@ class PostController extends Controller
     {
         $post = Post::find($id);
         $post->delete();
-        // Session::
+        
         return redirect()->back()->with('success_msg', "post deleted successfully.");
     }
     /** gun category delete function end*/   

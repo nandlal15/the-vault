@@ -208,7 +208,6 @@ class UserController extends Controller
 
     }
 
-
     public function deleteRequestslist(Request $request){
         try {
         $title = "Delete Request List";

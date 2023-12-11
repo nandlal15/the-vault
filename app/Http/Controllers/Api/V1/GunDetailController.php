@@ -123,11 +123,8 @@ class GunDetailController extends Controller
                         $gun_details = new GunDetail();
                         $gun_details->user_id = $userId;
                     }
-                    elseif($user->subscription_plan_id == 'unlimitedvaultplanapp' && $user->is_premium == 1 ){
-                        // firearm create reduce in user table 
-                        $user->firearm_count = $user->firearm_count - 1;
-                        $user->save();
-                       
+                    elseif($user->subscription_plan_id == 'unlimitedvaultplanapp' && $user->is_premium == 1 ){                       
+                        
                         //create firearm
                         $gun_details = new GunDetail();
                         $gun_details->user_id = $userId;

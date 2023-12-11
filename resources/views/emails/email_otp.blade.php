@@ -59,5 +59,5 @@
             </td>                                         
         </tr>                                     
     </tbody> -->
-</table>    
+<!-- </table>     -->
 @include('emails.email_footer')

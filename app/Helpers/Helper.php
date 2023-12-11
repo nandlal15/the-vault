@@ -74,7 +74,10 @@ function sendNotification($data)
     if ($data['receiver_id'] != "") {
 
         $message = $data['message'];
-        $title = $data['title'];   
+        $title = $data['title'];
+        $gun_id = $data['gun_id'];
+        $type = $data['notification_type'];
+           
         // dd($data['receiver_id']);     
     
         foreach ($data['receiver_id'] as $notifacation) {
@@ -100,10 +103,12 @@ function sendNotification($data)
                     "notification" => [
                         "title" => $title,
                         "message" => $message,
+                        'data'=>[$gun_id,$type],                        
                         "priority" => 'high',
                         "click_action" => "FCM_PLUGIN_ACTIVITY",
                         "body" => $message,
-                        "sound" => true
+                        "sound" => true,                 
+
                     ]
                 ];
                 $encodedData = json_encode($rowdata);
@@ -125,7 +130,7 @@ function sendNotification($data)
                 // Execute post
 
                 $result = curl_exec($ch);
-
+                
                 // print_r($result);
                 // exit;
                 // if ($result === FALSE) {

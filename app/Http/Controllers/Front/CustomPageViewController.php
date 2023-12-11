@@ -17,7 +17,6 @@ use App\Models\User;
 
 class CustomPageViewController extends Controller
 {
-
     public function showPages($slug)
     {
         $row = Pages::where(['slug'=>$slug])->first();
@@ -27,12 +26,10 @@ class CustomPageViewController extends Controller
         }
     }
 
-
     public function support(){
         $adminData = Admin::select('email')->find(1);
         return view('support', compact('adminData'));
     }
-
 
     public function submitSupportForm(Request $request){
 
@@ -50,7 +47,7 @@ class CustomPageViewController extends Controller
         $admin_mail = env('MAIL_USERNAME','no-reply@vualtgurad.app');
 
         $user = User::where('email',$request->email)->where('user_name',$request->name)->where('status',1)->where('is_deleted',0)->first();
-
+        
         if(!$user && $user == '' && $user == null){
             return redirect()->back()->with('message', 'User MailId does not exist.');
         }
@@ -71,12 +68,8 @@ class CustomPageViewController extends Controller
         Mail::send('emails.delete_account_mail',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $admin_mail) {
             $message->to("rahul@yopmail.com")->subject($email_subject);
         });
-                
-
 
         return redirect()->back()->with('message', 'Your Query has been submitted, Thank You!');
-    }
-
-   
+    }   
 
 }

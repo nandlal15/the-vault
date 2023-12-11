@@ -599,9 +599,10 @@ class GunDetailController extends Controller
                             'notification_type'=>'firearm transfer',
                             'title'=>'firearm transfer',
                             'message'=>$message,
-                            'data'=> $firearm
-                        ];  
+                            'gun_id'=> $firearm->id
 
+                        ];  
+                        
                        // send notification
                        sendNotification($value);
 

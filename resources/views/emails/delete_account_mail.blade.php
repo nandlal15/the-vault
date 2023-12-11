@@ -1,6 +1,5 @@
 @include('emails.email_header')
 
-
 	<div style='background:#fff; border-radius:15px; margin-top:20px; padding:20px;'>
         <div style='font-size: 16px ; font-style: italic ; background-color: #fff; border-bottom: 1px solid #ccc ; padding-bottom: 0px;text-align: center;padding: 10px 0;border-radius: 12px;'>
             

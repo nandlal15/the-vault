@@ -142,17 +142,20 @@ class InAppController extends Controller
                     $payment->receipt = $request->receipt;
                 }
                 $payment->save();
+
                 $count = '';
                 if($request->plan_id == 'upgradevaultplanapp'){
-                    $count = 2;
+                    $count = 25;
                 }
                 if($request->plan_id == 'largevaultplanapp'){
-                    $count = 3;                    
+                    $count = 75;                    
                 }
                 if($request->plan_id == 'unlimitedvaultplanapp'){
-                    $count =null;                    
-                }             
+                    $count = null;                    
+                }   
+
                 // $user = User::whereId($user_id)->update(['is_premium' => '1', 'subscription_plan_id' => $plan->plan_id, 'firearm_count'=>$count]);
+
                 $user = User::whereId($user_id)->first();
                 $user->is_premium = 1;
                 $user->subscription_plan_id = $plan->plan_id;
@@ -164,6 +167,7 @@ class InAppController extends Controller
                     'message'=> "Plan successfully purchased",
                     'data'=> $user,
                 ]);
+                
             } else {
                 return response()->json($res);
             }
@@ -367,7 +371,7 @@ class InAppController extends Controller
             if (count($subscriptions) > 0) {
                 return response()->json(['status' => true, 'message' => 'Subscription List', 'data' => $subscriptions]);
             } else {
-                return response()->json(['status' => false, 'message' => 'No Record Found', 'data' => $subscriptions]);
+                return response()->json(['status' => false, 'message' => 'No record found', 'data' => $subscriptions]);
             }
         } catch (\Exception $e) {
             DB::rollBack();

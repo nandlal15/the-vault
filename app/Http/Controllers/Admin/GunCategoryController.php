@@ -63,11 +63,12 @@ class GunCategoryController extends Controller
     
 
     /** Category Store function Start */
-    public function store(Request $request){   
+    public function store(Request $request){     
+     
         try {
             
             $message = [
-               'category_name.required'=> 'please enter the gun category',              
+               'category_name.required'=> 'Please enter a vaild gun category',              
             ];
            
            $validator = Validator::make($request->all(),[
@@ -84,7 +85,7 @@ class GunCategoryController extends Controller
                 $firearmcategory->save();    
                $res =  json_encode([
                 'status' => true, 
-                'message' => __("Firearm Category add successfully.")
+                'message' => __("Firearm category created successfully.")
             ]);
                 return $res;
        
@@ -111,7 +112,7 @@ class GunCategoryController extends Controller
         $row->status = $row->status == 1 ? 0 : 1;
         $row->save();
 
-        return response()->json(['success' => 'Gun Category status update successfully.', 'val' => $row->status]);
+        return response()->json(['success' => 'Category status update successfully.', 'val' => $row->status]);
     }
     /** gun category status update function end*/
 
@@ -178,10 +179,9 @@ class GunCategoryController extends Controller
         try{
 
             $gun_category = GunCategory::find($id);
-            $gun_category->deleted_at = 1; 
-            $gun_category->save(); 
-
-            return redirect()->back()->with('success_msg', "category deleted successfully.");
+            $gun_category->deleted_at =1; 
+            $gun_category->save();     
+            return redirect()->back()->with('success_msg', "Category deleted successfully.");
         } catch(\Exception $e){
             return [
                 'status' => 'false', 

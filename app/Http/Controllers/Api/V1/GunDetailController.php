@@ -33,7 +33,7 @@ class GunDetailController extends Controller
             $category = GunCategory::where('status', '1')->where('deleted_at',0)->get();
             return response()->json([
                 'status' => true,
-                'message' => "category list.",
+                'message' => "Category list.",
                 'data' => $category
             ]);
 
@@ -54,7 +54,7 @@ class GunDetailController extends Controller
             $category = Menufracturer::where('status', '1')->where('deleted_at',0)->get();
             return response()->json([
                 'status' => true,
-                'message' => "manufacturer list.",
+                'message' => "Manufacturers list.",
                 'data' => $category
             ]);
 
@@ -94,8 +94,8 @@ class GunDetailController extends Controller
                 $gun_details = GunDetail::where('user_id', $userId)->where('serial_number', $request->serial_number)->first();
 
                 if (!$gun_details && $gun_details == null && $gun_details == '') {
-                
-                    
+
+
                     if($user->firearm_count <= 5 && $user->firearm_count > 0){
                         // firearm create reduce in user table 
                         $user->firearm_count = $user->firearm_count - 1;
@@ -104,7 +104,7 @@ class GunDetailController extends Controller
                         $gun_details = new GunDetail();
                         $gun_details->user_id = $userId;
                     }
-                    elseif($user->firearm_count <= 2 && $user->firearm_count > 0 ){
+                    elseif($user->firearm_count <= 25 && $user->firearm_count > 0 ){
                         // firearm create reduce in user table 
                         $user->firearm_count = $user->firearm_count - 1;
                         $user->save();
@@ -114,7 +114,7 @@ class GunDetailController extends Controller
                         $gun_details->user_id = $userId;
 
                     }
-                    elseif($user->firearm_count <= 3 && $user->firearm_count > 0 ){
+                    elseif($user->firearm_count <= 75 && $user->firearm_count > 0 ){
                         // firearm create reduce in user table 
                         $user->firearm_count = $user->firearm_count - 1;
                         $user->save();
@@ -123,8 +123,9 @@ class GunDetailController extends Controller
                         $gun_details = new GunDetail();
                         $gun_details->user_id = $userId;
                     }
-                    elseif($user->subscription_plan_id == 'unlimitedvaultplanapp' && $user->is_premium == 1 ){                       
-                        
+                    elseif($user->subscription_plan_id == 'unlimitedvaultplanapp' && $user->is_premium == 1 ){ 
+
+
                         //create firearm
                         $gun_details = new GunDetail();
                         $gun_details->user_id = $userId;
@@ -187,19 +188,19 @@ class GunDetailController extends Controller
 
                         return response()->json([
                             'status' => false,
-                            'message' => 'serial number record already exists.'
+                            'message' => 'Serial number already exists.'
                         ]);
                     }
                 }
 
                 $gun_details = GunDetail::leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
-                    ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
-                    ->select(
-                        'firearm_categories.category_name',
-                        'firearm_menufracturers.manufacturer_name',
-                        'firearms_detail.*',
-                    )
-                    ->where('user_id', $userId)->where('serial_number', $request->serial_number)->where('firearms_detail.id',$gun_details->id)->first();
+                ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
+                ->select(
+                    'firearm_categories.category_name',
+                    'firearm_menufracturers.manufacturer_name',
+                    'firearms_detail.*',
+                )
+                ->where('user_id', $userId)->where('serial_number', $request->serial_number)->where('firearms_detail.id',$gun_details->id)->first();
 
                 $gun_details['firearm_images'] = FirearmImage::where('user_id', $userId)->where('firearm_id', $gun_details->id)->select('id', 'image')->get();
 
@@ -208,7 +209,7 @@ class GunDetailController extends Controller
 
                 return response()->json([
                     'status' => true,
-                    'message' => 'Firearms create successful.',
+                    'message' => 'Firearms created successfully.',
                     'data' => $gun_details
                 ]);
 
@@ -220,7 +221,6 @@ class GunDetailController extends Controller
                 'data' => (object) []
             ]);
         }
-
     }
     /**gun create function end */
 
@@ -286,7 +286,7 @@ class GunDetailController extends Controller
 
                 return response()->json([
                     'status' => true,
-                    'message' => 'Firearms accessory create successful.',
+                    'message' => 'Firearms accessory created successfully.',
                     'data' => $accessory_details
                 ]);
 
@@ -318,47 +318,51 @@ class GunDetailController extends Controller
             $user_id = JWTAuth::parseToken()->authenticate()->id;
             if (isset($request->search)) {
                 $searchTerm = $request->search;
-                $firearms = GunDetail::where('model_name', 'like', '%' . $searchTerm . '%')
-                    ->orWhere('firearm_name', 'like', '%' . $searchTerm . '%')
-                    ->where('firearms_detail.deleted_at', 0)
+
+                    $firearms = GunDetail::where('firearms_detail.deleted_at', 0)
                     ->where('firearms_detail.user_id', $user_id)
                     ->with('firearm_images', 'firearm_accessories', 'firearm_accessories.accessories_menufracturers', 'firearm_accessories.accessories_images')
                     ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
                     ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
                     ->select(
+                        
                         'firearm_categories.category_name',
                         'firearm_menufracturers.manufacturer_name',
-                        'firearms_detail.*',
+                        'firearms_detail.*'
                     )
-                    ->when($searchTerm, function ($query, $searchTerm) {
-                        $query->orWhereHas('firearm_categories', function ($subquery) use ($searchTerm) {
-                            $subquery->where('category_name', 'like', '%' . $searchTerm . '%');
-                        });
+                    ->where(function ($query) use ($searchTerm) {
+                        $query->where('model_name', 'like', '%' . $searchTerm . '%')
+                            ->orWhere('firearm_name', 'like', '%' . $searchTerm . '%')
+                            ->orWhere('firearm_categories.category_name', 'like', '%' . $searchTerm . '%'); // Add this line for searching in the 'firearm_categories' table
+                            // ->orWhere('firearm_menufracturers.manufacturer_name', 'like', '%' . $searchTerm . '%'); // Add this line for searching in the 'firearm_menufracturers' table
                     })
-                    ->orderBy('id', 'desc')
+                    ->orderBy('firearms_detail.id', 'desc')
                     ->paginate(10);
+
+
+               
                 return response()->json([
                     'status' => true,
-                    'message' => 'Search results',
+                    'message' => 'Search all guns',
                     'data' => $firearms,
                 ]);
             } else {
                 $guns = GunDetail::where('user_id', $user_id)
-                    ->where('firearms_detail.deleted_at', 0)
-                    ->with('firearm_images', 'firearm_accessories', 'firearm_accessories.accessories_menufracturers', 'firearm_accessories.accessories_images')
-                    ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')   
-                    ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
-                    ->select(
-                        'firearm_categories.category_name',
-                        'firearm_menufracturers.manufacturer_name',
-                        'firearms_detail.*',
-                    )
-                    ->orderBy('id', 'desc')
-                    ->paginate(10);
+                ->where('firearms_detail.deleted_at', 0)
+                ->with('firearm_images', 'firearm_accessories', 'firearm_accessories.accessories_menufracturers', 'firearm_accessories.accessories_images')
+                ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')   
+                ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
+                ->select(
+                    'firearm_categories.category_name',
+                    'firearm_menufracturers.manufacturer_name',
+                    'firearms_detail.*',
+                )
+                ->orderBy('id', 'desc')
+                ->paginate(10);
 
                 return response()->json([
                     'status' => true,
-                    'message' => 'Guns record get successfully',
+                    'message' => 'Guns list',
                     'data' => $guns,
                 ]);
             }
@@ -397,7 +401,7 @@ class GunDetailController extends Controller
 
             return response()->json([
                 'status' => true,
-                'message' => 'gun record deleted successful.',
+                'message' => 'Gun deleted successfully.',
                 'data' => $gun_delete
             ]);
 
@@ -408,7 +412,6 @@ class GunDetailController extends Controller
                 'data' => []
             ]);
         }
-
     }
     /** user delete gun functions start */
 
@@ -429,26 +432,26 @@ class GunDetailController extends Controller
             $user_id = JWTAuth::parseToken()->authenticate()->id;
 
             $view_gun = GunDetail::where('firearms_detail.id', $request->firearm_id)->where('user_id', $user_id)->where('firearms_detail.deleted_at', 0)
-                ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
-                ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
-                ->select(
-                    'firearm_categories.category_name',
-                    'firearm_menufracturers.manufacturer_name',
-                    'firearms_detail.*',
-                )
-                ->with('firearm_images', 'firearm_accessories', 'firearm_accessories.accessories_menufracturers')->first();
+            ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
+            ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
+            ->select(
+                'firearm_categories.category_name',
+                'firearm_menufracturers.manufacturer_name',
+                'firearms_detail.*',
+            )
+            ->with('firearm_images', 'firearm_accessories', 'firearm_accessories.accessories_menufracturers')->first();
 
 
             if ($view_gun) {
                 return response()->json([
                     'status' => true,
-                    'message' => 'success',
+                    'message' => 'Gun detail',
                     'data' => $view_gun
                 ]);
             } else {
                 return response()->json([
                     'status' => false,
-                    'message' => 'Gun id not found.',
+                    'message' => 'Gun detail found.',
                     'data' => []
                 ]);
             }
@@ -488,7 +491,7 @@ class GunDetailController extends Controller
 
             return response()->json([
                 'status' => true,
-                'message' => 'firearm cost and value get successfully.',
+                'message' => 'Firearm cost and value get successfully.',
                 'data' => $firearm_value
             ]);
 
@@ -500,7 +503,7 @@ class GunDetailController extends Controller
             ]);
         }
     }
-     function nice_number($n) {
+    function nice_number($n) {
         // first strip any formatting;
         $n = (0+str_replace(",", "", $n));
 
@@ -535,18 +538,18 @@ class GunDetailController extends Controller
             if (!$transferUser && $transferUser == null && $transferUser == '') {
                 return response()->json([
                     'status' => false,
-                    'message' => 'This User not found.'
+                    'message' => 'User not found.'
                 ]);
             } else {
-            
+
                 $user = JWTAuth::parseToken()->authenticate();
                 $transfer_id = FirearmHistory::where('transfer_id', $user->id)->where('firearm_id', $request->firearm_id)->first();            
-            
+
                 if ($transfer_id) {
-                   
+
                     return response()->json([
                         'status' => false,
-                        'message' => 'You cannot tranfer that Firearm.'
+                        'message' => 'You cannot tranfer this Firearm.'
                     ]);
 
                 } else {
@@ -561,9 +564,16 @@ class GunDetailController extends Controller
                     )
                     ->with('firearm_accessories','firearm_accessories.accessories_menufracturers','firearm_images','firearm_accessories.accessories_images')
                     ->where('firearms_detail.id', $request->firearm_id)
-                    ->first();  
-                                          
+                    ->first();
 
+
+                    if($firearm->user_id == $transferUser->id){
+                        return response()->json([
+                            'status'=>false,
+                            'message'=>'You have not transfer self fiream.',
+                            'data'=>(object)[]
+                        ]);
+                    }
                     if ($firearm) {
                         // firearm transfer
                         $firearm->user_id = $transferUser->id;
@@ -580,6 +590,7 @@ class GunDetailController extends Controller
                         $message = 'firearm transfer by' . ' ' . JWTAuth::parseToken()->authenticate()->user_name;                        
 
                         $firearm->transferer_name = $user;
+                     
                       // notification content store  
                         Notification::create([                    
                             'user_id'=>$user->id,
@@ -592,33 +603,32 @@ class GunDetailController extends Controller
                         
                         $transfer = User::where('email', $request->transfer_email)->where('status', 1)->where('deleted_at', 0)->pluck('id');
                     //   dd($transfer);
-                      
+
                         $value =[
                             'user_id'=>$user->id,
                             'receiver_id'=>$transfer,   
                             'notification_type'=>'firearm transfer',
                             'title'=>'firearm transfer',
-                            'message'=>$message,
-                            'gun_id'=> $firearm->id
-
+                            'message'=>$message,                            
+                            'gun_id'=>$firearm->id
                         ];  
-                        
+
                        // send notification
-                       sendNotification($value);
+                        sendNotification($value);
 
                         $firearm_history->firearm = $firearm;
                         return response()->json([
                             'status' => true,
-                            'message' =>  'Firearm transfer/sold successful.',
+                            'message' =>  'Firearm transfer/sold successfully.',
                             'data' => $firearm_history
                         ]);
 
                     }
                     else{
                         return response()->json([
-               
+
                             'status' => false,
-                            'message' => 'firearm does not exists.',
+                            'message' => 'Firearm not found.',
                             'data' => []
                         ]);
                     }
@@ -627,7 +637,7 @@ class GunDetailController extends Controller
             }
         } catch (\Exception $e) {
             return response()->json([
-               
+
                 'status' => false,
                 'message' => $e->getMessage(),
                 'data' => []
@@ -645,15 +655,15 @@ class GunDetailController extends Controller
             $user_id = JWTAuth::parseToken()->authenticate()->id;
 
             $firearm = GunDetail::where('user_id', $user_id)
-                ->with('firearm_images', 'firearm_accessories', 'firearm_accessories.accessories_images', 'firearm_accessories.accessories_menufracturers')
-                ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
-                ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
-                ->select(
-                    'firearm_categories.category_name',
-                    'firearm_menufracturers.manufacturer_name',
-                    'firearms_detail.*',
-                )
-                ->where('firearms_detail.id', $request->firearm_id)->first();
+            ->with('firearm_images', 'firearm_accessories', 'firearm_accessories.accessories_images', 'firearm_accessories.accessories_menufracturers')
+            ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
+            ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
+            ->select(
+                'firearm_categories.category_name',
+                'firearm_menufracturers.manufacturer_name',
+                'firearms_detail.*',
+            )
+            ->where('firearms_detail.id', $request->firearm_id)->first();
 
             $firearm->deleted_at = 0;
             $firearm->delete_date = null;
@@ -672,7 +682,7 @@ class GunDetailController extends Controller
 
             return response()->json([
                 'status' => true,
-                'message' => 'Firearm get successful.',
+                'message' => 'Firearm get successfully.',
                 'data' => $firearm,
             ]);
 
@@ -706,19 +716,21 @@ class GunDetailController extends Controller
                 ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
                 ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
                 ->select('firearm_menufracturers.manufacturer_name', 'firearms_detail.*')->with('firearm_accessories','firearm_images','firearm_accessories.accessories_images','firearm_accessories.accessories_menufracturers')->where('firearms_detail.deleted_at', 1)
-                    ->orderBy('id','desc')
-                    ->paginate(10);
+                ->orderBy('id','desc')
+                ->paginate(10);
+                $message = 'deleted firearm list.';
 
             } else {
                 $firearm_history = FirearmHistory::where('firearm_histories.user_id', $user->id)
-                    ->with('user_transper','transfer_firearm','transfer_firearm.firearm_categories','transfer_firearm.firearm_manufacturers','transfer_firearm.firearm_images','transfer_firearm.firearm_accessories','transfer_firearm.firearm_accessories.accessories_images','transfer_firearm.firearm_accessories.accessories_menufracturers')
-                    ->orderBy('id','desc')          
-                    ->paginate(10);
+                ->with('user_transper','transfer_firearm','transfer_firearm.firearm_categories','transfer_firearm.firearm_manufacturers','transfer_firearm.firearm_images','transfer_firearm.firearm_accessories','transfer_firearm.firearm_accessories.accessories_images','transfer_firearm.firearm_accessories.accessories_menufracturers')
+                ->orderBy('id','desc')          
+                ->paginate(10);
+                $message = 'Transfer firearm list.';
             }
 
             return response()->json([
                 'status' => true,
-                'message' => 'Firearm get successful.',
+                'message' => $message,
                 'data' => $firearm_history,
             ]);
 
@@ -741,15 +753,15 @@ class GunDetailController extends Controller
 
             $user_id = JWTAuth::parseToken()->authenticate()->id;
             $query = GunDetail::where('firearms_detail.status', 1)
-                ->where('firearms_detail.deleted_at', 0)
-                ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
-                ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
-                ->select(
-                    'firearm_categories.category_name',
-                    'firearm_menufracturers.manufacturer_name',
-                    'firearms_detail.*',
-                )
-                ->where('firearms_detail.user_id', $user_id)->with('firearm_images', 'firearm_accessories', 'firearm_accessories.accessories_menufracturers', 'firearm_accessories.accessories_images', );
+            ->where('firearms_detail.deleted_at', 0)
+            ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
+            ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
+            ->select(
+                'firearm_categories.category_name',
+                'firearm_menufracturers.manufacturer_name',
+                'firearms_detail.*',
+            )
+            ->where('firearms_detail.user_id', $user_id)->with('firearm_images', 'firearm_accessories', 'firearm_accessories.accessories_menufracturers', 'firearm_accessories.accessories_images', );
             if ($request->category_id) {
                 $query->where('firearm_category_id', $request->category_id);
             }
@@ -787,7 +799,7 @@ class GunDetailController extends Controller
             // dd($filters_firearm);
             return response()->json([
                 'status' => true,
-                'message' => 'filter recored',
+                'message' => 'Firearm filtered list.',
                 'data' => $filters_firearm
             ]);
 
@@ -798,10 +810,9 @@ class GunDetailController extends Controller
                 'data' => []
             ]);
         }
-
     }
     /** firearm filter function end */
-   
+
     /** lookup value function start*/
     public function lookupValue()
     {
@@ -811,7 +822,7 @@ class GunDetailController extends Controller
             $lookup_value = AppSetting::select('id', 'lookup_url')->first();
             return response()->json([
                 'status' => true,
-                'message' => 'look up value url',
+                'message' => 'Look up value url.',
                 'data' => $lookup_value
             ]);
 
@@ -826,10 +837,10 @@ class GunDetailController extends Controller
     /** lookup value function start*/
 
     /** firearms edit function start */
-
     public function fireamUpdate(Request $request)
     {
-        try {
+        try 
+        {
             $userId = JWTAuth::parseToken()->authenticate()->id;
 
             $validator = Validator::make($request->all(), [
@@ -849,19 +860,12 @@ class GunDetailController extends Controller
                 return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
             } else {
 
-                       $api_log = new ApiLog();
-                       $api_log->user_id = $userId;
-                       $api_log->uri = "firearm request";
-                       $api_log->request = $request->all();
-                       $api_log->save();        
-
+                 
                 $gun_details =GunDetail::where('firearms_detail.user_id', $userId)->where('firearms_detail.id', $request->firearm_id)->first();
 
-            
+
                 if ($gun_details) {
                     $gun_details->firearm_name = $request->firearm_name;
-                    // $gun_details->firearm_category_id = (integer) $request->firearm_category_id;
-                    // $gun_details->manufacturer_id = (integer) $request->menufacturer_id;
                     $gun_details->firearm_category_id =  $request->firearm_category_id??NUll;
                     $gun_details->manufacturer_id = $request->menufacturer_id??NUll;
                     $gun_details->model_name = $request->model_name;
@@ -871,17 +875,12 @@ class GunDetailController extends Controller
                     $gun_details->firearm_cost =  $request->firearm_cost;
                     $gun_details->save();
 
-                    //    $api_log = new ApiLog();
-                    //    $api_log->user_id = $userId;
-                    //    $api_log->uri = "firearm-edit-request";
-                    //    $api_log->request = $gun_details;
-                    //    $api_log->save();        
-
+                   
                     if ($request->hasFile('images')) {
 
                         $firearmsImages = FirearmImage::where('user_id', $userId)
-                            ->where('firearm_id', $gun_details->id)
-                            ->get();
+                        ->where('firearm_id', $gun_details->id)
+                        ->get();
                         foreach ($firearmsImages as $image) {
                             $image->delete();
                         }
@@ -899,35 +898,25 @@ class GunDetailController extends Controller
                             $firearm_image->image = '/public/uploads/firearm_image/' . $imageName;
                             $firearm_image->save();
                         }
-
                     }
                 
                     $gun_details = GunDetail::where('firearms_detail.user_id', $userId)
-                        ->where('firearms_detail.id',$request->firearm_id)
-                        ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
-                        ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
-                        ->select(
-                            'firearm_categories.category_name',
-                            'firearm_menufracturers.manufacturer_name',
-                            'firearms_detail.*',
-                        )
-                        ->with('firearm_images')->first();                   
-
-
-
-                       $api_log = new ApiLog();
-                       $api_log->user_id = $userId;
-                       $api_log->uri = "firearm-update-request";
-                       $api_log->request = $gun_details;
-                       $api_log->save();        
-
+                    ->where('firearms_detail.id',$request->firearm_id)
+                    ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
+                    ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
+                    ->select(
+                        'firearm_categories.category_name',
+                        'firearm_menufracturers.manufacturer_name',
+                        'firearms_detail.*',
+                    )
+                    ->with('firearm_images')->first();                   
+          
                     return response()->json([
                         'status' => true,
                         'message' => 'Firearms Updated successfully.',
                         'data' => $gun_details
                     ]);
                 } else {
-                    
                     return response()->json(['status' => false, 'message' => 'Firearm not found.']);
                 }
             }
@@ -974,8 +963,8 @@ class GunDetailController extends Controller
                     if ($request->hasFile('images')) {
 
                         $firearmsImages = FirearmImage::where('user_id', $userId)
-                            ->where('accessory_id', $accessory_details->id)
-                            ->get();
+                        ->where('accessory_id', $accessory_details->id)
+                        ->get();
                         foreach ($firearmsImages as $image) {
                             $image->delete();
                         }
@@ -1040,24 +1029,24 @@ class GunDetailController extends Controller
             }
             $user_id = JWTAuth::parseToken()->authenticate()->id;
             $accessory_delete = FirearmAccessory::where('user_id', $user_id)->where('id', $request->accessory_id)->where('deleted_at', 0)->first();
-            // dd($accessory_delete);
+                // dd($accessory_delete);
             if ($accessory_delete != null && $accessory_delete != '') {
-                // dd('hello');
+                    // dd('hello');
                 $accessory_delete->deleted_at = 1;
                 $accessory_delete->delete_date = date('Y-m-d');
                 $accessory_delete->save();
 
-                // $accessory_delete['accessory_images'] = firearmImage::where('user_id',$user_id)->where('accessory_id',$request->accessory_id)->get();               
+                    // $accessory_delete['accessory_images'] = firearmImage::where('user_id',$user_id)->where('accessory_id',$request->accessory_id)->get();               
 
                 return response()->json([
                     'status' => true,
-                    'message' => 'accessory record deleted successful.',
+                    'message' => 'Accessory deleted successfully.',
                     'data' => $accessory_delete
                 ]);
             } else {
                 return response()->json([
                     'status' => false,
-                    'message' => 'accessory id does not found.',
+                    'message' => 'Accessory not found.',
                     'data' => (object) []
                 ]);
             }
@@ -1079,19 +1068,19 @@ class GunDetailController extends Controller
 
             $firearmId = (int) $request->id;
             $export = new FirearmExport($firearmId);
-    
-            // Generate and store the export file
+
+                // Generate and store the export file
             $fileName = 'firearm_' . time() . '-' . $firearmId . '.xlsx';
             Excel::store($export, 'uploads/excel-data/' . $fileName, 'real_public');            
-            
+
             $download_url = asset('uploads/excel-data/firearm_' .time() .'-'. $request->id . '.xlsx') ; 
-       
+
             return response()->json([
                 'status' => true,
                 'message' => '',
                 'data' =>  $download_url ,
             ]);
-            
+
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
@@ -1108,19 +1097,19 @@ class GunDetailController extends Controller
 
             $accessoryId = (int) $request->id;
             $export = new FirearmAccessoryExport($accessoryId);
-    
-            // Generate and store the export file
+
+                // Generate and store the export file
             $fileName = 'accessory_' . time() . '-' . $accessoryId . '.xlsx';
             Excel::store($export, 'uploads/excel-data/' . $fileName, 'real_public');            
-            
+
             $download_url = asset('uploads/excel-data/'.$fileName) ; 
-       
+
             return response()->json([
                 'status' => true,
                 'message' => '',
                 'data' =>  $download_url ,
             ]);
-            
+
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,

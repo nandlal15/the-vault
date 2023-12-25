@@ -45,8 +45,8 @@
 }
 </style>
 @if (session('success_msg'))
-    <div class="alert alert-success">
-    <span class="closebtn" onclick="this.parentElement.style.display='none';">&times;</span>  
+    <div class="alert alert-success"  id='Message' >
+    <span class="closebtn"onclick="this.parentElement.style.display='none';">&times;</span>  
         {{ session('success_msg') }}
     </div>
     <!-- <div class="alert success">
@@ -55,12 +55,19 @@
 </div> -->
 @endif
 @if (session('error_msg'))
-    <div class="alert alert-danger">
-    <span class="closebtn" onclick="this.parentElement.style.display='none';">&times;</span>  
+    <div class="alert alert-danger" id='Message'>
+    <span class="closebtn"  onclick="this.parentElement.style.display='none';">&times;</span>  
         {{ session('error_msg') }}
     </div>
 @endif
 
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.3/jquery.min.js"></script>
+<script>
+
+$(document).ready(function(){
+    $("#Message").delay(1500).slideUp(300);
+});
+  </script>
 
 
 

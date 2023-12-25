@@ -17,14 +17,14 @@ class MenufracturerController extends Controller
     /**gun category list function start*/
     public function makersList(Request $request)
     {
+
         $title = "Manufacturer List";
         $breadcrumbs = [
             ['name' => $title, 'relation' => 'Current', 'url' => '']
         ];
         //dd($request);
         if ($request->ajax()) {
-            $data = Menufracturer::latest()->where('firearm_menufracturers.deleted_at', 0)->where('status',1)->get();
-            // dd($data);
+            $data = Menufracturer::latest()->where('deleted_at',0)->where('status',1)->get();
             
             $table = DataTables::of($data)
 
@@ -52,11 +52,12 @@ class MenufracturerController extends Controller
 
     /** create function start*/
      public function create(Request $request) {
-        $title = "Manufacturer Create";
+     
+         $title = "Manufacturer Create";
         $breadcrumbs = [
             ['name' => $title, 'relation' => 'Current', 'url' => '']
         ];
-        return view('admin.menufracturer.create',compact('title', 'breadcrumbs'));
+        return view('admin.menufracturer.create', compact('title', 'breadcrumbs'));
     }
     /** create function start*/
 
@@ -67,7 +68,7 @@ class MenufracturerController extends Controller
         try {
             
             $message = [
-               'makers_name.required'=> 'please enter the gun category',              
+               'makers_name.required'=> 'Please enter a vaild manufacturer name',              
             ];
            
            $validator = Validator::make($request->all(),[
@@ -84,7 +85,7 @@ class MenufracturerController extends Controller
                 $firearmMenufracturer->save();        
                 return json_encode([
                     'status' => true, 
-                    'message' => __("Firearm Manufacturer add successfully.")
+                    'message' => __("Firearm manufacturer created successfully.")
                 ]);
        
             }       
@@ -156,7 +157,7 @@ class MenufracturerController extends Controller
                     $menufracturer = Menufracturer::find($id);
                     $menufracturer->menufracturer_name = $request->makers_name;
                     $menufracturer->save();
-                  
+                    
 
                     if ($menufracturer) {
                         return ['status' => 'true', 'message' => __("Manufacturer updated successfully.")];
@@ -176,10 +177,11 @@ class MenufracturerController extends Controller
     /** gun category delete function start*/
     public function destroy(Request $request, $id){
         $gun_category = Menufracturer::find($id);
-        $gun_category->deleted_at= 1;
-        $gun_category->save();
+        $gun_category->deleted_at = 1;
+          $gun_category->save();
+        
         // Session::
-        return redirect()->back()->with('success_msg', "manufacturer deleted successfully.");
+        return redirect()->back()->with('success_msg', "Manufacturer deleted successfully.");
     }
     /** gun category delete function end*/
 

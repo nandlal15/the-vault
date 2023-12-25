@@ -50,14 +50,12 @@ class UserController extends Controller
                 } else {
 
                     $otp_expiry = date('Y-m-d H:i:s', strtotime($this->otpExpiryTime));
-                    // $otp = mt_rand(100000, 999999);
-                    $otp = 123456;
+                    $otp = mt_rand(100000, 999999);
+                    // $otp = 123456;
 
 
                     $userOtp = UserOtp::where('email', '=', $req->email)->first();
-                    if ($userOtp) {
-
-                        
+                    if ($userOtp) {                        
                         $otp_expiry = date('Y-m-d H:i:s', strtotime($userOtp->opt_expiry));
 
 
@@ -71,22 +69,18 @@ class UserController extends Controller
                         
                         $message = "OTP resent successfully.";
 
-                    //     $mail_data = [
-                    //       'email' => $req->email,
-                    //       'otp' => $otp
-                    //   ];                       
+                        $mail_data = [
+                          'email' => $req->email,
+                          'otp' => $otp
+                        ];                       
 
-                    //     $email_subject = "Otp From ".config('app.name');
-                    //       Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $formData) {
-                    //           $message->to($formData['email'], config('app.name'))->subject($email_subject);
-                    //       });
-                        $email_data['link'] = '<h2>Hello, ' . $req->email . '</h2>';
-                        $email_data['link'] .= '<h3>Welcome to My Next Vote family</h3>';
-                        $email_data['link'] .= '<p>Your verification code is <b>' . $otp . '</b> please verify your account.</p>';
+                        $email_subject = "Otp From ".config('app.name');
+                          Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $formData) {
+                              $message->to($formData['email'], config('app.name'))->subject($email_subject);
+                          });
+                        
 
-                        // Email::send('email-verification', $email_data, $req->email, "Verify Email OTP");
-
-                        // $message = "OTP resent successfully.";
+                        $message = "OTP resent successfully.";
 
                         $formData['otp'] = $otp;
 
@@ -97,21 +91,16 @@ class UserController extends Controller
                     
                         $message = "OTP for verification has been sent to your email. Please check your mail box.";
 
-                        // $mail_data = [
-                        //     'email' => $req->email,
-                        //     'otp' => $otp
-                        // ];                       
+                        $mail_data = [
+                            'email' => $req->email,
+                            'otp' => $otp
+                        ];                       
                         
-                        //   $email_subject = "Otp From ".config('app.name');
-                        //     Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $formData) {
-                        //         $message->to($formData['email'], config('app.name'))->subject($email_subject);
-                        //     });
-
-                        $email_data['link'] = '<h2>Hello, ' . $req->email . '</h2>';
-                        $email_data['link'] .= '<h3>Welcome to My Next Vote family</h3>';
-                        $email_data['link'] .= '<p>Your verification code is <b>' . $otp . '</b> please verify your account.</p>';
-
-                        // Email::send('email-verification', $email_data, $req->email, "Verify Email OTP");
+                          $email_subject = "Otp From ".config('app.name');
+                            Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $formData) {
+                                $message->to($formData['email'], config('app.name'))->subject($email_subject);
+                            });
+                      
 
                         $formData['otp'] = $otp;
 
@@ -198,7 +187,7 @@ class UserController extends Controller
                     $jwtToken = JWTAuth::fromUser($user);
                     $user->isdont_askon = (int) $data['isdont_askon'];                    
 
-                    $message = "Sign-up successful.";
+                    $message = "Sign-up successfully.";
                     return response()->json(['status' => true, 'message' => $message, 'data' => $user, 'token' => $jwtToken]);
                     
                 } else {
@@ -276,7 +265,7 @@ class UserController extends Controller
 
                         return response()->json([
                             'status' => true,                          
-                            'message' => 'Login successful',
+                            'message' => 'Login successfully.',
                             'data' => $user,
                             'type' => 'bearer',
                             'token' => $jwtToken,
@@ -326,15 +315,15 @@ class UserController extends Controller
                     } else if ($user->status == 0) {
                         return response()->json([
                             'status' => false, 
-                            'message' => 'Your account is deactivated. Please contact to adminstrator.', 
+                            'message' => 'Your account has been deactivated by admin, Please contact to administrator.', 
                             'data' => (object) []
                         ]);
 
                     } else {
 
                         $otp_expiry = date('Y-m-d H:i:s', strtotime($this->otpExpiryTime));
-                        // $otp = mt_rand(100000, 999999);
-                        $otp = 123456;
+                        $otp = mt_rand(100000, 999999);
+                        // $otp = 123456;
                         $data['otp'] = $otp;
                         $userOtp = UserOtp::where('email', '=', $request->email)->first();
                         if ($userOtp) {
@@ -350,27 +339,15 @@ class UserController extends Controller
                             $userOtp->update(['otp' => $otp, 'opt_expiry' => $otp_expiry]);
 
                             // Send Email
-                            // $mail_data = [
-                            //     'email' => $request->email,
-                            //     'otp' => $otp
-                            // ];                       
+                            $mail_data = [
+                                'email' => $request->email,
+                                'otp' => $otp
+                            ];                       
       
-                            //   $email_subject = "Otp From ".config('app.name');
-                            //     Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $data) {
-                            //         $message->to($data['email'], config('app.name'))->subject($email_subject);
-                            //     });
-
-                            if (!empty($user->first_name)) {
-                                $email_data['link'] = '<h2>Hello, ' . $user->first_name . '</h2>';
-                            } else {
-                                $email_data['link'] = '<h2>Hello, ' . $user->email . '</h2>';
-                            }
-                            $email_data['link'] .= '<h3>You are receiving this email because we received a password reset request for your account.</h3>';
-                            $email_data['link'] .= '<p>The Verification Code Is: <b>' . $otp . '</b></p>';
-                            $email_data['link'] .= '<p>Please use this for verification check.</p>';
-                            $email_data['url'] = '';
-                            
-                            // Email::send('reset-password', $email_data, $request->email, "Reset Password Verification Code");
+                              $email_subject = "Otp From ".config('app.name');
+                                Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $data) {
+                                    $message->to($data['email'], config('app.name'))->subject($email_subject);
+                                });                           
 
                             return response()->json([
                                 'status' => true, 
@@ -382,29 +359,18 @@ class UserController extends Controller
 
                             UserOtp::create(['email' => $request->email, 'otp' => $otp, 'opt_expiry' => $otp_expiry]);
 
-                            // $mail_data = [
-                            //     'email' => $request->email,
-                            //     'otp' => $otp
-                            // ];                       
-      
-                            // $email_subject = "Otp From ".config('app.name');
-                            // Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $data) {
-                            //     $message->to($data['email'], config('app.name'))->subject($email_subject);
-                            // });
-
                             // Send Email
                             
-                            if (!empty($user->first_name)) {
-                                $email_data['link'] = '<h2>Hello, ' . $user->first_name . '</h2>';
-                            } else {
-                                $email_data['link'] = '<h2>Hello, ' . $user->email . '</h2>';
-                            }
-                            $email_data['link'] .= '<h3>You are receiving this email because we received a password reset request for your account.</h3>';
-                            $email_data['link'] .= '<p>The Verification Code Is: <b>' . $otp . '</b></p>';
-                            $email_data['link'] .= '<p>Please use this for verification check.</p>';
-                            $email_data['url'] = '';
+                            $mail_data = [
+                                'email' => $request->email,
+                                'otp' => $otp
+                            ];                       
+      
+                            $email_subject = "Otp From ".config('app.name');
 
-                           // Email::send('reset-password', $email_data, $request->email, "Reset Password Verification Code");
+                            Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $data) {
+                                $message->to($data['email'], config('app.name'))->subject($email_subject);
+                            });                           
 
                             return response()->json([
                                 'status' => true, 
@@ -456,7 +422,7 @@ class UserController extends Controller
                         }
 
                         if ($user->status == 0) {
-                            return response()->json(['status' => false, 'message' => 'Your account is deactivated. Please contact to admin.', 'data' => (object) []]);
+                            return response()->json(['status' => false, 'message' => 'Your account has been deactivated by admin, Please contact to administrator.', 'data' => (object) []]);
                         } else if (Hash::check($data['password'], $user->password)) {
                             return response()->json(['status' => false, 'message' => 'You have entered old password.', 'data' => (object) []]);
                         } else {
@@ -468,7 +434,7 @@ class UserController extends Controller
                             $user->save();
 
 
-                            return response()->json(['status' => true, 'message' => 'Password reset successfully.', 'data' => $user]);
+                            return response()->json(['status' => true, 'message' => 'Password updated successfully.', 'data' => $user]);
                         }
                     } else {
                         $message = "Invalid OTP, please try again.";
@@ -508,8 +474,8 @@ class UserController extends Controller
                 } else {
 
                     $otp_expiry_time = date('Y-m-d H:i:s', strtotime($this->otpExpiryTime));
-                    // $otp =  mt_rand(100000, 999999);
-                    $otp = 123456;
+                    $otp =  mt_rand(100000, 999999);
+                    // $otp = 123456;
 
                     $data = [];
                     $data['email'] = $request->email;
@@ -517,7 +483,6 @@ class UserController extends Controller
 
                     $userOtp = UserOtp::where('email', $request->email)->first();
                     if ($userOtp) {
-
 
                         $current_time = date('Y-m-d H:i:s');
                         $otp_expiry = date('Y-m-d H:i:s', strtotime($userOtp->opt_expiry));
@@ -527,21 +492,31 @@ class UserController extends Controller
                              return response()->json(['status' => false, 'message' => $message, 'data' => (object)[]]);
                          } */
 
-                        $userOtp->update(['otp' => $otp, 'opt_expiry' => $otp_expiry_time]);
+                        $userOtp->update(['otp' => $otp, 'opt_expiry' => $otp_expiry_time]);  
 
-                        $email_data['link'] = '<h2>Hello, ' . $request->email . '</h2>';
-                        $email_data['link'] .= '<p>Your verification code is <b>' . $otp . '</b></p>';
+                        $mail_data = [
+                          'email' => $request->email,
+                          'otp' => $otp
+                        ];                       
 
-                        // Email::send('otp-verification', $email_data, $request->email, "Verify Email OTP");
+                        $email_subject = "Otp From ".config('app.name');
+                          Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $data) {
+                              $message->to($data['email'], config('app.name'))->subject($email_subject);
+                          });
 
                         return response()->json(['status' => true, 'message' => $message, 'data' => $data]);
                     } else {
                         UserOtp::create(['email' => $request->email, 'otp' => $otp, 'opt_expiry' => $otp_expiry_time]);
 
-                        $email_data['link'] = '<h2>Hello, ' . $request->email . '</h2>';
-                        $email_data['link'] .= '<p>Your verification code is <b>' . $otp . '</b></p>';
+                        $mail_data = [
+                          'email' => $request->email,
+                          'otp' => $otp
+                        ];                       
 
-                        // Email::send('otp-verification', $email_data, $request->email, "Verify Email OTP");
+                        $email_subject = "Otp From ".config('app.name');
+                          Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $data) {
+                              $message->to($data['email'], config('app.name'))->subject($email_subject);
+                          });
 
                         return response()->json(['status' => true, 'message' => $message, 'data' => $data]);
                     }
@@ -553,24 +528,23 @@ class UserController extends Controller
     }
     /** Resend Otp function end*/
 
-     /** otp verify function start */
-     public function otpVerify(Request $request)
-     {
+    /** otp verify function start */
+    public function otpVerify(Request $request)
+    {
         // dd('test');
-         try{
-             $data = $request->all();
-             $validator = Validator::make($request->all(), [
+        try{
+            $data = $request->all();
+            $validator = Validator::make($request->all(), [
                 'email' => 'required|email',
                 'otp' => 'required'
-             ]);
-             if ($validator->fails()) {
-       
-                 return response()->json([
+            ]);
+            if ($validator->fails()) {
+                return response()->json([
                     'status'=> false,
                     'message' => $validator->errors()->first(),
                     'data'=> (object) [],
-                 ]);
-             }else{
+                ]);
+            }else{
                 $user = User::where(['email'=> $data['email'], 'status' => 1])->first();
                  $userOtp = UserOtp::where(['email' => $user->email, 'otp' => $request->otp])->first();
  
@@ -587,18 +561,18 @@ class UserController extends Controller
                         //delete OTP.
                         UserOtp::where('email', $user->email)->delete();
                         
-                        return response()->json(['status' => true, 'message' => 'Otp is verified.', 'data' => $user]);
+                        return response()->json(['status' => true, 'message' => 'Otp verified.', 'data' => $user]);
                     }
                 } else {
                     $message = "Invalid OTP, please try again.";
                     return response()->json(['status' => false, 'message' => $message, 'data' => (object) []]);
                 }
-             }
+            }
  
-         } catch (\Exception $e) {
+        } catch (\Exception $e) {
              return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
-         }
-     }
+        }
+    }
      /** otp verify function end */
  
 
@@ -720,7 +694,7 @@ class UserController extends Controller
                     $userDevice->device_token = NULL;
                     $userDevice->save();
                     $response['status'] = true;
-                    $response['message'] = 'Logout successful';
+                    $response['message'] = 'Logout successfully.';
                 
                 } else {                    
                     $response['message'] = 'Invalid Device ID';
@@ -792,6 +766,7 @@ class UserController extends Controller
     }
     /** User Edit Profile function end*/
 
+    /** change password function start */
     public function changePassword(Request $request)
     {
         try {
@@ -845,7 +820,9 @@ class UserController extends Controller
             return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
         }
     }
+    /** change password function end */
 
+    
     /** User Profile get function start*/
     public function getProfile()
     {
@@ -1036,10 +1013,9 @@ class UserController extends Controller
                 ]);
             }
 
-
             return response()->json([
                 'status' => true,
-                'message' => 'notification list.',
+                'message' => 'Notification list.',
                 'data' => $user_notifications
 
             ]);
@@ -1062,7 +1038,7 @@ class UserController extends Controller
 
             return response()->json([
                 'status'=>true,
-                'message'=>'notification delete successfully.',
+                'message'=>'Notification delete successfully.',
                 'data'=>(object)[]
             ]);
         }catch (\Exception $e){
@@ -1074,6 +1050,7 @@ class UserController extends Controller
         }
     }
     /** notification delete function end */
+
 
 
 }

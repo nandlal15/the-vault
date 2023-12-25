@@ -1,22 +1,19 @@
 @extends('admin.layouts.app')
 @section('content')
 
- <style>
-     div.dt-buttons{
-        float: none;
-        }
-        div#userTable_length {
-    display: contents;
+<style>
+div.dt-buttons {
+    float: none;
 }
 
-
-
-
- </style>
+div#userTable_length {
+    display: contents;
+}
+</style>
 
 <div class="row">
     <div class="col-md-12">
-      <a class="btn btn-primary btn-lg float-right mb-2" href="{{ url('admin/posts/create')}}">Add </a>
+        <a class="btn btn-primary btn-lg float-right mb-2" href="{{ url('admin/posts/create')}}">Add </a>
     </div>
 </div>
 <div class="row">
@@ -52,74 +49,103 @@
 
 
 @section('scripts')
-    <script>
+<script>
+$('#postTable').DataTable({
+    processing: true,
+    serverSide: false,
+    method: 'POST',
+    ajax: "{{ route('admin.posts-list',['type'=>$type]) }}",
+    data: {
+        "_token": "{{ csrf_token() }}",
+    },
 
-        $('#postTable').DataTable({
-            processing: true,
-            serverSide: false,
-            method: 'POST',
-            ajax: "{{ route('admin.posts-list',['type'=>$type]) }}",
-            data: {
-                    "_token": "{{ csrf_token() }}",                   
-                },
-            
-            columns: [{
-                    data: 'DT_RowIndex',
-                    searchable: false
-                },
-                {
-                    data: 'post_title',
-                    searchable: true
-                },
-                {
-                    data: 'post_type',
-                    searchable: false
-                }, 
-                {
-                    data: 'post_description',
-                    searchable: false
-                },
-                            
-                {
-                    data: 'status',
-                    searchable: false
-                },
-                {
-                    data: 'action',
-                    orderable: false,
-                    searchable: false
-                }
-            ],
-        });
+    columns: [{
+            data: 'DT_RowIndex',
+            searchable: false
+        },
+        {
+            data: 'post_title',
+            searchable: true
+        },
+        {
+            data: 'post_type',
+            searchable: false
+        },
+        {
+            data: 'post_description',
+            searchable: false
+        },
 
-        /*change user status activate and deactivate*/
+        {
+            data: 'status',
+            searchable: false
+        },
+        {
+            data: 'action',
+            orderable: false,
+            searchable: false
+        }
+    ],
+});
 
-        $(document).on('click', '.status_togBtn', function(event) {
+/*change user status activate and deactivate*/
 
-            event.preventDefault();
-            var id = $(this).data('id');
-            var el = $(this);
-            var url = "{{ route('admin.posts.status') }}";
+$(document).on('click', '.status_togBtn', function(event) {
 
-            $.ajax({
-                method: 'POST',
-                url: url,
-                data: {
-                    "_token": "{{ csrf_token() }}",
-                    "id": id
-                },
-                success: function(response) {
+    event.preventDefault();
+    var id = $(this).data('id');
+    var el = $(this);
+    var url = "{{ route('admin.posts.status') }}";
 
-                    if (response.val) {
-                        swal("Success", response.success, "success");
+    $.ajax({
+        method: 'POST',
+        url: url,
+        data: {
+            "_token": "{{ csrf_token() }}",
+            "id": id
+        },
+        success: function(response) {
 
-                    } else {
-                        swal("Success", response.success, "success");
-                    }
+            if (response.val) {
+                swal("Success", response.success, "success");
 
-                    el.prop('checked', response.val);
-                }
-            });
-        });
-    </script>
+            } else {
+                swal("Success", response.success, "success");
+            }
+
+            el.prop('checked', response.val);
+        }
+    });
+});
+
+
+/** delete message time oute */
+// $(document).on('click', '#cat_delete', function(event) {
+
+//     event.preventDefault();
+//     var id = $(this).data('id');
+//     var el = $(this);
+//     var url = "{{ url('destr') }}";
+
+//     $.ajax({
+//         method: 'POST',
+//         url: url,
+//         data: {
+//             "_token": "{{ csrf_token() }}",
+//             "id": id
+//         },
+//         success: function(response) {
+
+//             if (response.val) {
+//                 swal("Success", response.success, "success");
+
+//             } else {
+//                 swal("Success", response.success, "success");
+//             }
+
+//             el.prop('checked', response.val);
+//         }
+//     });
+// });
+</script>
 @endsection

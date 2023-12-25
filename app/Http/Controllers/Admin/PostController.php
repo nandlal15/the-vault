@@ -88,7 +88,6 @@ class PostController extends Controller
     /** create function start*/
     public function create(Request $request)
     {
-
         $title = "Post Create";
         $breadcrumbs = [
             ['name' => $title, 'relation' => 'Current', 'url' => '']
@@ -99,37 +98,58 @@ class PostController extends Controller
 
     /** Category Store function Start */
     public function store(Request $request)
-    {
-
-        // dd("sdsdsdsd");
+    { 
         try { 
             $message = [
-                'post_title.required'=>'please enter your post title.',
-                'post_type.required'=>'please enter your post type.',
-                'post_desc.required'=>'please enter your post description.',
+                'post_title.required'=>'Please enter your post title.',
+                'post_type.required'=>'Please enter your post type.',
+                'post_type.in' => 'Supported type is news and rebate',
+                'post_desc.required'=>'Please enter your post description.',
+                'post_url.required' => 'Please enter a valid URL',
+                'post_url.0.required' => 'Please enter a valid URL',
+                'post_image.required' => 'Must select an image.',
+                'post_image.*.mimes' => 'Supported image formats are jpeg, png, jpg, and gif.',
                
             ];     
             $validator = Validator::make($request->all(), [
+               
                 'post_title' => 'required',
                 'post_type' => 'required|in:news,rebate,News,Rebate',
-                'post_desc' =>  $request->post_type == 'news' ? 'required|string|max:500' : '',
-                'post_url.*' => $request->post_type == 'news' ? '' : 'required',
-                'post_image'=> 'nullable',
+                'post_desc' =>  $request->post_type == 'news' ? 'required|string|max:500' : 'nullable',
+                'post_url.0' => $request->post_type == 'news' ? 'nullable' : 'required|url|min:1|url',
+                'post_image'=> 'required',
 
             ],$message);
             
-            if ($validator->fails()) {
-                // dd("if");
-                return response()->json(['status' => false , 'error' => $validator->messages()], 200);
-            } else {
-        // dd("else");
-               
+            if ($validator->fails()) {              
+            
+               return response()->json(['status' => false , 'error' => $validator->messages()], 200);
+            } else {              
+
+                $url = json_encode($request->post_url);
+
                 $admin_post = new Post();
+                $admin_post->user_id = 0;
                 $admin_post->user_type = 'admin';
                 $admin_post->post_title = $request->post_title;
                 $admin_post->post_type = strtolower($request->post_type);
                 $admin_post->post_description = $request->post_desc;
-                $admin_post->url = json_encode($request->post_url);
+                
+                if($request->post_type == 'news'){
+                    if($request->post_url[0]==null){
+                        
+                       $admin_post->url = null;
+                    }
+                    else{
+                    
+                        $admin_post->url = json_encode($request->post_url);
+                    }
+
+                }
+                else{
+                    $admin_post->url = json_encode($request->post_url);
+                }
+                // $admin_post->url = $url ?? null;
                 $admin_post->save();
                 //    dd($request->post_image);
                 if (isset($request->post_image)) {
@@ -157,7 +177,7 @@ class PostController extends Controller
                 //     'data'=> $admin_post
                 // ]);
 
-                return response()->json(['status'=>true ,'message'=>'Firearm Category add successfully.']);   
+                return response()->json(['status'=>true ,'message'=>'Post created successfully.']);   
 
 
             }
@@ -170,7 +190,6 @@ class PostController extends Controller
             ]);
 
         }
-
     }
     /** Category Store function End */
 
@@ -186,8 +205,7 @@ class PostController extends Controller
 
         $post = Post::find($id);
         $post_images = PostImage::where('post_id', $id)->get();
-        // dd($post_images);       
-        // $reports = Report::with('user')->where('post_id', $id)->get();
+       
         
         if ($post) {
             return view('admin/posts/view-post', compact('title', 'breadcrumbs', 'post', 'post_images'));
@@ -209,6 +227,7 @@ class PostController extends Controller
         ];
 
         $post = Post::find($id);
+        // dd($post);
                 
         if ($post) {
             return view('admin/posts/edit', compact('title', 'breadcrumbs', 'post'));
@@ -223,10 +242,11 @@ class PostController extends Controller
     public function update(Request $request, $id)
     {
         try {
-
+            // dd($request->all());
+            $data = $request->all();
             $validator = Validator::make($request->all(), [
-                'post_desc' => $request->post_type == 'news' ? 'required|string|max:500' : '',
-                'post_url.*' => $request->post_type == 'news' ? '' : 'required',
+                'post_desc' => 'nullable',
+                'post_url.0' =>'nullable',
 
             ]);
             if ($validator->fails()) {
@@ -236,14 +256,18 @@ class PostController extends Controller
                 ]);                        
                    
             } else {
+                $data['post_url'] = array_filter($data['post_url'], function ($value) {
+                    return $value !== null;
+                });
 
                 $post = Post::find($id);
+
                 $post->post_description = $request->post_desc;
-                $post->url = $request->post_url ? $request->post_url:'';
-                $post->save();              
+                $post->url = $data['post_url'];
+                $post->save();               
 
                 if ($post) {
-                    return ['status' => 'true', 'message' => __("post updated successfully.")];
+                    return ['status' => 'true', 'message' => __("Post updated successfully.")];
 
                 } else {
                     return ['status' => 'true', 'message' => __("Something went wrong, Please try again!")];
@@ -273,13 +297,16 @@ class PostController extends Controller
     {
         $post = Post::find($id);
         $post->delete();
-        
-        return redirect()->back()->with('success_msg', "post deleted successfully.");
+        // Session::
+        return response()->json(['success' => 'Post deleted successfully.']);
+        // return redirect()->back()->with('success_msg', "post deleted successfully.");
     }
-    /** gun category delete function end*/   
+    /** gun category delete function end*/  
+
+
 
     /** report list function start*/
-     public function reportList(Request $request){
+    public function reportList(Request $request){
         try{
             $title = "Report List";
             
@@ -334,7 +361,7 @@ class PostController extends Controller
             $notification = Notification::where('report_post_id',$id)->first();
             $notification->delete();        
             
-            return redirect()->route('admin.report-list')->with('success_msg','reported post deleted success');
+            return redirect()->route('admin.report-list')->with('success_msg','Reported post deleted successfully');
         
         }catch(\Exception $e){
             return ['status' => 'false', 'message' => $e->getMessage()];
@@ -351,11 +378,11 @@ class PostController extends Controller
                 ['name' => $title, 'relation' => 'Current', 'url' => '']
             ]; 
             
-            $report_post = Post::where('id',$id)->with('user','post_images','reports','reports.report_post_user')->first();            
-            
-            // dd($report_post);
+            $report_post = Post::where('id',$id)->with('post_images','reports','reports.report_post_user')->first();
+                // dd($report_post);
+
             if ($request->ajax()) {
-                // dd('hllo');
+               
                 $data = Report::where('post_id',$id)
                 ->select('reports.*','users.id','users.user_name')
                 ->join('users','users.id','=','reports.user_id')
@@ -372,29 +399,22 @@ class PostController extends Controller
             return view('admin/report/view-report', compact('title', 'breadcrumbs', 'report_post',));
         } catch(\Exception $e){
             return ['status' => 'false', 'message' => $e->getMessage()];
-        }
-       
+        }       
     }
     /** view report function end*/ 
     
      /** notification count read function start*/
-     public function notificatinRead(Request $request){
+    public function notificatinRead(Request $request){
         try{
-             $title = "Notification List";
+            $title = "Notification List";
             $breadcrumbs = [
                 ['name' => $title, 'relation' => 'Current', 'url' => '']
             ];    
     
             if ($request->ajax()) {
                
-                $data = Notification::where('is_read', 0)
-                ->where('notification_type', 'post-report')
-                ->select('sender.id as user_id', 'sender.user_name as sender_name','receiver.id as receiver_id', 'receiver.user_name', 'notifications.*')
-                ->join('users as sender', 'sender.id', '=', 'notifications.user_id')
-                ->join('users as receiver', 'receiver.id', '=', 'notifications.receiver_id')
-                ->get();
-
-                // dd($data);             
+                $data = Notification::where(['is_read' => 0, 'notification_type' => 'post-report'])->get();
+                // dd($data);
                
                 $table = DataTables::of($data)
 
@@ -422,9 +442,9 @@ class PostController extends Controller
     /** notification count read function end*/
     
      /** view report function start*/
-     public function viewNotification(Request $request, $id)
-     {
-         try{
+    public function viewNotification(Request $request, $id)
+    {
+        try{
            
              $title = "View Notification";
              $breadcrumbs = [
@@ -436,9 +456,10 @@ class PostController extends Controller
              $notification->save();
             
              //post detail of report 
-             $report_post = Post::where('id',$notification->report_post_id)->with('user','post_images','reports','reports.report_post_user')->first();            
+             $report_post = Post::where('id',$notification->report_post_id)->with('post_images','reports','reports.report_post_user')->first(); 
+                        
             
-           
+           // dd($report_post);
              if ($request->ajax()) {
                 //report data with reporter name 
                  $data = Report::where('post_id',$notification->report_post_id)
@@ -472,7 +493,7 @@ class PostController extends Controller
             $notification = Notification::where('report_post_id',$id)->first();
             $notification->delete();        
             
-            return redirect()->route('admin.notification')->with('success_msg','reported post deleted success');
+            return redirect()->route('admin.notification')->with('success_msg','Reported post deleted successfully.');
         
         }catch(\Exception $e){
             return ['status' => 'false', 'message' => $e->getMessage()];

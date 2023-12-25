@@ -28,6 +28,10 @@
                                 <label for="category_name">Gun Category</label>
                                 <input type="text" class="form-control" 
                                     id="category_name" placeholder="Category Name" name="category_name">
+                                    
+                                    @error('category_name')
+                                    <span class="text-danger">{{ $message }}</span>
+                                    @enderror
                             </div>                 
                           
 
@@ -47,7 +51,7 @@
     <script>
 
     
-$(document).on( 'submit','#categoryform',function(e) {  // $formData = ['name' => $request->get('name')];
+$(document).on( 'submit','#categoryform',function(e) {  
     e.preventDefault();           
 
         $.ajax({

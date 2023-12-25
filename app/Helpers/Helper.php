@@ -103,11 +103,11 @@ function sendNotification($data)
                     "notification" => [
                         "title" => $title,
                         "message" => $message,
-                        'data'=>[$gun_id,$type],                        
+                        'data'=>$gun_id,                        
                         "priority" => 'high',
                         "click_action" => "FCM_PLUGIN_ACTIVITY",
                         "body" => $message,
-                        "sound" => true,                 
+                        "sound" => true, 
 
                     ]
                 ];

@@ -102,7 +102,8 @@ class BroadcastController extends Controller
                 "message" =>  $request->message,
                 "image" => url('public/assets/common/images/Login Logo@3x.png'),    
                 "action" => "adminNotification",
-                "type" => "admin_notification",               
+                "type" => "admin_notification",
+                'notification_type' => "broadcast-notification",               
                 "amount" => 0,
             ];
              sendNotification($value);            
@@ -130,3 +131,4 @@ class BroadcastController extends Controller
     }
 }
     
+

@@ -100,7 +100,7 @@ class UserController extends Controller
                 'country_code' => 'nullable',
                 'mobile' => 'nullable|numeric',
                 'profile_picture' => 'nullable|mimes:jpeg,png,jpg,gif,svg',
-                'status' => 'required|in:0,1',
+                // 'status' => 'required|in:0,1',
                
             ]);
             if ($validator->fails()) {
@@ -122,7 +122,7 @@ class UserController extends Controller
                     'country_code' => $request->country_code,
                     'mobile' => $request->mobile,
                     'mobile_number' => str_replace("+", "", $request->country_code) . $request->mobile,
-                    'status' => $request->status,
+                    // 'status' => $request->status,
                     //'latitude' => $request->latitude,
                     //'longitude' => $request->longitude,
                 ];
@@ -150,7 +150,7 @@ class UserController extends Controller
                 $affected = $user->update($data);
 
                 if ($affected) {
-                    return ['status' => 'true', 'message' => __("User data updated successfully.")];
+                    return ['status' => 'true', 'message' => __("User updated successfully.")];
                     
                 } else {
                     return ['status' => 'true', 'message' => __("Something went wrong, Please try again!")];
@@ -208,6 +208,7 @@ class UserController extends Controller
 
     }
 
+
     public function deleteRequestslist(Request $request){
         try {
         $title = "Delete Request List";
@@ -250,8 +251,11 @@ class UserController extends Controller
     public function deleteUserAccount(Request $request)
     {
         try{
-            $id = $request->id;
-            $uid = $request->uid;
+       
+
+       $id = $request->id;
+       $uid = $request->uid;
+
            //dd($uid);
             User::whereId($id)->delete();
             DeleteRequest::whereId($uid)->delete();
@@ -295,7 +299,7 @@ class UserController extends Controller
 
         $notification->save();
     
-        return redirect()->back()->with('message', 'Your Brodcast submitted, Thank You!');
+        return redirect()->back()->with('message', 'Your broadcast notification submitted, Thank You!');
 
             
         }catch (\Exception $e) {

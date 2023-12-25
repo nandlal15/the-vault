@@ -53,7 +53,7 @@ class SubscriptionController extends Controller
         $plan_update = SubscriptionPlan::where('id',$request->id)->where('status',1)->first();
         $plan_update->amount = $request->amount ? $request->amount : $plan_update->amount;
         $plan_update->save();
-        return redirect()->route('subscription.plan')->with('success_msg','subscription plan amount updated successful.');
+        return redirect()->route('subscription.plan')->with('success_msg','Subscription plan amount updated successfully.');
 
     }catch(\Exception $e){
         return ['status' => 'false', 'message' => $e->getMessage()];
@@ -72,7 +72,7 @@ class SubscriptionController extends Controller
         $row->status = $row->status == 1 ? 0 : 1;
         $row->save();
 
-        return response()->json(['success' => 'User status changed successfully.', 'val' => $row->status]);
+        return response()->json(['success' => 'Plan status changed successfully.', 'val' => $row->status]);
     }
     /** status update function end */
 

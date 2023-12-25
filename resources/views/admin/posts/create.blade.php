@@ -1,75 +1,86 @@
 @extends('admin.layouts.app')
 @section('content')
-<style>
-    .alert-danger {
-        color: red;
-        background-color: #ffff !important;
-        border-color: #fec7c0;
-    }
 
-    .form-group {
-        margin-bottom: 1rem !important;
 
-    }
-</style>
-<div class="row">
-    <div class="col-md-12">
-
-        @if (count($errors) > 0)
-        <div class="alert alert-danger">
-            <ul>
-                @foreach ($errors->all() as $error)
-                <li>{{ $error }}</li>
-                @endforeach
-            </ul>
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1></h1>
+            </div>
         </div>
-        @endif
     </div>
-</div>
-<div class="row">
-    <div class="col-md-12">
-        <div class="tile">
-            <div class="card">
+</section>
+<section class="content">
+    @if(session()->has('status'))
+    <div class="alert alert-success">
+        {{ session()->get('message') }}
+    </div>
+    @endif
+    @if(Session::has('error'))
+    <div class="form-group text-right">
+        <span class="text-danger" role="alert">
+            <strong>{{ session()->get('error') }}</strong>
+        </span>
+    </div>
+    @endif
+
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-primary">
                 <div class="card-body">
-                    <form method="POST" action="" class="forms-sample" accept-charset="UTF-8" id="postform"
-                        enctype="multipart/form-data">
+                    <!-- form -->
+
+
+                    <form method="POST" id="client_add" enctype="multipart/form-data">
                         @csrf
                         <div class="form-group">
                             <label for="post_title">Post Title</label>
-                            <input type="text" class="form-control " id="post_title" placeholder="Post Title/Name"
+                            <input type="text" class="form-control" id="post_title" placeholder="Post Title/Name"
                                 name="post_title">
-                            <div style="margin-top:2px" class="form-group">
-                                <span id="post_title_error" class="alert-danger error-msg" role="alert"> </span>
+                            <div style="margin-top: 15px" class="form-group">
+                                <span id="post_title_error" class="text-danger" role="alert"> </span>
                             </div>
 
                         </div>
+
                         <div class="form-group">
-                            <label for="post_type">Post Type</label>
-                            <input type="text" class="form-control" id="post_type" placeholder="Post Type"
-                                name="post_type">
-                            <div style="margin-top:2px" class="form-group">
-                                <span id="post_type_error" class="alert-danger error-msg" role="alert"> </span>
+                            <label for="post_type">Post Type</label>                            
+                            <select name="post_type" id="post_type" class="form-control">
+                                <option value="none">None</option>
+                                <option value="news">News</option>
+                                <option value="rebate">Rebate</option>                                
+                            </select>
+
+
+                            <div style="margin-top: 15px" class="form-group">
+                                <span id="post_type_error" class="text-danger" role="alert"> </span>
                             </div>
+
                         </div>
                         <div class="form-group">
                             <label for="post_desc">Description</label>
                             <textarea type="text" class="form-control" id="post_desc" placeholder="Post Description"
                                 name="post_desc"></textarea>
-                            <div style="margin-top:2px" class="form-group">
-                                <span id="post_desc_error" class="alert-danger error-msg" role="alert"> </span>
+                            <div style="margin-top: 15px" class="form-group">
+                                <span id="post_desc_error" class="text-danger" role="alert"> </span>
                             </div>
                         </div>
                         <div class="form-group">
                             <label for="post_image">Post Images</label>
                             <input type="file" class="form-control" id="post_image" placeholder="Post Description"
                                 name="post_image[]" multiple>
+                            <div style="margin-top: 15px" class="form-group">
+                                <span id="post_image_error" class="text-danger" role="alert"> </span>
+                            </div>
                         </div>
                         <div class="form-group" style="margin-bottom:5px" id="url">
-                            <label for="post_url">url</label>
-                            <input type="text" class="form-control mt" id="post_url"
-                                placeholder="https://www.google.com" name="post_url[]">
-                            <div style="margin-top:2px" class="form-group">
-                                <span class="post_url_error alert-danger error-msg" role="alert"> </span>
+                            <label for="post_url">Url</label>
+                            <input type="text" class="form-control mt" id="post_url" placeholder="http://www.google.com"
+                                name="post_url[]">
+                            <div style="margin-top: 15px" class="form-group">
+                                <span id="post_url_error" class="text-danger" role="alert"> </span>
                             </div>
                         </div>
                         <div>
@@ -77,147 +88,92 @@
                                 style="font-size:30px; margin-bottom:30px; padding:4px 12px" id="new_url">&#43</a>
                         </div>
 
-                        <button type="submit" id="submit" class="btn btn-primary mr-2">Submit</button>
+                        <button type="submit" class="btn btn-primary mr-2" id="submit-form">Submit</button>
                         <a href="#"><button type="button" class="btn btn-light">Cancel</button></a>
                     </form>
+
+
+
                 </div>
             </div>
         </div>
     </div>
-</div>
 
+</section>
 @endsection
-
 @section('scripts')
-<script>
-    $(document).ready(function () {
-      
 
- 
-        let count = 2;
-        $('#new_url').on("click", function (e) {
-            e.preventDefault();
-            if (count > 5) {
-                alert("Only 5 textboxes allow");
-                return false;
+
+<script type="text/javascript">
+
+$(document).ready(function () {
+
+        
+let count = 2;
+$('#new_url').on("click", function (e) {
+    e.preventDefault();
+    if(count > 5){
+        alert("Only 5 textboxes allow");
+        return false;
+    }else{
+        console.log(count);
+        
+        const input = $("<input>")
+            .attr("type", "text")
+            .attr('name','post_url[]')                  
+            .attr("class", "form-control")
+            .attr("placeholder", "http://www.google.com")
+            .attr("style", "margin-top:10px;")          
+            $('#url').append(input);
+            count++;
+    }
+    
+});
+});
+$(document).on("click", "#submit-form", function(e) {
+    e.preventDefault();
+    var formdata = new FormData($('#client_add ')[0]);
+    $.ajax({
+        type: 'POST',
+        url: "{{ route('admin.posts.store') }}",
+        data: formdata,
+        cache: false,
+        contentType: false,
+        processData: false,
+        success: function(response) {
+            //console.log(response);
+
+            if (response.status == true) {
+                swal({
+                    icon: 'success',
+                    title: response.message,
+                    timer: 2000,
+                }).then(function() {
+                    window.location.href = "{{ url('admin/posts-list') }}";
+                });
+
+                //$('#machine_add ')[0].reset();
+                // $('.pip').remove();
+
             } else {
-                console.log(count);
-
-                const input = $("<input>")
-                    .attr("type", "text")
-                    .attr('name', 'post_url[]')
-                    .attr("class", "form-control")
-                    .attr("placeholder", "http://www.google.com")
-                    .attr("style", "margin-top:10px");
-                // .attr("required", "true");
-
-                $('#url').append(input);
-
-
-                // const errorMessage = $("<span>")
-                //     .addClass(+ post_url + " alert-danger error-msg")
-                //     .attr("role", "alert");
-                // $('#url').append(errorMessage);
-
-                count++;
-                
-            }
-
-        });
-    }); 
-
-    $(document).on("click", "#submit", function (e) {
-        e.preventDefault();       
-        var formdata = new FormData($('#postform ')[0]);
-        $.ajax({
-            type: 'POST',
-            url: "{{ route('admin.posts.store') }}",
-            data: formdata,
-            cache: false,
-            contentType: false,
-            processData: false,
-            success: function (response) {
-               
-                console.log(response.status);
-                if (response.status == true) {
-
-                    swal({
-                        title: response.message,
-                        icon: "success",
-                        dangerMode: false,
-                    }).then(function (isConfirm) {
-                        if (isConfirm) {
-                        }
-                    });
-
-                    setTimeout(function () {
-                        window.location.href = "{{url('admin/posts-list')}}";
-                    }, 1000);
-
-                } else {
-                    for (var key in response.error) {
-                                  
-                            $("#" + key + "_error").html(response.error[key]);                           
+            console.log('response>>>>>>',response);
+                $('.alert-danger').html('');
+                for (var key in response.error) {                
+                    
+                    console.log('value: ' + response.error[key]);
+                    $("#" + key + "_error").html(response.error[key]);
+                    if (key.startsWith('post_url')) {
+                        var index = key.split('.')[0];
+                        console.log('index=======',index);
+                        $("#" + index + "_error").html(response.error[key]);
+                    } else {
+                        $("#" + key + "_error").html(response.error[key]);
                     }
                 }
             }
-        });
+        }
     });
-
-
-
-
-
-
-
-
-// $(document).on('submit', '#postform', function(e) {
-//     e.preventDefault();
-//     var form_data = new FormData(this);
-
-//     $.ajax({
-//         type: "POST",
-//         url: "store",
-//         data: form,
-//         processData: false,
-//         contentType: false,
-//         async: false,
-//         success: function(response) {
-
-//             var response = JSON.parse(response);
-//             // var response = response;
-//             var status = response.status;
-//             var massage = response.massage;
-//             console.log('resposne=======', response);
-//             // alert(response.status);
-//             if (response.status == true) {
-
-//                 swal({
-//                     title: response.message,
-//                     icon: "success",
-//                     dangerMode: false,
-//                 }).then(function(isConfirm) {
-//                     if (isConfirm) {}
-//                 });
-//                 // window.location.href="{{url('admin/category-list')}}";
-
-//                 setTimeout(function() {
-//                     window.location.href = "{{url('admin/posts-list')}}";
-//                 }, 1000);
-
-//             } else {
-
-//                 swal({
-//                     title: response.message,
-//                     icon: "error",
-//                     dangerMode: true,
-//                 }).then(function(isConfirm) {
-//                     if (isConfirm) {}
-//                 });
-//             }
-//         }
-
-//     });
-// });
+});
 </script>
+
 @endsection

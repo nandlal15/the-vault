@@ -403,7 +403,7 @@ class PostController extends Controller
     }
     /** view report function end*/ 
     
-     /** notification count read function start*/
+    /** notification count read function start*/
     public function notificatinRead(Request $request){
         try{
             $title = "Notification List";

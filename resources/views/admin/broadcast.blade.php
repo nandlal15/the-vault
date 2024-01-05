@@ -37,6 +37,9 @@
     font-size: 0.800rem !important;
     font-weight:600 !important;
 }   
+.form-control{
+    padding: 0.875rem 1.350rem !important;
+}
 </style>
 
 <link href="https://cdn.rawgit.com/harvesthq/chosen/gh-pages/chosen.min.css" rel="stylesheet" />

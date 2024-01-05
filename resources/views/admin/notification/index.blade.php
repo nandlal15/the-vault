@@ -26,7 +26,7 @@ div#userTable_length {
                                         <th>#</th>
                                         <th>Post User</th>
                                         <th>Report User</th>
-                                        <th> Notification Title</th>
+                                        <th>Notification Title</th>
                                         <th>Notification Type</th>
                                         <th>Description</th>                                       
                                         <th>Action</th>
@@ -59,7 +59,7 @@ $('#notificationTable').DataTable({
             searchable: false
         },
         {
-            data: 'user_name'
+            data: 'receiver_name'
         },
         {
             data: 'sender_name'

@@ -93,7 +93,7 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
     // posts
     Route::get('/posts-list', [PostController::class, 'postList'])->name('admin.posts-list');
     Route::any('/posts/status', [PostController::class, 'status'])->name('admin.posts.status');
-    Route::any('/posts/create', [PostController::class, 'create'])->name('admin.posts.create');
+    Route::any('/posts/create', [PostController::class, 'createPost'])->name('admin.posts.create');
     Route::post('/posts/store', [PostController::class, 'store'])->name('admin.posts.store');     
     Route::get('/posts/view/{id}', [PostController::class, 'viewPost']);
     Route::get('/posts/edit/{id}', [PostController::class, 'edit']);
@@ -105,20 +105,20 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
     //**************** Category management *****************
      Route::get('/category-list', [GunCategoryController::class, 'categoryList'])->name('admin.category-list');
      Route::any('/category/status', [GunCategoryController::class, 'status'])->name('admin.category.status');
-     Route::any('/category/create', [GunCategoryController::class, 'create'])->name('admin.category.create');
+     Route::any('/category/create', [GunCategoryController::class, 'createCategory'])->name('admin.category.create');
      Route::post('/category/store', [GunCategoryController::class, 'store'])->name('admin.category.store');     
      Route::get('/category/edit/{id}', [GunCategoryController::class, 'edit']);
      Route::post('/category/update/{id}', [GunCategoryController::class, 'update']);
      Route::any('/category/delete/{id}', [GunCategoryController::class, 'destroy']); 
     
    //**************** Menufracturer management *****************
-     Route::get('/menufracturer-list', [MenufracturerController::class, 'makersList'])->name('admin.menufracturer-list');
-     Route::any('/menufracturer/status', [MenufracturerController::class, 'status'])->name('admin.menufracturer.status');
-     Route::any('/menufracturer/create', [MenufracturerController::class, 'create'])->name('admin.menufracturer.create');
-     Route::post('/menufracturer/store', [MenufracturerController::class, 'store'])->name('admin.menufracturer.store');     
-     Route::get('/menufracturer/edit/{id}', [MenufracturerController::class, 'edit']);
-     Route::post('/menufracturer/update/{id}', [MenufracturerController::class, 'update']);
-     Route::any('/menufracturer/delete/{id}', [MenufracturerController::class, 'destroy']);
+     Route::get('/menufacturer-list', [MenufracturerController::class, 'makersList'])->name('admin.menufracturer-list');
+     Route::any('/menufacturer/status', [MenufracturerController::class, 'status'])->name('admin.menufracturer.status');
+     Route::any('/menufacturer/create', [MenufracturerController::class, 'create'])->name('admin.menufracturer.create');
+     Route::post('/menufacturer/store', [MenufracturerController::class, 'store'])->name('admin.menufracturer.store');     
+     Route::get('/menufacturer/edit/{id}', [MenufracturerController::class, 'edit']);
+     Route::post('/menufacturer/update/{id}', [MenufracturerController::class, 'update']);
+     Route::any('/menufacturer/delete/{id}', [MenufracturerController::class, 'destroy']);
 
 
 

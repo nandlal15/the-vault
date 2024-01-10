@@ -52,7 +52,7 @@ class GunCategoryController extends Controller
     /**gun category list function start/
 
     /** create function start*/
-     public function create(Request $request) {
+     public function createCategory(Request $request) {
         $title = "Category Create";
         $breadcrumbs = [
             ['name' => $title, 'relation' => 'Current', 'url' => '']

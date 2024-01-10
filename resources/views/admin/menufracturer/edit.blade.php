@@ -21,13 +21,13 @@
         <div class="tile">
             <div class="card">
                 <div class="card-body">
-                    <form method="POST" action="{{ url('admin/menufracture/update/' . $menufracturer->id) }}"
-                        class="forms-sample" accept-charset="UTF-8" id="menufractureform" enctype="multipart/form-data">
+                    <form method="POST" action="{{ url('admin/menufacture/update/' . $menufracturer->id) }}"
+                        class="forms-sample" accept-charset="UTF-8" id="menufactureform" enctype="multipart/form-data">
                         @csrf
                         <div class="form-group">
-                            <label for="makers_name">Manufsacturer</label>
+                            <label for="makers_name">Manufacturer</label>
                             <input type="text" class="form-control"
-                                value="{{ old('menufracturer_name') ?? $menufracturer->menufracturer_name }}"
+                                value="{{ old('manufacturer_name') ?? $menufracturer->manufacturer_name }}"
                                 id="makers_name" placeholder="Manufacturer Name" name="makers_name">
                         </div>
 
@@ -46,57 +46,10 @@
 
 @section('scripts')
 <script>
-// $(document).on( 'submit','#categoryform',function(e) {
-//             e.preventDefault();           
-
-//         $.ajax({
-//                type: "get",
-//                url: "update",
-//                data: new FormData(this),
-//                processData: false,
-//                contentType: false,
-//                async: false,
-//             success: function(response) {
-//                 // alert(response);
-//                 var response = JSON.parse(response);
-//                 // var response = response;
-//                 var status = response.status;
-//                 var massage = response.massage;
-//                 // console.log('resposne=======',response);
-//                 // alert(response.status);
-//                 if(response.status == true ){
-
-//                    swal({
-//                             title: response.message,
-//                             icon: "success",
-//                             dangerMode: false,
-//                         }).then(function(isConfirm) {
-//                             if (isConfirm) {}
-//                         });
-//                             // window.location.href="{{url('admin/category-list')}}";
-
-//                         setTimeout( function(){
-//                             window.location.href="{{url('admin/category-list')}}";
-//                         },1000);
-
-//                  }else{                 
-
-//                    swal({
-//                             title: response.message,
-//                             icon: "error",
-//                             dangerMode: true,
-//                         }).then(function(isConfirm) {
-//                             if (isConfirm) {}
-//                         });
-//                 }          
-//             }
-
-//      });
-//     });
 
 
 $(function() {
-    $('#menufracturerform').ajaxForm({
+    $('#menufactureform').ajaxForm({
         beforeSubmit: function() {
             $(".error").remove();
             disable("#submit-btn", true);
@@ -123,7 +76,7 @@ $(function() {
                 });
                 
                 setTimeout( function(){
-                            window.location.href="{{url('admin/menufracturer-list')}}";
+                            window.location.href="{{url('admin/menufacturer-list')}}";
                         },1000);
 
             } else {

@@ -21,19 +21,19 @@
             <div class="tile">
                 <div class="card">
                     <div class="card-body">
-                        <form method="POST" action="{{ route('admin.menufracturer.store') }}" class="forms-sample"
+                        <form method="POST" action="{{ route('admin.menufacturer.store') }}" class="forms-sample"
                             accept-charset="UTF-8" id="menufracturerform" enctype="multipart/form-data">
                             @csrf
                             <div class="form-group">
-                                <label for="menufracturer_name">menufracturer</label>
+                                <label for="menufracturer_name">Menufacturer</label>
                                 <input type="text" class="form-control" 
-                                    id="makers_name" placeholder="Menufracturer Name" name="makers_name">
+                                    id="makers_name" placeholder="Menufacturer Name" name="makers_name">
                             </div>                                   
                             
                           
 
                             <button type="submit" class="btn btn-primary mr-2">Submit</button>
-                            <a href="{{ url('admin/menufracturer-list') }}"><button type="button"
+                            <a href="{{ url('admin/menufacturer-list') }}"><button type="button"
                                     class="btn btn-light">Cancel</button></a>
                         </form>
                     </div>
@@ -79,7 +79,7 @@ $(document).on( 'submit','#menufracturerform',function(e) {
                             // window.location.href="{{url('admin/category-list')}}";
                         
                         setTimeout( function(){
-                            window.location.href="{{url('admin/menufracturer-list')}}";
+                            window.location.href="{{url('admin/menufacturer-list')}}";
                         },1000);
                            
                  }else{                 

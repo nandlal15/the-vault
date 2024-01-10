@@ -20,7 +20,7 @@
     <div class="col-md-12">
 
 
-      <a class="btn btn-primary btn-lg float-right" href="{{ url('admin/category/create')}}">Add</a>
+      <a class="btn btn-primary btn-lg float-right" href="{{ route('admin.category.create')}}">Add</a>
     </div>
 
 </div>

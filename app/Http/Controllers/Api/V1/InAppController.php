@@ -362,44 +362,10 @@ class InAppController extends Controller
     }
     /** check plan receipt status function end*/
     
-    /** get plan list function start*/
-    public function getPlanList(Request $request)           
-    { 
-        try {
-            $subscriptions = SubscriptionPlan::where('status',1)->orderBy('id', 'DESC')->get();
-
-            if (count($subscriptions) > 0) {
-                return response()->json(['status' => true, 'message' => 'Subscription List', 'data' => $subscriptions]);
-            } else {
-                return response()->json(['status' => false, 'message' => 'No record found', 'data' => $subscriptions]);
-            }
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => []]);
-        }
-    }
-    /** get plan list function end*/
+   
 
 
-    /** check free trail function start*/
-    public function checkFreeTrialExpiry(Request $request)
-    {
-        $users = User::where(['is_premium' => 1])->where('is_free',1)->get();
-        foreach($users as $user){
-            $currentDate = \Carbon\Carbon::now();
-         
-            //add 15 Days in registeration date
-            $extendedregisterdDate = \Carbon\Carbon::createFromFormat('Y-m-d', $user->created_at->format('Y-m-d'))->addWeek(2);
-
-            if ($currentDate->gte($extendedregisterdDate)){
-                $user->is_premium = 0; 
-                $user->is_free = 0;
-                $user->save();
-             
-            }
-        }
-    }
-    /** check free trail function end*/
+   
     
 
 }

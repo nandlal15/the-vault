@@ -28,9 +28,10 @@ div#userTable_length {
                                 <thead>
                                     <tr>
                                         <th style='width:5%;'>#</th>
+                                        <th style='width:10%;'>User Type</th>
                                         <th style='width:10%;'>Post Name</th>
                                         <th style='width:15%;'>Post Type</th>
-                                        <th style='width:40%;'>Post Description</th>
+                                        <th style='width:30%;'>Post Description</th>
                                         <th style='width:10%;'>Status</th>
                                         <th style='width:20%;'>Action</th>
                                     </tr>
@@ -62,6 +63,10 @@ $('#postTable').DataTable({
     columns: [{
             data: 'DT_RowIndex',
             searchable: false
+        },
+        {
+            data: 'user_type',
+            searchable: true
         },
         {
             data: 'post_title',

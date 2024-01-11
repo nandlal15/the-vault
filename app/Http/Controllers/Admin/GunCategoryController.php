@@ -138,10 +138,8 @@ class GunCategoryController extends Controller
     public function update(Request $request, $id)
     {
         try {
-
             $validator = Validator::make($request->all(), [               
-                            'category_name' => 'required|max:100|min:5',
-                           
+                            'category_name' => 'required|max:100|min:5',                           
                         ]);
             if ($validator->fails()) {
                 foreach ($validator->messages()->getMessages() as $field_name => $messages) {

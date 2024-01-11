@@ -28,7 +28,7 @@
                             <input type="text" class="form-control"
                                 value="{{ old('category_name') ?? $category->category_name }}"
                                 id="category_name" placeholder="Category Name" name="category_name">
-                        </div>
+                        </div>  
 
 
 
@@ -47,54 +47,6 @@
 
 @section('scripts')
 <script>
-// $(document).on( 'submit','#categoryform',function(e) {
-//             e.preventDefault();           
-
-//         $.ajax({
-//                type: "get",
-//                url: "update",
-//                data: new FormData(this),
-//                processData: false,
-//                contentType: false,
-//                async: false,
-//             success: function(response) {
-//                 // alert(response);
-//                 var response = JSON.parse(response);
-//                 // var response = response;
-//                 var status = response.status;
-//                 var massage = response.massage;
-//                 // console.log('resposne=======',response);
-//                 // alert(response.status);
-//                 if(response.status == true ){
-
-//                    swal({
-//                             title: response.message,
-//                             icon: "success",
-//                             dangerMode: false,
-//                         }).then(function(isConfirm) {
-//                             if (isConfirm) {}
-//                         });
-//                             // window.location.href="{{url('admin/category-list')}}";
-
-//                         setTimeout( function(){
-//                             window.location.href="{{url('admin/category-list')}}";
-//                         },1000);
-
-//                  }else{                 
-
-//                    swal({
-//                             title: response.message,
-//                             icon: "error",
-//                             dangerMode: true,
-//                         }).then(function(isConfirm) {
-//                             if (isConfirm) {}
-//                         });
-//                 }          
-//             }
-
-//      });
-//     });
-
 
 $(function() {
     $('#categoryform').ajaxForm({

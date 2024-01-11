@@ -15,7 +15,7 @@
     <div class="col-md-12">
 
 
-      <a class="btn btn-primary btn-lg float-right" href="{{ url('admin/menufacturer/create')}}">Add</a>
+      <a class="btn btn-primary btn-lg float-right" href="{{ url('admin/menufracturer/create')}}">Add</a>
     </div>
 
 </div>
@@ -56,28 +56,8 @@
         $('#menufracturerTable').DataTable({
             processing: true,
             serverSide: false,
-            ajax: "{{ route('admin.menufacturer-list') }}",
-            /*dom: 'Blfrtip',
-              buttons: [
-                   {
-                       extend: 'pdf',
-                       exportOptions: {
-                           columns: [1,2,3] // Column index which needs to export
-                       }
-                   },
-                   {
-                       extend: 'csv',
-                       exportOptions: {
-                           columns: [1,2,3] // Column index which needs to export
-                       }
-                   },
-                   {
-                       extend: 'excel',
-                       exportOptions: {
-                           columns: [1,2,3] // Column index which needs to export
-                       }
-                   },
-              ],*/
+            ajax: "{{ route('admin.menufracturer-list') }}",
+            
             columns: [{
                     data: 'DT_RowIndex',
                     searchable: false
@@ -107,7 +87,7 @@
             event.preventDefault();
             var id = $(this).data('id');
             var el = $(this);
-            var url = "{{ route('admin.menufacturer.status') }}";
+            var url = "{{ route('admin.menufracturer.status') }}";
 
             $.ajax({
                 method: 'POST',

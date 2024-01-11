@@ -107,7 +107,7 @@ class MenufracturerController extends Controller
     public function status(Request $request)
     {
         $id = $request->id;
-        $row = GunCategory::whereId($id)->first();
+        $row = Menufracturer::whereId($id)->first();
         $row->status = $row->status == 1 ? 0 : 1;
         $row->save();
 
@@ -155,7 +155,7 @@ class MenufracturerController extends Controller
             } else {
 
                     $menufracturer = Menufracturer::find($id);
-                    $menufracturer->menufracturer_name = $request->makers_name;
+                    $menufracturer->manufacturer_name = $request->makers_name;
                     $menufracturer->save();
                     
 

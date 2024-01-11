@@ -104,48 +104,7 @@ $(document).on( 'submit','#categoryform',function(e) {
 
 
         
-        // $(function() {
-
-        //     $('#categoryform').ajaxForm({
-        //         beforeSubmit: function() {
-        //             $(".error").remove();
-        //             disable("#submit-btn", true);
-        //             $("body").LoadingOverlay("show");
-        //         },
-        //         error: function(err) {
-        //             $("body").LoadingOverlay("hide");
-        //             handleError(err);
-        //             disable("#submit-btn", false);
-        //         },
-
-        //         success: function(response) {
-        //             disable("#submit-btn", false);
-        //             $("body").LoadingOverlay("hide");
-        //             if (response.status == 'true') {
-        //                 // $('#turn-up-error').html('');
-        //                 swal({
-        //                     title: response.message,
-        //                     icon: "success",
-        //                     dangerMode: false,
-        //                 }).then(function(isConfirm) {
-        //                     if (isConfirm) {}
-        //                 });
-        //                 window.location.href = response.redirect_url;
-
-        //             } else {
-        //                 // $('#turn-up-error').html('');
-        //                 swal({
-        //                     title: response.message,
-        //                     icon: "error",
-        //                     dangerMode: true,
-        //                 }).then(function(isConfirm) {
-        //                     if (isConfirm) {}
-        //                 });
-        //             }
-        //         }
-
-        //     });
-        // });
+        
 
 
     </script>

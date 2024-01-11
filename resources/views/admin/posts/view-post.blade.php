@@ -10,7 +10,19 @@
                     <div class="col-md-12 pr-md-1 mb-0">
                         <table class="table table-striped table-bordered">
                             <tbody>
+
+                            
+                                <tr>
+                                <th> Post User Name </th>
+                                @if($post->user == null)
+                                <td>Admin</td>
+                                @else
+                                 <td>{{$post->user->user_name}}</td>
+                                @endif
+                                </tr>
+                                <tr>
                                 <th>Post Name</th>
+                                
                                 <td>{{ $post->post_title }}</td>
                                 </tr>
                                 <tr>

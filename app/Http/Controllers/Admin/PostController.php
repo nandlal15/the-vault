@@ -203,7 +203,7 @@ class PostController extends Controller
             ['name' => $title, 'relation' => 'Current', 'url' => '']
         ];
 
-        $post = Post::find($id);
+        $post = Post::where('id',$id)->with('user')->first();
         $post_images = PostImage::where('post_id', $id)->get();
        
         

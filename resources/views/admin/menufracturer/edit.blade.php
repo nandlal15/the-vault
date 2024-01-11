@@ -21,8 +21,8 @@
         <div class="tile">
             <div class="card">
                 <div class="card-body">
-                    <form method="POST" action="{{ url('admin/menufacture/update/' . $menufracturer->id) }}"
-                        class="forms-sample" accept-charset="UTF-8" id="menufactureform" enctype="multipart/form-data">
+                    <form method="POST" action="{{ url('admin/menufracturer/update/'.$menufracturer->id) }}"
+                        class="forms-sample" accept-charset="UTF-8" id="menufracturerform" enctype="multipart/form-data">
                         @csrf
                         <div class="form-group">
                             <label for="makers_name">Manufacturer</label>
@@ -47,9 +47,10 @@
 @section('scripts')
 <script>
 
-
 $(function() {
-    $('#menufactureform').ajaxForm({
+    
+    $('#menufracturerform').ajaxForm({
+        // alert("SAd")
         beforeSubmit: function() {
             $(".error").remove();
             disable("#submit-btn", true);
@@ -76,7 +77,7 @@ $(function() {
                 });
                 
                 setTimeout( function(){
-                            window.location.href="{{url('admin/menufacturer-list')}}";
+                            window.location.href="{{url('admin/menufracturer-list')}}";
                         },1000);
 
             } else {

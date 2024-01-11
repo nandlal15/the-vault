@@ -25,9 +25,9 @@
                             accept-charset="UTF-8" id="menufracturerform" enctype="multipart/form-data">
                             @csrf
                             <div class="form-group">
-                                <label for="menufracturer_name">menufacturer</label>
+                                <label for="menufracturer_name">Manufacturer</label>
                                 <input type="text" class="form-control" 
-                                    id="makers_name" placeholder="Menufracturer Name" name="makers_name">
+                                    id="makers_name" placeholder="Mnufacturer Name" name="makers_name">
                             </div>                                   
                             
                           

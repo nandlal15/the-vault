@@ -40,9 +40,12 @@ Route::get('/', function () {
 //Auth::routes();
 Route::get('page/{slug}', [CustomPageViewController::class,'showPages'])->name('show-custom-page');
 
- /*****************************Support Page Management****************************/
+/*****************************Support Page Management****************************/
 Route::get('/support', [CustomPageViewController::class,'support']);
 Route::post('submit-support-form', [CustomPageViewController::class, 'submitSupportForm'])->name('submit_support-form');
+/**************************Delete Request Page Route**************************/ 
+Route::any('/delete-request', [UserController::class, 'deleteFormRequests'])->name('submitDeleteRequest');
+Route::any('/submit-delete-request', [UserController::class, 'submitDeleteRequest'])->name('submitDeleteRequest');
 
 Route::group(['prefix' => 'admin', 'middleware' => 'guest:admin'], function(){
     Route::any('login', [AuthController::class,'login'])->name('admin.login');
@@ -79,9 +82,9 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
 
     
      // -------- Subscription route ----------
-        Route::any('subscription-plan',[SubscriptionController::class,'index'])->name('admin.subscription.index');
-        
-        Route::any('setting-update',[SubscriptionController::class,'updateSetting'])->name('update-setting'); 
+    Route::any('subscription-plan',[SubscriptionController::class,'index'])->name('admin.subscription.index');
+    
+    Route::any('setting-update',[SubscriptionController::class,'updateSetting'])->name('update-setting'); 
   
 
    
@@ -143,9 +146,7 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
     Route::any('/delete-request-list', [UserController::class, 'deleteRequestslist'])->name('deleteRequests');
     Route::any('/delete-user-account', [UserController::class, 'deleteUserAccount'])->name('deleteUserAccount');
 
-    /**************************Delete Request Page Route**************************/ 
-    // Route::any('/delete-request-form', [UserController::class, 'deleteFormRequests'])->name('submitDeleteRequest');
-    // Route::any('/submit-delete-request', [UserController::class, 'submitDeleteRequest'])->name('submitDeleteRequest');
+    
  
     // Route::get('/support', [CustomPageViewController::class,'support']);
     // Route::post('submit-support-form', [CustomPageViewController::class, 'submitSupportForm'])->name('submit_support-form');

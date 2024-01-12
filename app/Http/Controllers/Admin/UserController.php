@@ -162,6 +162,10 @@ class UserController extends Controller
         }
     }
 
+   
+   
+   
+   
     public function deleteFormRequests(){
         try{
         return view('delete_request');
@@ -169,6 +173,11 @@ class UserController extends Controller
             return ['status' => 'false', 'message' => $e->getMessage()];
         }
     }
+
+
+
+
+
 
     public function submitDeleteRequest(Request $request){
         $data = $request->all();
@@ -242,9 +251,9 @@ class UserController extends Controller
             return $table;
         }
         return view('admin/delete_request/index', compact('title', 'breadcrumbs'));
-    } catch (\Exception $e) {
-        return ['status' => 'false', 'message' => $e->getMessage()];
-    }
+        } catch (\Exception $e) {
+            return ['status' => 'false', 'message' => $e->getMessage()];
+        }
 
     }
 
@@ -261,9 +270,9 @@ class UserController extends Controller
             DeleteRequest::whereId($uid)->delete();
 
         return response()->json(['success' => 'User Delete successfully.']);
-    } catch (\Exception $e) {
-        return ['status' => 'false', 'message' => $e->getMessage()];
-    }
+        } catch (\Exception $e) {
+            return ['status' => 'false', 'message' => $e->getMessage()];
+        }
     }
 
     public function brodcast(Request $request){
@@ -277,7 +286,7 @@ class UserController extends Controller
 
         }catch (\Exception $e) {
         return ['status' => 'false', 'message' => $e->getMessage()];
-    }
+        }
     }
 
     public function submitBrodcast(Request $request){

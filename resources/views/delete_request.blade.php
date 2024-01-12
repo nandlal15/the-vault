@@ -23,7 +23,7 @@
             <div class="box-one">
                 <form class="contact100-form" action="{{ route('submitDeleteRequest') }}" method="POST">
                     @csrf
-                    <span class="contact100-form-title"> Send Us A Message</span>
+                    <span class="contact100-form-title">Send Account Delete Request</span>
                     <div class="wrap-input100 validate-input" data-validate="Please enter your name">
                         <input class="input100" type="text" name="name" placeholder="Full Name" value="{{ old('name') }}"/>
                         <span class="focus-input100"></span>

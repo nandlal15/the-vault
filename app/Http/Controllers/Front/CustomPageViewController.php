@@ -46,7 +46,7 @@ class CustomPageViewController extends Controller
 
         $admin_mail = env('MAIL_USERNAME','no-reply@vualtgurad.app');
 
-        $user = User::where('email',$request->email)->where('user_name',$request->name)->where('status',1)->where('is_deleted',0)->first();
+        $user = User::where('email',$request->email)->where('user_name',$request->name)->where('status',1)->where('deleted_at',0)->first();
         
         if(!$user && $user == '' && $user == null){
             return redirect()->back()->with('message', 'User MailId does not exist.');
@@ -66,7 +66,7 @@ class CustomPageViewController extends Controller
 
         $email_subject = "Delete account request";
         Mail::send('emails.delete_account_mail',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $admin_mail) {
-            $message->to("rahul@yopmail.com")->subject($email_subject);
+            $message->to(env('MAIL_FROM_ADDRESS'))->subject($email_subject);
         });
 
         return redirect()->back()->with('message', 'Your Query has been submitted, Thank You!');

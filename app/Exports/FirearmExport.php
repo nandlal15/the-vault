@@ -71,7 +71,7 @@ class FirearmExport implements FromCollection, WithHeadings
                     'Market Value' => $firearm_export->firearm_market_value,
                     'Cost' => $firearm_export->	firearm_cost,
                     'firearm_images'=>$image,
-                    'firearm_accessory'=>$firearm_accessory,
+                    'firearm_accessory'=>$firearm_accessory,    
                     
                 ];
             

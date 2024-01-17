@@ -20,7 +20,11 @@ use Urvin\Export\Facades\Export;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\FirearmExport;
 use App\Exports\FirearmAccessoryExport;
+use App\Exports\AccessoryExport;
 use App\Exports\MultiSheetExport;
+
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 
 
@@ -1132,8 +1136,72 @@ class GunDetailController extends Controller
         }
     }
     /** accessory export data function end */
+
+
+    public function exportDatas(Request $request)
+    {
+        try {            
+            // dd($request->all());
+            $user_id = JWTAuth::parseToken()->authenticate()->id;
+            $firearmIds="";
+            if(!isset($request->id)){
+                $firearmIds = GunDetail::where('status',1)->where('user_id',$user_id)->where('deleted_at',0)->pluck('id');
+            }
+            else{
+                
+                $firearmIds = explode(',', $request->input('id', ''));               
+                if (empty($firearmIds)) {
+                    return response()->json([
+                        'status' => false,
+                        'message' => 'No records selected for export.',
+                    ]);
+                }
+            }          
+            
+            $firearmExport = new FirearmExport($firearmIds);
+            $accessoryExport = new AccessoryExport($firearmIds);
+            // dd($accessoryExport);
+
+            
+            // Generate and store the export file
+            $firearmfileName = 'firearm_' . time() . '-' . '.xlsx';
+            $accessoriesfileName = 'firearmAccessories_' . time() . '-' . '.xlsx';
+
+            Excel::store($firearmExport, 'uploads/excel-data/' . $firearmfileName, 'real_public');  
+            Excel::store($accessoryExport, 'uploads/excel-data/' . $accessoriesfileName, 'real_public');
+
+            
+            $download_url_firearm = asset('uploads/excel-data/firearm_' .time() .'-'. '.xlsx') ;
+            $download_url_accessories = asset('uploads/excel-data/firearmAccessories_' . time() . '-' . '.xlsx') ;
+       
+          
+
+            // Return download link or response as needed
+            return response()->json([
+                'status' => true,
+                'message' => 'export firearm url download',
+                'data' =>  $download_url_firearm ,
+                'accessory'=>$download_url_accessories,
+                
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    
+    
+    
+    
+
+
    
 
+  
 
-
+       
 }

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6d2446f1031167fe04f64ac4e15f543c",
+    "content-hash": "b03bffbc5fa9ec1388859885bb6b51b9",
     "packages": [
         {
             "name": "aporat/store-receipt-validator",

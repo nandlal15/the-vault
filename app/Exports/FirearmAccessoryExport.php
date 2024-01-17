@@ -39,8 +39,7 @@ class FirearmAccessoryExport implements FromCollection, WithHeadings
             'Condition' => $firearm_accessory_export->accessory_condition,
             'Market Value' => $firearm_accessory_export->market_value,
             'Cost' => $firearm_accessory_export->cost,
-            'Images'=>$image,
-            
+            'Images'=>$image,            
             
         ];
       

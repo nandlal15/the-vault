@@ -14,61 +14,17 @@ class AccessoryExport implements FromCollection, WithHeadings, WithTitle
 
     private $ids;
 
-    public function __construct($ids)
+    public function __construct($id)
     {
-        $this->ids = $ids;
+        $this->ids = $id;
         
-    }
-
-    // public function collection()
-    // {
-    //     $firearm_accessory_export = collect();
-    
-        
-    //     foreach ($this->ids as $id) {
-    //         // dd($id);
-    //         $firearm_accessory_export = FirearmAccessory::where('firearm_accessories.firearm_id', $id)->where('firearm_accessories.deleted_at',0)
-    //         ->with('accessories_images','accessories_menufracturers','user','firearm')        
-    //         ->select('firearm_accessories.id','firearm_accessories.user_id','firearm_accessories.name','firearm_accessories.firearm_id','firearm_accessories.model_name','firearm_accessories.manufacturer_id','firearm_accessories.accessory_condition','firearm_accessories.market_value','firearm_accessories.cost')  
-    //         ->get();    
-           
-    //         $baseURL= env('APP_URL');
-    //         $image = '';
-    //         if($firearm_accessory_export->accessories_images !== '' && $firearm_accessory_export->accessories_images !== null){
-    //             $image = $firearm_accessory_export->accessories_images->pluck('image')->map(function ($imagePath) use ($baseURL) {
-    //                 return $baseURL . $imagePath;
-    //             })->implode(',');   
-    //         }
-            
-    
-           
-    //         // dd($firearm_accessory_export);
-    //         $datas = [
-    //             'id'=>$firearm_accessory_export->id,
-    //             'User Id' => $firearm_accessory_export->user->user_name,
-    //             'Firearm Name' => $firearm_accessory_export->firearm->firearm_name,
-    //             'Accessory Name' => $firearm_accessory_export->name,
-    //             'Manufacturer Name' => $firearm_accessory_export->accessories_menufracturers->manufacturer_name,
-    //             'Model' => $firearm_accessory_export->model_name,            
-    //             'Condition' => $firearm_accessory_export->accessory_condition,
-    //             'Market Value' => $firearm_accessory_export->market_value,
-    //             'Cost' => $firearm_accessory_export->cost,
-    //             'Images'=>$image,            
-            
-    //         ];
-    
-    //         $firearm_accessory_export->push($datas);
-    //         // $firearmExports->push(['firearm_accessories' => $firearm_accessories,]);
-                     
-    //     }
-    
-    //     return $firearm_accessory_export;
-    // }    
+    }    
 
     public function collection()
-{
+    {
     $firearm_accessory_exports = [];
-
+        // dd($this->ids);
+        $i=1;
     foreach ($this->ids as $id) {
         $firearm_accessory_export = FirearmAccessory::where('firearm_accessories.firearm_id', $id)
             ->where('firearm_accessories.deleted_at', 0)
@@ -85,6 +41,7 @@ class AccessoryExport implements FromCollection, WithHeadings, WithTitle
                 'firearm_accessories.cost'
             )
             ->first();
+            // dd($firearm_accessory_exports);
 
         if ($firearm_accessory_export) {
             $baseURL = env('APP_URL');
@@ -97,7 +54,8 @@ class AccessoryExport implements FromCollection, WithHeadings, WithTitle
             }
 
             $datas = [
-                'id' => $firearm_accessory_export->id,
+                'id' => $i,
+                'firearm_id' => $firearm_accessory_export->firearm_id,
                 'User Id' => $firearm_accessory_export->user->user_name,
                 'Firearm Name' => $firearm_accessory_export->firearm->firearm_name,
                 'Accessory Name' => $firearm_accessory_export->name,
@@ -110,16 +68,18 @@ class AccessoryExport implements FromCollection, WithHeadings, WithTitle
             ];
 
             $firearm_accessory_exports[] = $datas;
+            $i++;
         }
     }
 
     return collect($firearm_accessory_exports);
-}
+    }
 
     public function headings(): array
     {
         return [
-            'ID',
+            'S.No.',
+            'Firearm Id',
             'User Name',
             'Firearm Name',
             'Accessory Name',

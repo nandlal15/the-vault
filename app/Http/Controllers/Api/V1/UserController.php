@@ -23,7 +23,7 @@ use Hash;
 class UserController extends Controller
 {
 
-    public $otpExpiryTime = '+1 minute';
+    public $otpExpiryTime = '+10 minute';
 
 
     /** check user function start */

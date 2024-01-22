@@ -1062,12 +1062,12 @@ class UserController extends Controller
                 'other_user_id' => 'required|unique:user_block,other_id',
             ]);
             if ($validator->fails()) {             
-                return response()->json(['status'=>false,'message' => 'you are already blocked']);
+                return response()->json(['status'=>false,'message' => 'User already blocked']);
             }
 
             $userblock = new UserBlock();
             $userblock->user_id = $user_id;
-            $userblock->other_id = $request->other_user_id;
+            $userblock->other_id = (integer)$request->other_user_id;
             $userblock->save();
             return response()->json([
                 'status' => true,

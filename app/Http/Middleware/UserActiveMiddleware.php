@@ -21,7 +21,7 @@ class UserActiveMiddleware
         $guard = Auth::getDefaultDriver();
         if( $request->is('api/*')){
             $userId = JWTAuth::toUser(JWTAuth::getToken())->id;
-
+            // dd($userId);
             if($userId)
             {
                 $profile = User::find($userId);
@@ -44,7 +44,7 @@ class UserActiveMiddleware
 
                     // JWTAuth::invalidate(JWTAuth::getToken());
                     // UserDevice::where(['user_id'=>$userId])->delete();
-                    return response()->json($response,201);
+                    return response()->json($response,403);
                 }
             }
         }

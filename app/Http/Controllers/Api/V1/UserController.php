@@ -11,6 +11,7 @@ use App\Models\UserDevice;
 use App\Models\SubscriptionPlan;
 use App\Models\UserOtp;
 use App\Models\Post;
+use App\Models\UserBlock;
 use App\Lib\Uploader;
 use App\Models\User;
 use App\Models\Notification;
@@ -1050,6 +1051,87 @@ class UserController extends Controller
         }
     }
     /** notification delete function end */
+
+
+    /** User Block Function Start */
+    public function userBlock(Request $request)
+    {
+        try {
+            $user_id = JWTAuth::parseToken()->authenticate()->id;
+            $validator = Validator::make($request->all(), [
+                'other_user_id' => 'required|unique:user_block,other_id',
+            ]);
+            if ($validator->fails()) {             
+                return response()->json(['status'=>false,'message' => 'you are already blocked']);
+            }
+
+            $userblock = new UserBlock();
+            $userblock->user_id = $user_id;
+            $userblock->other_id = $request->other_user_id;
+            $userblock->save();
+            return response()->json([
+                'status' => true,
+                'message' => 'Blocked successfully.',
+                'data' => $userblock,
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage(),
+                'data' => []
+            ]);
+        }
+    }
+    /** User Block Function End */
+
+    /** User Unblock Function Start */
+    public function userUnblock(Request $request)
+    {
+        try {
+            $user_id = JWTAuth::parseToken()->authenticate()->id;
+            $user_unblock = UserBlock::where('other_id', $request->other_user_id)->where('user_id', $user_id)->first();
+            $user_unblock->delete();
+            return response()->json([
+                'status' => true,
+                'message' => 'Unblocked successfully.',
+                'data' => $user_unblock,
+
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage(),
+                'data' => []
+            ]);
+        }
+    }
+    /** User Unblock Function End */
+
+    /** User Blocked list Function start */
+    public function blockList()
+    {
+        try {
+            $user_id = JWTAuth::parseToken()->authenticate()->id;
+            
+            $block_users = UserBlock::where('user_id', $user_id)
+                ->join('users', 'users.id', 'user_block.other_id')
+                ->select('users.*')
+                ->paginate(10);
+            return response()->json([
+                'status' => true,
+                'message' => 'Blocked Users',
+                'data' => $block_users
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage(),
+                'data' => []
+            ]);
+        }
+    }
+    /** User Blocked list Function End */
 
 
 

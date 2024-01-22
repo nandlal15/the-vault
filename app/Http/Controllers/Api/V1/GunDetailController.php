@@ -321,11 +321,12 @@ class GunDetailController extends Controller
                 ]);
             }
             $user_id = JWTAuth::parseToken()->authenticate()->id;
+          
             if (isset($request->search)) {
                 $searchTerm = $request->search;
 
                     $firearms = GunDetail::where('firearms_detail.deleted_at', 0)
-                    ->where('firearms_detail.user_id', $user_id)
+                    ->where('firearms_detail.user_id', $user_id)                   
                     ->with('firearm_images', 'firearm_accessories', 'firearm_accessories.accessories_menufracturers', 'firearm_accessories.accessories_images')
                     ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
                     ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
@@ -335,6 +336,7 @@ class GunDetailController extends Controller
                         'firearm_menufracturers.manufacturer_name',
                         'firearms_detail.*'
                     )
+                    
                     ->where(function ($query) use ($searchTerm) {
                         $query->where('model_name', 'like', '%' . $searchTerm . '%')
                             ->orWhere('firearm_name', 'like', '%' . $searchTerm . '%')
@@ -1087,7 +1089,7 @@ class GunDetailController extends Controller
             $export = new FirearmExport($firearmId);         
 
             // Generate and store the export file
-            $fileName = 'firearm_' . time() . '-' . '.xlsx';
+            $fileName = 'firearm_' . time() . '.xlsx';
             
             Excel::store($export, 'uploads/excel-data/' . $fileName, 'real_public');            
 
@@ -1125,13 +1127,12 @@ class GunDetailController extends Controller
                         'message' => 'No records selected for export.',
                     ]);
                 }
-            }          
+            }       
 
-            $accessoryId = (int) $request->id;
-            $export = new FirearmAccessoryExport($accessoryId);
+            $export = new FirearmAccessoryExport($firearmId);
 
-                // Generate and store the export file
-            $fileName = 'accessory_' . time() . '-' . $accessoryId . '.xlsx';
+            // Generate and store the export file
+            $fileName = 'accessory_' . time() . '.xlsx';
             Excel::store($export, 'uploads/excel-data/' . $fileName, 'real_public');            
 
             $download_url = asset('uploads/excel-data/'.$fileName) ; 
@@ -1161,8 +1162,7 @@ class GunDetailController extends Controller
     //         if(!isset($request->id)){
     //             $firearmIds = GunDetail::where('status',1)->where('user_id',$user_id)->where('deleted_at',0)->pluck('id');
     //         }
-    //         else{
-                
+    //         else{                
     //             $firearmIds = explode(',', $request->input('id', ''));               
     //             if (empty($firearmIds)) {
     //                 return response()->json([
@@ -1173,29 +1173,17 @@ class GunDetailController extends Controller
     //         }          
             
     //         $firearmExport = new FirearmExport($firearmIds);
-    //         $accessoryExport = new AccessoryExport($firearmIds);
-    //         // dd($accessoryExport);
-
-            
+                   
     //         // Generate and store the export file
-    //         $firearmfileName = 'firearm_' . time() . '-' . '.xlsx';
-    //         $accessoriesfileName = 'firearmAccessories_' . time() . '-' . '.xlsx';
-
-    //         Excel::store($firearmExport, 'uploads/excel-data/' . $firearmfileName, 'real_public');  
-    //         Excel::store($accessoryExport, 'uploads/excel-data/' . $accessoriesfileName, 'real_public');
-
-            
-    //         $download_url_firearm = asset('uploads/excel-data/firearm_' .time() .'-'. '.xlsx') ;
-    //         $download_url_accessories = asset('uploads/excel-data/firearmAccessories_' . time() . '-' . '.xlsx') ;
+    //         $firearmfileName = 'firearm_' . time() . '.xlsx';            
+    //         Excel::store($firearmExport, 'uploads/excel-data/' . $firearmfileName, 'real_public');                    
+    //         $download_url_firearm = asset('uploads/excel-data/'.$firearmfileName);           
        
-          
-
     //         // Return download link or response as needed
     //         return response()->json([
     //             'status' => true,
     //             'message' => 'export firearm url download',
-    //             'data' =>  $download_url_firearm ,
-    //             'accessory'=>$download_url_accessories,
+    //             'data' =>  $download_url_firearm ,             
                 
     //         ]);
 
@@ -1206,70 +1194,7 @@ class GunDetailController extends Controller
     //         ]);
     //     }
     // }
-
-    public function exportDatas(Request $request)
-    {
-        try {            
-            // dd($request->all());
-            $user_id = JWTAuth::parseToken()->authenticate()->id;
-            $firearmIds="";
-            if(!isset($request->id)){
-                $firearmIds = GunDetail::where('status',1)->where('user_id',$user_id)->where('deleted_at',0)->pluck('id');
-            }
-            else{
-                
-                $firearmIds = explode(',', $request->input('id', ''));               
-                if (empty($firearmIds)) {
-                    return response()->json([
-                        'status' => false,
-                        'message' => 'No records selected for export.',
-                    ]);
-                }
-            }          
-            
-            $firearmExport = new FirearmExport($firearmIds);
-            // $accessoryExport = new AccessoryExport($firearmIds);
-            // dd($accessoryExport);
-
-            
-            // Generate and store the export file
-            $firearmfileName = 'firearm_' . time() . '-' . '.xlsx';
-            // $accessoriesfileName = 'firearmAccessories_' . time() . '-' . '.xlsx';
-
-            Excel::store($firearmExport, 'uploads/excel-data/' . $firearmfileName, 'real_public');  
-            // Excel::store($accessoryExport, 'uploads/excel-data/' . $accessoriesfileName, 'real_public');
-
-            
-            $download_url_firearm = asset('uploads/excel-data/firearm_' .time() .'-'. '.xlsx') ;
-            // $download_url_accessories = asset('uploads/excel-data/firearmAccessories_' . time() . '-' . '.xlsx') ;
-       
-          
-
-            // Return download link or response as needed
-            return response()->json([
-                'status' => true,
-                'message' => 'export firearm url download',
-                'data' =>  $download_url_firearm ,
-                // 'accessory'=>$download_url_accessories,
-                
-            ]);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => false,
-                'message' => $e->getMessage(),
-            ]);
-        }
-    }
     
-    
-    
-    
-
-
    
-
-  
-
-       
+    
 }

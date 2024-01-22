@@ -10,7 +10,6 @@ use App\Http\Controllers\Api\V1\GunDetailController;
 use App\Http\Controllers\Api\V1\InAppController;
 
 
-
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -57,6 +56,10 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
     Route::post('notification-status', [UserController::class, 'updateNotificationStatus']);
     Route::post('notification-list', [UserController::class, 'getNotification']);
     Route::any('notification-delete', [UserController::class, 'deleteNotification']);
+    Route::post('user-block', [UserController::class, 'userBlock']);
+    Route::post('user-unblock', [UserController::class, 'userUnblock']);
+    Route::any('block-list', [UserController::class, 'blockList']);
+    
     
     
     //delete request

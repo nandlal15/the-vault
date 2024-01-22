@@ -10,6 +10,7 @@ use App\Models\Report;
 use App\Models\Notification;
 use App\Models\User;
 use App\Models\ApiLog;
+use App\Models\UserBlock;
 use Validator;
 use JWTAuth;
 
@@ -33,14 +34,17 @@ class PostController extends Controller
             }
             $user_id = JWTAuth::parseToken()->authenticate()->id;
             $report_user = Report::where('user_id',$user_id)->get();
+            $user_block = UserBlock::where('user_id',$user_id)->pluck('other_id');
             $post_id =$report_user->pluck('post_id')->toArray();
             $report_id =$report_user->pluck('user_id')->toArray();
+            
             // echo "pre";print_r($report_id);exit;
             if(isset($request->post_search)){
                 $post_search = Post::where('post_title', 'like','%'.$request->post_search.'%')
                 ->where('user_id','!=',$user_id)
                 ->whereNotIn('user_id',$report_id)
                 ->whereNotIn('posts.id',$post_id)
+                ->whereNotIn('user_id',$user_block)
                 ->where('status', 1)
                 ->with('user', 'post_images')
                 ->where('deleted_at', 0)
@@ -57,6 +61,7 @@ class PostController extends Controller
                 $query = Post::where('status', 1)
                 ->where('post_type', $request->post_type)
                 ->with('user','post_images')
+                ->whereNotIn('user_id',$user_block)
                 ->where('deleted_at', 0)
                 ->where('user_id','!=',$user_id);
                 if($report_user){

@@ -47,20 +47,7 @@
                                 {{ $message }}
                             @enderror
                         </span>
-                    </div>
-
-                    {{--
-                    <div class="wrap-input100 validate-input" data-validate="Please enter your phone with country code">
-                        <input class="input100" type="text" name="phone" placeholder="Phone" value="{{ old('phone') }}"/>
-                        <span class="focus-input100"></span>
-                    </div>
-                    <div style="margin-top:5px; margin-bottom:5px;" class="form-group">
-                        <span id="title_error" class="text-danger alert-danger" role="alert">
-                            @error('phone')
-                                {{ $message }}
-                            @enderror
-                        </span>
-                    </div> --}}
+                    </div>                  
 
                     <div class="wrap-input100 validate-input" data-validate="Please enter your message">
                         <textarea class="input100" name="message" placeholder="Your Message">{{ old('message') }}</textarea>
@@ -73,15 +60,6 @@
                             @enderror
                         </span>
                     </div>
-                    {{-- @if (Session::has('error'))
-                        <center>
-                            <div class="form-group">
-                                <span class="text-danger" role="alert">
-                                    <strong>{{ session()->get('error') }}</strong>
-                                </span>
-                            </div>
-                        </center>
-                    @endif --}}
                     <div class="container-contact100-form-btn">
                         <button type="submit" name="submit" class="contact100-form-btn">
                             <span>
@@ -97,16 +75,7 @@
             </div>
         </div>
 
-        <div class="footer">
-            {{-- <div class="button-container right">
-                <a href="">
-                    <div class="button round">
-                        <i class="fa fa-envelope" aria-hidden="true"></i>
-                    </div>
-                </a>
-            </div> --}}
-            {{-- <h4 class="support-title">Support Business Hours:</h4>
-            <h4 class="support-body">Monday to Friday 10 AM EST to 06 PM EST</h4> --}}
+        <div class="footer">          
         </div>
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
         <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>

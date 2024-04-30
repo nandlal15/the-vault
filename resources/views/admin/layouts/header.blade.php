@@ -23,7 +23,7 @@
     margin-right: .5rem;
 }
 .notification .dropdown-menu {
-   padding: 10px;
+    padding: 10px;
     min-width: 500px;
 }
 

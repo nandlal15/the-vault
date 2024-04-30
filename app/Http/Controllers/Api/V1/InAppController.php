@@ -314,7 +314,17 @@ class InAppController extends Controller
             elseif($applestatus1 == 21003){
                 return  $data = ['status' => false, 'message' => 'Receipt is incompleted.', 'data' => []];
 
-            }else {
+            }
+            else if ($applestatus1 == 21007) {
+
+                return $data = ['status' => false, 'message' => 'This receipt is from the test environment, but it was sent to the production environment for verification. Send it to the test environment instead.', 'data' => []];
+
+            } else if ($applestatus1 == 21008) {
+
+                return $data = ['status' => false, 'message' => 'This receipt is from the production environment, but it was sent to the test environment for verification. Send it to the production environment instead.', 'data' => []];
+
+            } 
+            else {
 
                 $plan_status['status'] = true;
 

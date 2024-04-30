@@ -60,6 +60,13 @@ $controller = preg_replace('/.*\\\/', '', $controller);
                 <span class="menu-title">Posts</span>
             </a>
         </li>
+        <?php $active = $controller == 'ConditionController' && in_array($action, ['conditionlist']) ? 'active selected' : ''; ?>
+        <li class="nav-item {{ $active }}">
+            <a class="nav-link" href="{{route('admin.condition-list')}}">
+               <i class="bi bi-bookmark-star menu-icon"></i>
+                <span class="menu-title">Condition</span>
+            </a>
+        </li>
 
         <?php $active = $controller == 'PostController' && in_array($action, ['reportList']) ? 'active selected' : ''; ?>
         <li class="nav-item {{ $active }}">

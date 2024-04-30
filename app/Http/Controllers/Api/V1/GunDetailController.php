@@ -12,6 +12,7 @@ use App\Models\FirearmAccessory;
 use App\Models\FirearmHistory;
 use App\Models\User;
 use App\Models\AppSetting;
+use App\Models\Condition;
 use JWTAuth;
 use Validator;
 use App\Models\ApiLog;
@@ -51,6 +52,28 @@ class GunDetailController extends Controller
         }
     }
     /**get category function end */
+
+    /**get condition function start */
+    public function getCondition()
+    {
+        try {
+            $condition = Condition::where('status', '1')->where('deleted_at',0)->get();
+            return response()->json([
+                'status' => true,
+                'message' => "Condition list.",
+                'data' => $condition
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage(),
+                'data' => []
+            ]);
+        }
+    }
+    /**get condition function end */
+
 
     /**get Menufracturer function start */
     public function getMenufracturer()
@@ -340,6 +363,7 @@ class GunDetailController extends Controller
                     ->where(function ($query) use ($searchTerm) {
                         $query->where('model_name', 'like', '%' . $searchTerm . '%')
                             ->orWhere('firearm_name', 'like', '%' . $searchTerm . '%')
+                            ->orWhere('serial_number', 'like', '%' . $searchTerm . '%')
                             ->orWhere('firearm_categories.category_name', 'like', '%' . $searchTerm . '%'); // Add this line for searching in the 'firearm_categories' table
                             // ->orWhere('firearm_menufracturers.manufacturer_name', 'like', '%' . $searchTerm . '%'); // Add this line for searching in the 'firearm_menufracturers' table
                     })

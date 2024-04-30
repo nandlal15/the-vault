@@ -8,7 +8,7 @@
                     <div class="card">
                         <div class="card-body">
                             <table class="table table-bordered">
-
+                              
                                 <tbody>
                                     
                                     @if ($user->profile_picture)
@@ -30,6 +30,15 @@
                                     <tr>
                                         <th>Status</th>
                                         <td>{{ $user->status? 'Active' : 'Inactive' }}</td>
+                                    </tr>
+
+                                    <tr>
+                                        <th>Subscription Status</th>
+                                        <td >{{ $user->is_premium == 1 ? 'Active' : 'Inactive' }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Subscription Plan</th>
+                                        <td  >{{ $user->is_premium == 1 ? $user->plans->name : 'N/A' }}</td>
                                     </tr>
                                    
  

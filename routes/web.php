@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\AppPageController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\PostController;
+use App\Http\Controllers\Admin\ConditionController;
 use App\Http\Controllers\Admin\GunCategoryController;
 use App\Http\Controllers\Admin\MenufracturerController;
 use App\Http\Controllers\Admin\BroadcastController;
@@ -44,7 +45,7 @@ Route::get('page/{slug}', [CustomPageViewController::class,'showPages'])->name('
 Route::get('/support', [CustomPageViewController::class,'support']);
 Route::post('submit-support-form', [CustomPageViewController::class, 'submitSupportForm'])->name('submit_support-form');
 /**************************Delete Request Page Route**************************/ 
-Route::any('/delete-request', [UserController::class, 'deleteFormRequests'])->name('submitDeleteRequest');
+Route::any('/delete-request', [UserController::class, 'deleteFormRequests']);
 Route::any('/submit-delete-request', [UserController::class, 'submitDeleteRequest'])->name('submitDeleteRequest');
 
 Route::group(['prefix' => 'admin', 'middleware' => 'guest:admin'], function(){
@@ -133,7 +134,14 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
     Route::any('/report/view-report/{id}', [PostController::class, 'viewReport'])->name('admin.view-report');
     Route::any('/notification/view-notification/{id}', [PostController::class, 'viewNotification']);
     
-    
+    //**************** Condition management *****************
+    Route::get('/condition-list', [ConditionController::class, 'conditionList'])->name('admin.condition-list');
+    Route::any('/condition/status', [ConditionController::class, 'status'])->name('admin.condition.status');
+    Route::any('/condition/create', [ConditionController::class, 'createCondition'])->name('admin.condition.create');
+    Route::post('/condition/store', [ConditionController::class, 'store'])->name('admin.condition.store');     
+    Route::get('/condition/edit/{id}', [ConditionController::class, 'edit']);
+    Route::post('/condition/update/{id}', [ConditionController::class, 'update']);
+    Route::any('/condition/delete/{id}', [ConditionController::class, 'destroy']); 
 
 
     /*************************Subscription Mangement****************************/

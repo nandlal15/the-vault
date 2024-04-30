@@ -66,7 +66,8 @@ class UserController extends Controller
             ['name' => $title, 'relation' => 'Current', 'url' => '']
         ];
 
-        $user = User::find($id);
+        $user = User::where('id',$id)->with('plans')->first();
+        // dd($user);
         if ($user) {
             return view('admin/user/view-user', compact('title', 'breadcrumbs', 'user'));
         } else {
@@ -131,7 +132,6 @@ class UserController extends Controller
                     $data['password'] = Hash::make($data['password']);
                 }
 
-
                 if ($request->hasFile('profile_picture')) {
 
                     //unlink already exist image
@@ -160,9 +160,7 @@ class UserController extends Controller
         } catch (\Exception $e) {
             return ['status' => 'false', 'message' => $e->getMessage()];
         }
-    }
-
-   
+    } 
    
    
    
@@ -173,10 +171,6 @@ class UserController extends Controller
             return ['status' => 'false', 'message' => $e->getMessage()];
         }
     }
-
-
-
-
 
 
     public function submitDeleteRequest(Request $request){
@@ -194,7 +188,7 @@ class UserController extends Controller
             
             //dd($data['delete_reason']);
             if(!$user){
-                return redirect()->back()->with('message', 'User MailId does not exist.');
+                return redirect()->back()->with('message', 'User mail id does not exist.');
             }
             $userId = $user->id;
             $delete_request = DeleteRequest::where('email', $request->email)->first();
@@ -259,11 +253,9 @@ class UserController extends Controller
 
     public function deleteUserAccount(Request $request)
     {
-        try{
-       
-
-       $id = $request->id;
-       $uid = $request->uid;
+        try{ 
+            $id = $request->id;
+            $uid = $request->uid;
 
            //dd($uid);
             User::whereId($id)->delete();

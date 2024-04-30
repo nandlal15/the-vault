@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\PostController;
 use App\Http\Controllers\Api\V1\GunDetailController;
 use App\Http\Controllers\Api\V1\InAppController;
+use App\Http\Controllers\Api\V1\UploadCSVController;
 
 
 /*
@@ -38,8 +39,10 @@ Route::group(['namespace' => 'Api'], function () {
         Route::post('resend-otp', [UserController::class, 'resendOtp']);
         Route::get("version-control", [HomeController::class, 'versionControl']);
         Route::get('get-category',[GunDetailController::class,'getCategory']);
+        Route::get('get-condition',[GunDetailController::class,'getCondition']);
         Route::get('get-manufacturer',[GunDetailController::class,'getMenufracturer']);
         Route::post('subscripiton-plan', [InAppController::class, 'getPlanList']);
+        Route::post('download-template',[UploadCSVController::class,'firearmTemplateDownload']);
     });
 
 });
@@ -99,7 +102,8 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
     /*** subscription plan route */
     Route::post('purchase-plan',[InAppController::class,'purchasePlan']);
     Route::post('restore-plan',[InAppController::class,'restorePlan']);
-   
+
+    Route::post('upload-csv',[UploadCSVController::class,'firearmUpload']); 
 
 
 

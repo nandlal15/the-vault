@@ -64,6 +64,7 @@
                                     </div>
                                 @endif
                                 <input type="file" name="profile_picture" class="file-upload-default">
+                               
                                 <div class="input-group col-xs-12">
                                     <input type="text" class="form-control file-upload-info" disabled
                                         placeholder="Upload Image">

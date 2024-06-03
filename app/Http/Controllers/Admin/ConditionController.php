@@ -92,7 +92,7 @@ class ConditionController extends Controller
                  $conditions->save(); 
                  
                  $condition_option = new AccessoriesDropdownOption();
-                 $condition_option->accessories_parameters_id = (integer)6;
+                 $condition_option->accessory_parameter_id = (integer)6;
                  $condition_option->accessory_opiton = $request->condition_title;
                  $condition_option->save(); 
                 //  dd($condition_option);

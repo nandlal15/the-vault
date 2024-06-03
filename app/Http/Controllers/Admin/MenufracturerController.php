@@ -209,7 +209,7 @@ class MenufracturerController extends Controller
     public function destroy(Request $request, $id){
         $gun_category = Menufracturer::find($id);
         $manufacturer = DropdownOption::where('option',$gun_category->manufacturer_name)->first();
-        $manufacturer_option = AccessoriesDropdownOption::where('accessory_option',$menufracturer->manufacturer_name)->first();
+        $manufacturer_option = AccessoriesDropdownOption::where('accessory_option',$gun_category->manufacturer_name)->first();
 
         $gun_category->deleted_at = 1;
         $gun_category->save();

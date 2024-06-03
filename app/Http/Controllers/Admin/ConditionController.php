@@ -22,7 +22,7 @@ class ConditionController extends Controller
              ['name' => $title, 'relation' => 'Current', 'url' => '']
          ];        
          if ($request->ajax()) {
-             $data = Condition::latest()->where('deleted_at',0)->where('status',1)->select('id','condition_title')->get();
+             $data = Condition::latest()->where('deleted_at',0)->where('status',1)->select('id','condition_title','status')->get();
              
              $table = DataTables::of($data)
  
@@ -33,12 +33,16 @@ class ConditionController extends Controller
                      return $btn;
                  })
                  ->editColumn('status', function ($row) {
-                     $status = ($row->status == 1) ? 'checked="checked"' : '';
-                     return '<label class="switch"><input type="checkbox" ' . $status . ' class="togbtn" data-id=' . $row->id . ' id="togBtn"><div class="slider round"> <span class="on">Active</span>  <span class="off">Inactive</span></div></label>';
-                 })
+
+                    $status = ($row->status == 1) ? 'checked="checked"' : '';
+                    
+                    return '<label class="switch"><input type="checkbox" ' . $status . ' class="togbtn" data-id=' . $row->id . ' id="togBtn"><div class="slider round"> <span class="on">Active</span>  <span class="off">Inactive</span></div></label>';
+                })
                 //  ->editColumn('created_at', function ($row) {
                 //      return '<td>' . $row->created_at->format('m/d/Y') . '</td>';
                 //  })
+
+
  
                  ->rawColumns(['action', 'status'])
                  ->make(true);

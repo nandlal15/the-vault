@@ -447,8 +447,8 @@ class UploadCSVController extends Controller
     /** download firearm template function start*/
     public function firearmTemplateDownload(){
         try{
-             $firearm_template = "public/firearm-template/firearms.xlsx";
-             $accessories_template = "public/firearm-template/accessories.xlsx";
+             $firearm_template = url("public/firearm-template/firearms.xlsx");
+             $accessories_template = url("public/firearm-template/accessories.xlsx");
              return response()->json([
                 'status'=>true,              
                 'firearm_template'=>$firearm_template,

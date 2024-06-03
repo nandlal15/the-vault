@@ -333,7 +333,7 @@ class UploadCSVController extends Controller
                     
                     $manufacturer_option = new AccessoriesDropdownOption();
                     $manufacturer_option->accessory_parameter_id = (integer)4;
-                    $manufacturer_option->accessory_option = $request->makers_name;
+                    $manufacturer_option->accessory_option = $data['manufacturer_name'];
                     $manufacturer_option->save(); 
                     downloadTemplate();
                     downloadAccessoryTemplate();

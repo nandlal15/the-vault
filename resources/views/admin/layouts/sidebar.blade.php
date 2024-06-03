@@ -74,17 +74,16 @@ $controller = preg_replace('/.*\\\/', '', $controller);
                 <i class="icon-file menu-icon"></i>
                 <span class="menu-title">Report Post</span>
             </a>
-        </li>
+        </li>        
 
-        
-
+       
         <?php $active = $controller == 'AppPageController' && in_array($action, ['appPageList']) ? 'active selected' : ''; ?>
         <li class="nav-item {{ $active }}">
             <a class="nav-link" href="{{ route('appPage') }}">
                 <i class="icon-file menu-icon"></i>
                 <span class="menu-title">App Pages</span>
             </a>
-        </li>      
+        </li>  
         
 
         <?php $active = $controller == 'BroadcastController' && in_array($action, ['broadcast']) ? 'active selected' : ''; ?>

@@ -14,6 +14,7 @@ use Config;
 use Mail;  
 use DB;
 use JWTAuth;
+use Carbon\Carbon;
 
 
 
@@ -28,49 +29,38 @@ class InAppController extends Controller
     */
     public function subscriptionStatusCron(Request $request)
     {
-        $payments = SubscriptionPayment::select('subscription_payments.*', 'subscription_plans.time_limit', 'subscription_plans.duration')
-            ->leftJoin('subscription_plans', 'subscription_plans.id', 'subscription_payments.plan_id')
-            ->where('subscription_payments.status', 1)->where('subscription_payments.end_date', '<=', date('Y-m-d'))->get();
+
+        $current_date = Carbon::now('utc')->format('Y-m-d');
+
+        $payments = SubscriptionPayment::select('subscription_payments.*', 'subscription_plans.time_limit', 'subscription_plans.duration', 'subscription_plans.plan_id as product_id')
+        ->leftJoin('subscription_plans', 'subscription_plans.id', 'subscription_payments.plan_id')
+        ->whereIn('subscription_payments.status', [1, 2])->where('subscription_payments.end_date', '<', $current_date)->get();
 
         $expired_users = [];
         foreach ($payments as $row) {
 
-            $res = $this->checkPlanStatus($row->platform, $row->receipt);          
-          
-            $start_date = $res['data']['start_date'];
-            $end_date = date('Y-m-d', strtotime("$start_date + $row->time_limit $row->duration"));
+            $res = $this->checkPlanStatus($row->platform, $row->receipt,'restore');          
+
             if ($res['status']) {
-                if ($end_date > date('Y-m-d')) {
-                    SubscriptionPayment::whereId($row->id)->update(['start_date' => $start_date, 'end_date' => $end_date]);
+
+                $start_date = $res['data']['start_date'];
+                $end_date = $res['data']['end_date'];
+
+                if ($end_date > $current_date) {
+                    SubscriptionPayment::whereId($row->id)->update(['start_date' => $start_date, 'end_date' => $end_date,'status' => 1]);
                     User::whereId($row->user_id)->update(['is_premium' => '1', 'subscription_plan_id' => $row->plan_id]);
                 } else {
                     array_push($expired_users, $row->user_id);
-                    SubscriptionPayment::whereId($row->id)->update(['start_date' => $start_date, 'end_date' => $end_date, 'status' => 0]);
+                    SubscriptionPayment::whereId($row->id)->update(['start_date' => $start_date, 'end_date' => $end_date, 'status' => 2]);
                     User::whereId($row->user_id)->update(['is_premium' => '0', 'suscription_plan_id' =>null]);
                 }
             } else {
                 array_push($expired_users, $row->user_id);
-                SubscriptionPayment::whereId($row->id)->update(['start_date' => $start_date, 'end_date' => $end_date, 'status' => 0]);
+                SubscriptionPayment::whereId($row->id)->update(['status' => 0]);
                 User::whereId($row->user_id)->update(['is_premium' => '0', 'suscription_plan_id' => null]);
             }
         }
 
-
-        // $extra_data = ['title' => 'Plan Expired', 'message' => "Your plan is expired. Please renew to utilize the complete features.", 'action' => 'PLAN_EXPIRED'];
-
-        // foreach ($expired_users as $val) {
-        //     // $this->sendNotification([$val], $extra_data);
-        //     $notification_arr = [
-        //         'user_id' => $val,
-        //         'sender_id' => 0,
-        //         'title' => 'omni-eagle',
-        //         'notification_type' => 'plan_expired',
-        //         'message' => 'Your plan is expired. Please renew to utilize the complete features.',
-        //     ];
-
-        //     // Notifications::create($notification_arr);
-        //     sendNotification($notification_arr);
-        // }
     }
     /** subscription cron function end */
 
@@ -114,24 +104,31 @@ class InAppController extends Controller
             }
         }
         else{
-            $res = $this->checkPlanStatus($request->platform, $request->receipt);  
 
-            if ($res['status']) {    
-                $payment = SubscriptionPayment::where('user_id', $user_id)->first();    
-                if (!$payment) {
-                    $payment = new SubscriptionPayment;
-                    $payment->user_id = $user_id;
-                    $payment->transaction_id = $request->transaction_id;
-                }
-                $plan = SubscriptionPlan::where('plan_id', $request->plan_id)->first();
-                // dd($plan);
-    
-                $start_date = date('Y/m/d h:i:s');
+            $res = $this->checkPlanStatus($request->platform, $request->receipt,'purchase');  
+            // print_r($res['data']['start_date']);
+            // exit();
+            if ($res['status']) { 
+                
+                $start_date = $res['data']['start_date'];
+                // dd($res['data']['start_date']);
+
+                $end_date = $res['data']['end_date'];
+
                 // dd($start_date);
+
+                //deactivate all the current active subscriptions
+                SubscriptionPayment::where('user_id', $user_id)->update(['status' => 0]);       
+
+                $plan = SubscriptionPlan::where('plan_id', $request->plan_id)->first();              
+    
+                $payment = new SubscriptionPayment;
+                $payment->user_id = $user_id;
+                $payment->transaction_id = $request->transaction_id;                
                 $payment->platform = $request->platform;
                 $payment->transaction_id = $request->transaction_id;
                 $payment->start_date = $start_date;
-                $payment->end_date = date('Y-m-d', strtotime("$start_date + $plan->time_limit $plan->duration"));
+                $payment->end_date = $end_date;
                 $payment->plan_id = $plan->plan_id;
                 $payment->amount = $request->amount ;
                 $payment->status = 1;
@@ -194,10 +191,17 @@ class InAppController extends Controller
         $user_id = JWTAuth::parseToken()->authenticate()->id;
         $userData = User::whereId($user_id)->first();   
 
-        $res = $this->checkPlanStatus($request->platform, $request->receipt);
+        $res = $this->checkPlanStatus($request->platform, $request->receipt,'restore');
         if ($res['status']) {
+            
 
-            $payment = SubscriptionPayment::where('user_id', $user_id)->first();
+            $start_date = strtotime($res['data']['start_date']);
+            $end_date = strtotime($res['data']['end_date']);
+
+            //deactivate all the current active subscriptions
+            SubscriptionPayment::where('user_id', $user_id)->update(['status' => 0]);
+
+            $payment = SubscriptionPayment::where(['receipt' => $receipt, 'user_id' => $user_id])->first();           
 
             if (!$payment) {
                 $payment = new SubscriptionPayment;
@@ -205,11 +209,11 @@ class InAppController extends Controller
             }
             $plan = SubscriptionPlan::where('plan_id', $res['data']['product_id'])->first();
 
-            $start_date = date('Y/m/d h:i:s', $request->start_date / 1000);
+            // $start_date = date('Y/m/d h:i:s', $request->start_date / 1000);
 
             $payment->platform = $request->platform;
             $payment->start_date = $start_date;
-            $payment->end_date = date('Y-m-d', strtotime("$start_date + $plan->time_limit $plan->duration"));
+            $payment->end_date = $end_date;
             $payment->plan_id = $plan->id;
             $payment->status = 1;
 
@@ -264,7 +268,7 @@ class InAppController extends Controller
 
 
     /** check plan receipt status function start*/
-    public function checkPlanStatus($platform, $receipt_data)
+    public function checkPlanStatus($platform, $receipt_data, $plan_type)
     {
         $plan_status = ['status' => false, 'data' => []];
         if ($platform == 'IOS') {
@@ -305,7 +309,7 @@ class InAppController extends Controller
                 $decodeResponse = json_decode($encodedResponse, TRUE);
                 $applestatus1 = $decodeResponse['status'];
             }
-            // dd($applestatus1);
+           
 
             if ($applestatus1 == 21002 ) {
                 // throw new \Exception('Invalid receipt code 21002');
@@ -327,25 +331,35 @@ class InAppController extends Controller
             else {
 
                 $plan_status['status'] = true;
+                if($plan_type == 'purchase'){
+                    foreach ($decodeResponse['receipt']['in_app'] as $purchase) {
+                        $transaction_id = $purchase['transaction_id'];
+                        $product_id = $purchase['product_id'];
+                        // $start_date = date("Y-m-d", strtotime($purchase['purchase_date']));
 
-                foreach ($decodeResponse['receipt']['in_app'] as $purchase) {
-                    $transaction_id = $purchase['transaction_id'];
-                    $product_id = $purchase['product_id'];
-                    $start_date = date("Y-m-d", strtotime($purchase['purchase_date']));
+                        $start_date = date("Y-m-d", $purchase['purchase_date_ms'] / 1000);
+                        $end_date = date("Y-m-d", $purchase['expires_date_ms'] / 1000);
+                    }
+                }else{
+                        $transaction_id = $decodeResponse['latest_receipt_info'][0]['transaction_id'];
+                        $product_id = $decodeResponse['latest_receipt_info'][0]['product_id'];
+                        // $start_date = date("Y-m-d", strtotime($decodeResponse['latest_receipt_info'][0]['purchase_date']));
+
+                        $start_date = date("Y-m-d", $decodeResponse['latest_receipt_info'][0]['purchase_date_ms'] / 1000);
+                        $end_date = date("Y-m-d", $decodeResponse['latest_receipt_info'][0]['expires_date_ms'] / 1000);
                 }
-
-                $plan_status['data'] = ['start_date' => $start_date, 'transaction_id' => $transaction_id, 'product_id' => $product_id];
+                
+                $plan_status['data'] = ['start_date' => $start_date, 'end_date' => $end_date, 'transaction_id' => $transaction_id, 'product_id' => $product_id];
             }
-        } elseif ($platform == 'ANDROID') {
+        }elseif ($platform == 'ANDROID') {
+            $pathToServiceAccountJsonFile = public_path() . '/inapp_android.json';
 
-            $google_secret = public_path() . '/inapp_android.json';
-            $google_secret = file_get_contents($google_secret);
-            
-            $client = new \Google\Client();
-            $client->setApplicationName(config('app.name'));
-            $client->setAuthConfig(json_decode($google_secret, true));
-            $client->setScopes([\Google_Service_AndroidPublisher::ANDROIDPUBLISHER]);
-            $googleAndroidPublisher = new \Google_Service_AndroidPublisher($client);
+            $googleClient = new \Google_Client();
+            $googleClient->setScopes([\Google_Service_AndroidPublisher::ANDROIDPUBLISHER]);
+            $googleClient->setApplicationName(env('APP_NAME'));
+            $googleClient->setAuthConfig($pathToServiceAccountJsonFile);
+
+            $googleAndroidPublisher = new \Google_Service_AndroidPublisher($googleClient);
             $validator = new \ReceiptValidator\GooglePlay\Validator($googleAndroidPublisher);
 
             $receipt = json_decode($receipt_data);
@@ -353,17 +367,23 @@ class InAppController extends Controller
                 $response = $validator->setPackageName($receipt->packageName)
                     ->setProductId($receipt->productId)
                     ->setPurchaseToken($receipt->purchaseToken)
-                    ->validateSubscription();  
+                    ->validateSubscription();
 
                 foreach ((array)$response as $key => $value) {
                     foreach ((array)$value as $key_inner => $value_inner) {
                         if ($key_inner == "startTimeMillis") {
                             $plan_status['data']['start_date'] = date("Y-m-d", $value_inner / 1000);
                         }
+                        if ($key_inner == "expiryTimeMillis") {
+                            $plan_status['data']['end_date'] = date("Y-m-d", $value_inner / 1000);
+                        }
                     }
                 }
                 $plan_status['status'] = true;
+                $plan_status['data']['product_id'] = $receipt->productId;
+
             } catch (\Exception $e) {
+                // var_dump($e->getMessage());
                 return  $data = ['status' => false, 'message' => $e->getMessage(), 'data' => []];
                 // example message: Error calling GET ....: (404) Product not found for this application.
             }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use JWTAuth;
 use App\Models\GunDetail;
 use App\Models\GunCategory;
@@ -12,26 +13,36 @@ use App\Models\Condition;
 use App\Models\Menufracturer;
 use App\Models\FirearmImage;
 use App\Models\FirearmAccessory;
+use App\Models\DropdownOption;
+use App\Models\AccessoriesDropdownOption;
 use App\Models\User;
 use App\Models\ApiLog;
-
 
 class UploadCSVController extends Controller
 {
     public function firearmUpload(Request $request){
         $validate = Validator::make($request->all(), [
-            'csv' => 'required',
+            'csv' => 'required|mimes:csv,xlsx',
         ],[
-            'csv.required' => 'CSV file is required.',
+            'csv.required' => 'CSV/XLSX file is required.',
         ]);  
         
         if ($validate->fails()) {
-            return response()->json(['status' => false , 'error' => $validate->messages(),'is'=>1], 200);
+            return response()->json([
+                'status' => false , 
+                'message' => $validate->messages()->first()
+            ], 200);
         }
         $user_id = JWTAuth::parseToken()->authenticate()->id;
         
-        if ($request->hasFile('csv')) {            
-            $user_arr = $this->csvToArray($request->csv);
+        if ($request->hasFile('csv')) { 
+            $image = $request->csv; 
+            
+            if($image->getClientOriginalExtension() == "csv"){
+                $user_arr = $this->csvToArray($request->csv);
+            }else{
+                $user_arr = $this->xlsxToArray($request->csv);
+            }         
             $user_arr = array_filter($user_arr, function ($row) {                
                 return !empty(trim(implode('', $row)));
             });
@@ -51,24 +62,15 @@ class UploadCSVController extends Controller
                 foreach ($user_arr as $key => $data) {  
                     $user =User::where('status',1)->where('deleted_at',0)->where('id',$user_id)->first();                
                     if (isset($data['caliber']) && isset($data['serial_number']) && isset($data['category_name'])) {
-                        // dd($data['category_name']);
-
+                        
                         if (empty($data['caliber']) || empty($data['serial_number']) || empty($data['category_name'])) {
-                                               
-                            $emptyData[] = $key + 1; 
-
-                            // $status = false; 
-                            // $message ="CSV file are blank.";                        
-                            
+                            $emptyData[] = $key + 1;                    
                         } 
-                        // Handle firearm data
-                        // print_r($user->firearm_count);
+                        // Handle firearm data                        
                         if($user->firearm_count <= 5 && $user->firearm_count > 0 && $user->is_premium == 0){
-                            // print_r('hello5= ');
                             $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData,$wrongData ,$newDataInsrt);                  
                         }
-                        elseif($user->firearm_count <= 25 && $user->firearm_count > 0 ){
-                            
+                        elseif($user->firearm_count <= 25 && $user->firearm_count > 0 ){                            
 
                             $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData ,$wrongData,$newDataInsrt);    
                         }
@@ -77,22 +79,21 @@ class UploadCSVController extends Controller
 
                             $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData ,$wrongData,$newDataInsrt);
                         }
-                        elseif($user->subscription_plan_id == 'unlimitedvaultplanapp' && $user->is_premium == 1 ){
-                           
+                        elseif($user->subscription_plan_id == 'unlimitedvaultplanapp' && $user->is_premium == 1 ){                           
 
                             $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData,$wrongData,$newDataInsrt);                            
                                          
                         }else{
                             return response()->json([
                                 'status'=>true,
-                                'message'=>'You cannot upload CSV file cause of firearms limit, Please purchase subscription.',
+                                'message'=>'You cannot upload CSV/XLSX file cause of firearms limit, Please purchase subscription.',
                                 'data'=>(object)[]
                             ]);
                         }  
                                  
                         
                         if ($firearm['status'] === false && empty($newDataInsrt)) {                          
-                          
+                        //   dd($wrongData);
                             if(!empty($wrongData) && empty($duplicateData) && empty($emptyData)){
                                 $status = false;
                                 $message ="Firearms data is incorrect.";                 
@@ -205,16 +206,78 @@ class UploadCSVController extends Controller
         $data = array();
         if (($handle = fopen($filename, 'r')) !== false) {
             while (($row = fgetcsv($handle, 1000, $delimiter)) !== false) {
-                if (!$header)
-                $header = $row;
-            else
-            $data[] = array_combine($header, $row);
+                if (!$header){
+                    $header = $row;                    
+                }
+                else{
+                    if (count($row) == count($header)) {
+                        $data[] = array_combine($header, $row);
+                        // dd($data);
+                    } else {
+                        // Optionally, log a warning or handle the mismatch
+                        error_log('Row does not match header column count: ' . json_encode($row));
+                    }
+            }
+           
         }   
             fclose($handle);
+        }
+        // dd($data);
+        return $data;
+    }
+
+
+    function xlsxToArray($filename = '', $sheetIndex = 0)
+    {
+        if (!file_exists($filename) || !is_readable($filename)) {
+            return false;
+        }
+
+        // Load the spreadsheet file
+        $spreadsheet = IOFactory::load($filename);
+
+        // Select the desired sheet
+        $sheet = $spreadsheet->getSheet($sheetIndex);
+
+        // Get the highest row and column numbers referenced in the sheet
+        $highestRow = $sheet->getHighestRow();
+        $highestColumn = $sheet->getHighestColumn();
+        $highestColumnIndex = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::columnIndexFromString($highestColumn);
+
+        $header = null;
+        $data = array();
+
+        // Loop through each row of the sheet
+        for ($row = 1; $row <= $highestRow; $row++) {
+            $rowData = array();
+
+            // Loop through each column in the row
+            for ($col = 1; $col <= $highestColumnIndex; $col++) {
+                $cellValue = $sheet->getCellByColumnAndRow($col, $row)->getValue();
+                $rowData[] = $cellValue;
+            }
+
+            // Skip empty rows
+            if (empty(array_filter($rowData))) {
+                continue;
+            }
+
+            if (!$header) {
+                $header = $rowData;
+            } else {
+                // Check if the number of columns in the current row matches the header
+                if (count($rowData) == count($header)) {
+                    $data[] = array_combine($header, $rowData);
+                } else {
+                    // Optionally, log a warning or handle the mismatch
+                    error_log('Row does not match header column count: ' . json_encode($rowData));
+                }
+            }
         }
 
         return $data;
     }
+
 
     /** firearms upload function start */
     private function processFirearmData($data, $key, $user_id, &$duplicateData, &$wrongData , &$newDataInsrt) {   
@@ -240,12 +303,41 @@ class UploadCSVController extends Controller
             //  dd($data);
             // Process firearm data and save to database
             $condition = Condition::where('condition_title',$data['condition'])->first();
+            // if(!$condition){
+            //     if($data['condition']!='' && $data['condition'] != null){
+            //      $conditions = new DropdownOption();
+            //      $conditions->parameter_id = (integer)6;
+            //      $conditions->option = $request->condition_title;
+            //      $conditions->save(); 
+                 
+            //      $condition_option = new AccessoriesDropdownOption();
+            //      $condition_option->accessories_parameters_id = (integer)6;
+            //      $condition_option->accessory_opiton = $request->condition_title;
+            //      $condition_option->save(); 
+            //      downloadTemplate();
+            //      downloadAccessoryTemplate();
+            //     }
+            // }
             $manufacturer = Menufracturer::where('manufacturer_name',$data['manufacturer_name'])->select('id')->first();
             if(!$manufacturer){
-                if($data['manufacturer_name']!='' && $data['manufacturer'] != null){
+                if($data['manufacturer_name']!='' && $data['manufacturer_name'] != null){
+                    
                     $manufacturer = new Menufracturer();
                     $manufacturer->manufacturer_name=$data['manufacturer_name'];
-                    $manufacturer->save();           
+                    $manufacturer->save(); 
+                    
+                    $manufacturers = new DropdownOption();
+                    $manufacturers->parameter_id = (integer)5;
+                    $manufacturers->option = $data['manufacturer_name'];
+                    $manufacturers->save();
+                    
+                    $manufacturer_option = new AccessoriesDropdownOption();
+                    $manufacturer_option->accessory_parameter_id = (integer)4;
+                    $manufacturer_option->accessory_option = $request->makers_name;
+                    $manufacturer_option->save(); 
+                    downloadTemplate();
+                    downloadAccessoryTemplate();
+
                 }
 
             }
@@ -355,8 +447,8 @@ class UploadCSVController extends Controller
     /** download firearm template function start*/
     public function firearmTemplateDownload(){
         try{
-             $firearm_template = "public/firearm-template/firearms.csv";
-             $accessories_template = "public/firearm-template/accessory.csv";
+             $firearm_template = "public/firearm-template/firearms.xlsx";
+             $accessories_template = "public/firearm-template/accessories.xlsx";
              return response()->json([
                 'status'=>true,              
                 'firearm_template'=>$firearm_template,
@@ -372,5 +464,13 @@ class UploadCSVController extends Controller
         }
     }
     /** download firearm template function end*/
+
+
+
+
+
+
+
+
 }
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\GunCategory;
+use App\Models\DropdownOption;
 use DataTables;
 use Validator;
 use Session;
@@ -82,7 +83,14 @@ class GunCategoryController extends Controller
             else {
                 $firearmcategory = new GunCategory();
                 $firearmcategory->category_name = $request->category_name;           
-                $firearmcategory->save();    
+                $firearmcategory->save(); 
+                
+                $categoryOption = new DropdownOption();
+                $categoryOption->parameter_id = (integer)2;
+                $categoryOption->option = $request->category_name;
+                $categoryOption->save();          
+                downloadTemplate();
+
                $res =  json_encode([
                 'status' => true, 
                 'message' => __("Firearm category created successfully.")
@@ -154,9 +162,16 @@ class GunCategoryController extends Controller
             } else {
 
                     $category = GunCategory::find($id);
+                    $categoryOption = DropdownOption::where('option',$category->category_name)->first();
+
                     $category->category_name = $request->category_name;
                     $category->save();
                     // dd($category);
+
+                    //drop down list manufacturer update  
+                    $categoryOption->option = $request->category_name;
+                    $categoryOption->save();
+                    downloadTemplate();
 
                     if ($category) {
                         return ['status' => 'true', 'message' => __("Category updated successfully.")];
@@ -177,8 +192,15 @@ class GunCategoryController extends Controller
         try{
 
             $gun_category = GunCategory::find($id);
+            $categoryOption = DropdownOption::where('option',$gun_category->category_name)->first();
+            
             $gun_category->deleted_at =1; 
-            $gun_category->save();     
+            $gun_category->save();   
+            
+            //manufacturer delete then dropdown list option delete
+            $categoryOption->delete();
+            downloadTemplate();
+             
             return redirect()->back()->with('success_msg', "Category deleted successfully.");
         } catch(\Exception $e){
             return [

@@ -227,7 +227,7 @@ class PostController extends Controller
     }
     /** create post function end*/
 
-    /** delete post function start*/
+    /** details post function start*/
     public function postDetails(Request $request)
     {
         try {
@@ -260,7 +260,7 @@ class PostController extends Controller
             return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
         }
     }
-    /** delete post function end*/
+    /** details post function end*/
 
     /** delete post function start*/
     public function deletePost(Request $request)

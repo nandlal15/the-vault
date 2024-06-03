@@ -21604,7 +21604,7 @@ dl li {
 /* === Landing screens === */
 /* Auth */
 .auth .login-half-bg {
-  background: url("../images/auth/login-bg.jpg");
+  background: url("../images/auth/login-bg.png");
   background-size: cover;
 }
 
@@ -22082,9 +22082,10 @@ dl li {
 }
 
 .navbar .navbar-brand-wrapper .navbar-brand img {
-  width: calc(260px - 130px);
+  width: calc(260px - 210px);
+  background: #485655;
   max-width: 100%;
-  height: 20px;
+  height: 50px;
   margin: auto;
   vertical-align: middle;
 }

@@ -24,6 +24,7 @@
 <script src="{{ asset('assets/common/datatables/js/jszip.min.js') }}"></script>
 <script src="{{ asset('assets/common/datatables/js/pdfmake.min.js') }}"></script>
 <script src="{{ asset('assets/common/datatables/js/vfs_fonts.js') }}"></script>
+<script src="{{asset('js/select2.min.js')}}"></script>
 
 
 @stack('scripts')

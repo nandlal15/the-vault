@@ -1,11 +1,17 @@
 <?php
 
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Crypt;
 use App\Models\Setting;
 use App\Models\UserDevice;
 use App\Models\User;
+use App\Models\Parameter;
+use App\Models\AccessoriesParameters;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Crypt;
+
 
 // use OneSignal;
 
@@ -147,6 +153,257 @@ function sendNotification($data)
 
     }
 }
+/** update dropdown data  */
+
+/**  */
+// function downloadTemplate()
+// {
+//     $parameters = Parameter::with('dropdownOptions')->get();
+
+//     $spreadsheet = new Spreadsheet();
+//     $sheet = $spreadsheet->getActiveSheet();
+
+//     // Add headers
+//     $headers = $parameters->pluck('name')->toArray();
+//     foreach ($headers as $colIndex => $header) {
+//         $sheet->setCellValueByColumnAndRow($colIndex + 1, 1, $header);
+//     }
+
+//     // Add dropdown options
+//     $row = 2;
+//     foreach ($parameters as $parameter) {
+//         if ($parameter->type === 'dropdown') {
+//             $options = $parameter->dropdownOptions->pluck('option')->toArray();
+//             $col = array_search($parameter->name, $headers) + 1;
+
+//             // Create data validation
+//             $validation = $sheet->getCellByColumnAndRow($col, $row)->getDataValidation();
+//             $validation->setType(DataValidation::TYPE_LIST);
+//             $validation->setErrorStyle(DataValidation::STYLE_INFORMATION);
+//             $validation->setAllowBlank(true);
+//             $validation->setShowInputMessage(true);
+//             $validation->setShowErrorMessage(true);
+//             $validation->setShowDropDown(true);
+//             $validation->setFormula1('"' . implode(',', $options) . '"');
+
+//             // Apply validation to all rows in this column
+//             for ($r = 2; $r <= 100; $r++) {
+//                 $sheet->getCellByColumnAndRow($col, $r)->setDataValidation(clone $validation);
+//             }
+//         }
+//     }
+
+//     $writer = new Xlsx($spreadsheet);
+//     $filename = 'template.csv';
+//     if(file_exists(public_path('firearm-template/' . $filename))){
+//         unlink(url('firearm-template/' . $filename));
+//     }
+//     $path = move(public_path('firearm-template/' . $filename));
+//     $writer->save($path);
+//     return response(true);
+// }
+
+function downloadTemplate()
+{
+    // dd('hlello');
+    $parameters = Parameter::with('dropdownOptions')->get();
+
+    $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+    $sheet = $spreadsheet->getActiveSheet();
+
+    // Add headers
+    $headers = $parameters->pluck('name')->toArray();
+
+    foreach ($headers as $colIndex => $header) {
+        $sheet->setCellValueByColumnAndRow($colIndex + 1, 1, $header);
+    }
+
+    // Add dropdown options
+    foreach ($parameters as $parameter) {
+        if ($parameter->type === 'dropdown') {
+            $options = $parameter->dropdownOptions->pluck('option')->toArray();
+            $col = array_search($parameter->name, $headers) + 1;
+
+             // Ensure options do not exceed Excel's formula length limit
+             if (strlen(implode(',', $options)) > 1000) {
+                $sheet->setCellValueByColumnAndRow($col, 2, 'Error: Options too long');
+                continue;
+            }
+
+            // Create data validation
+            $validation = new \PhpOffice\PhpSpreadsheet\Cell\DataValidation();
+            $validation->setType(\PhpOffice\PhpSpreadsheet\Cell\DataValidation::TYPE_LIST);
+            $validation->setErrorStyle(\PhpOffice\PhpSpreadsheet\Cell\DataValidation::STYLE_INFORMATION);
+            $validation->setAllowBlank(true);
+            $validation->setShowInputMessage(true);
+            $validation->setShowErrorMessage(true);
+            $validation->setShowDropDown(true);
+            $validation->setFormula1('"' . implode(',', $options) . '"');
+
+            
+            // Apply validation to all rows in this column
+            $maxRows = max(1000, count($parameters));
+
+            for ($r = 2; $r <= $maxRows; $r++) {
+                $sheet->getCellByColumnAndRow($col, $r)->setDataValidation(clone $validation);
+            }
+        }
+    }
+
+    $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+    // Save the spreadsheet as a CSV file
+    // $writer = new \PhpOffice\PhpSpreadsheet\Writer\Csv($spreadsheet);
+    // $writer->setDelimiter(',');
+    // $writer->setEnclosure('"');
+    // $writer->setSheetIndex(0);
+
+    $filename = 'firearms.xlsx';
+    $path = public_path('firearm-template/' . $filename);
+
+    // dd($path);
+
+    // Ensure directory exists
+    if (!file_exists(dirname($path))) {
+        mkdir(dirname($path), 777, true);
+    }
+
+    // Remove the file if it already exists
+    if (file_exists($path)) {
+        unlink($path);
+    }
+
+    $writer->save($path);
+    return response()->download($path, $filename)->deleteFileAfterSend(true);
+}
+
+// function downloadAccessoryTemplate()
+// {
+//     // dd('hlello');
+//     $parameters = AccessoriesParameters::with('dropdownOptions')->get();
+//     // dd($parameters);
+
+//     $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+//     $sheet = $spreadsheet->getActiveSheet();
+
+//     // Add headers
+//     $headers = $parameters->pluck('name')->toArray();
+
+//     foreach ($headers as $colIndex => $header) {
+//         $sheet->setCellValueByColumnAndRow($colIndex + 1, 1, $header);
+//     }
+
+//     // Add dropdown options
+//     foreach ($parameters as $parameter) {
+//         if ($parameter->type === 'dropdown') {
+//             $options = $parameter->dropdownOptions->pluck('accessory_option')->toArray();
+//             $col = array_search($parameter->name, $headers) + 1;
+
+//             // Create data validation
+//             $validation = new \PhpOffice\PhpSpreadsheet\Cell\DataValidation();
+//             $validation->setType(\PhpOffice\PhpSpreadsheet\Cell\DataValidation::TYPE_LIST);
+//             $validation->setErrorStyle(\PhpOffice\PhpSpreadsheet\Cell\DataValidation::STYLE_INFORMATION);
+//             $validation->setAllowBlank(true);
+//             $validation->setShowInputMessage(true);
+//             $validation->setShowErrorMessage(true);
+//             $validation->setShowDropDown(true);
+//             $validation->setFormula1('"' . implode(',', $options) . '"');
+
+//             // Apply validation to all rows in this column
+//             for ($r = 2; $r <= 100; $r++) {
+//                 $sheet->getCellByColumnAndRow($col, $r)->setDataValidation(clone $validation);
+//             }
+//         }
+//     }
+
+//     $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+//     // Save the spreadsheet as a CSV file
+//     // $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+//     // $writer->setDelimiter(',');
+//     // $writer->setEnclosure('"');
+//     // $writer->setSheetIndex(0);
+
+//     $filename = 'accessories.xlsx';
+//     $path = public_path('firearm-template/' . $filename);
+
+//     // dd($path);
+
+//     // Ensure directory exists
+//     if (!file_exists(dirname($path))) {
+//         mkdir(dirname($path), 0777, true);
+//     }
+
+//     // Remove the file if it already exists
+//     if (file_exists($path)) {
+//         unlink($path);
+//     }
+
+//     $writer->save($path);
+//     return response()->download($path, $filename)->deleteFileAfterSend(true);
+// }
+
+
+function downloadAccessoryTemplate()
+{
+    $parameters = AccessoriesParameters::with('dropdownOptions')->get();
+    $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+    $sheet = $spreadsheet->getActiveSheet();
+
+    // Add headers
+    $headers = $parameters->pluck('name')->toArray();
+    foreach ($headers as $colIndex => $header) {
+        $sheet->setCellValueByColumnAndRow($colIndex + 1, 1, $header);
+    }
+
+    // Add dropdown options
+    foreach ($parameters as $parameter) {
+        if ($parameter->type === 'dropdown') {
+            $options = $parameter->dropdownOptions->pluck('accessory_option')->toArray();
+            $col = array_search($parameter->name, $headers) + 1;
+
+            // Ensure options do not exceed Excel's formula length limit
+            if (strlen(implode(',', $options)) > 1000) {
+                $sheet->setCellValueByColumnAndRow($col, 2, 'Error: Options too long');
+                continue;
+            }
+
+            // Create data validation
+            $validation = new \PhpOffice\PhpSpreadsheet\Cell\DataValidation();
+            $validation->setType(\PhpOffice\PhpSpreadsheet\Cell\DataValidation::TYPE_LIST);
+            $validation->setErrorStyle(\PhpOffice\PhpSpreadsheet\Cell\DataValidation::STYLE_INFORMATION);
+            $validation->setAllowBlank(true);
+            $validation->setShowInputMessage(true);
+            $validation->setShowErrorMessage(true);
+            $validation->setShowDropDown(true);
+            $validation->setFormula1('"' . implode(',', $options) . '"');
+
+            // Apply validation to all rows in this column
+
+            $maxRows = max(1000, count($parameters));
+            for ($r = 2; $r <= $maxRows; $r++) {
+                $sheet->getCellByColumnAndRow($col, $r)->setDataValidation(clone $validation);
+            }
+        }
+    }
+
+    $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+    $filename = 'accessories.xlsx';
+    $path = public_path('firearm-template/' . $filename);
+
+    // Ensure directory exists
+    if (!file_exists(dirname($path))) {
+        mkdir(dirname($path), 777, true);
+    }
+
+    // Remove the file if it already exists
+    if (file_exists($path)) {
+        unlink($path);
+    }
+
+    $writer->save($path);
+    return response()->download($path, $filename)->deleteFileAfterSend(true);
+}
+
+
 
 
 

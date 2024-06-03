@@ -27,6 +27,7 @@ Route::group(['namespace' => 'Api'], function () {
     Route::post('get-auth-token', [HomeController::class, 'getAuthToken']);
     Route::any('free-trail',[InAppController::class,'checkFreeTrialExpiry']);  
 
+
     Route::group(['middleware' => ['verifyAuthToken']], function () {
         
         Route::post('check-user', [UserController::class, 'checkUser']);
@@ -43,6 +44,11 @@ Route::group(['namespace' => 'Api'], function () {
         Route::get('get-manufacturer',[GunDetailController::class,'getMenufracturer']);
         Route::post('subscripiton-plan', [InAppController::class, 'getPlanList']);
         Route::post('download-template',[UploadCSVController::class,'firearmTemplateDownload']);
+        // Route::post('download-template',[UploadCSVController::class,'downloadTemplate']);
+        
+        /************ user add manufracturer */  
+         Route::post('custom-manufacturer', [GunDetailController::class, 'customManufacturer']);
+    
     });
 
 });
@@ -77,7 +83,7 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
    Route::post('post-list', [PostController::class, 'postList']);  
    Route::post('my-post-list', [PostController::class, 'myPostList']);  
    Route::post('post-report', [PostController::class, 'postReport']);
-
+ 
 
     /**Category route */ 
     Route::post('create-firearms',[GunDetailController::class,'firearmsCreate']);
@@ -102,6 +108,7 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
     /*** subscription plan route */
     Route::post('purchase-plan',[InAppController::class,'purchasePlan']);
     Route::post('restore-plan',[InAppController::class,'restorePlan']);
+    
 
     Route::post('upload-csv',[UploadCSVController::class,'firearmUpload']); 
 

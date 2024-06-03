@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Condition;
+use App\Models\DropdownOption;
+use App\Models\AccessoriesDropdownOption;
 use DataTables;
 use Validator;
 use Session;
@@ -34,11 +36,11 @@ class ConditionController extends Controller
                      $status = ($row->status == 1) ? 'checked="checked"' : '';
                      return '<label class="switch"><input type="checkbox" ' . $status . ' class="togbtn" data-id=' . $row->id . ' id="togBtn"><div class="slider round"> <span class="on">Active</span>  <span class="off">Inactive</span></div></label>';
                  })
-                 ->editColumn('created_at', function ($row) {
-                     return '<td>' . $row->created_at->format('m/d/Y') . '</td>';
-                 })
+                //  ->editColumn('created_at', function ($row) {
+                //      return '<td>' . $row->created_at->format('m/d/Y') . '</td>';
+                //  })
  
-                 ->rawColumns(['action', 'status', 'created_at'])
+                 ->rawColumns(['action', 'status'])
                  ->make(true);
  
              return $table;
@@ -60,7 +62,7 @@ class ConditionController extends Controller
  
      /** Condition Store function Start */
      public function store(Request $request){     
-         try {
+        //  try {
              
             $message = [
                 'condition_title.required'=> 'Please enter a vaild condition',              
@@ -78,7 +80,22 @@ class ConditionController extends Controller
                 // dd($request->condition_title);
                  $condition = new Condition();
                  $condition->condition_title = $request->condition_title;           
-                 $condition->save();    
+                 $condition->save();  
+                 
+                 $conditions = new DropdownOption();
+                 $conditions->parameter_id = (integer)6;
+                 $conditions->option = $request->condition_title;
+                 $conditions->save(); 
+                 
+                 $condition_option = new AccessoriesDropdownOption();
+                 $condition_option->accessories_parameters_id = (integer)6;
+                 $condition_option->accessory_opiton = $request->condition_title;
+                 $condition_option->save(); 
+                //  dd($condition_option);
+
+                downloadTemplate();
+                downloadAccessoryTemplate();
+
                 $res =  json_encode([
                  'status' => true, 
                  'message' => __("Condition created successfully.")
@@ -87,14 +104,14 @@ class ConditionController extends Controller
         
              }       
          
-         } catch(\Exception $e) {
-             return response()->json([
-                 'status' => false,
-                 'message' => $e->getMessage(),
-                 'data' => []
-             ]);
+        //  } catch(\Exception $e) {
+        //      return response()->json([
+        //          'status' => false,
+        //          'message' => $e->getMessage(),
+        //          'data' => []
+        //      ]);
  
-         }
+        //  }
  
      }
      /** Condition Store function End */
@@ -149,17 +166,33 @@ class ConditionController extends Controller
                  ), 422);
              } else {
  
-                     $category = Condition::find($id);
-                     $category->condition_title = $request->condition_title;
-                     $category->save();
+                    $category = Condition::find($id);
+                    $condition = DropdownOption::where('option',$category->condition_title)->first();
+                    $condition_option = AccessoriesDropdownOption::where('accessory_option',$category->condition_title)->first();
+
+                    $category->condition_title = $request->condition_title;
+                    $category->save();
                      // dd($category);
+                    
+                    //conditon dropdown update
+                     
+                    $condition->option = $request->condition_title;
+                    $condition->save();
  
-                     if ($category) {
-                         return ['status' => 'true', 'message' => __("Condition updated successfully.")];
-                         
-                     } else {
-                         return ['status' => 'true', 'message' => __("Something went wrong, Please try again!")];
-                     }
+                    //accessory drop down list condition update  
+                    $condition_option->accessory_option = $request->condition_title;
+                    $condition_option->save();
+ 
+                    downloadTemplate();
+                    downloadAccessoryTemplate();
+
+ 
+                    if ($category) {
+                        return ['status' => 'true', 'message' => __("Condition updated successfully.")];
+                        
+                    } else {
+                        return ['status' => 'true', 'message' => __("Something went wrong, Please try again!")];
+                    }
                  }
          
          } catch (\Exception $e) {
@@ -172,9 +205,21 @@ class ConditionController extends Controller
      public function destroy(Request $request, $id){
          try{
  
-             $condition = Condition::find($id);
-             $condition->deleted_at = 1; 
-             $condition->save();     
+            $condition = Condition::find($id);
+            $conditions = DropdownOption::where('option',$condition->condition_title)->first();
+            $condition_option = AccessoriesDropdownOption::where('accessory_option',$condition->condition_title)->first();
+            // dd($condition_option);
+
+            $condition->deleted_at = 1; 
+            $condition->save(); 
+
+            //condition delete then dropdown list option delete
+            $conditions->delete();
+            //accessories condition dropdown list option delete
+            $condition_option->delete();             
+             
+            downloadTemplate();
+            downloadAccessoryTemplate();
              return redirect()->back()->with('success_msg', "Condtion deleted successfully.");
          } catch(\Exception $e){
              return [

@@ -425,7 +425,7 @@ class UserController extends Controller
                         if ($user->status == 0) {
                             return response()->json(['status' => false, 'message' => 'Your account has been deactivated by admin, Please contact to administrator.', 'data' => (object) []]);
                         } else if (Hash::check($data['password'], $user->password)) {
-                            return response()->json(['status' => false, 'message' => 'You have entered old password.', 'data' => (object) []]);
+                            return response()->json(['status' => false, 'message' => 'Current Password must not be as old password.', 'data' => (object) []]);
                         } else {
 
                             //delete OTP.

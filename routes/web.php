@@ -14,6 +14,8 @@ use App\Http\Controllers\Admin\GunCategoryController;
 use App\Http\Controllers\Admin\MenufracturerController;
 use App\Http\Controllers\Admin\BroadcastController;
 use App\Http\Controllers\Admin\SubscriptionController;
+use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Api\V1\InAppController as CronController;
 
 
 
@@ -36,8 +38,12 @@ Route::get('/optimize-clear', function () {
 
 Route::get('/', function () {
     return redirect('/admin/login');
-});
 
+
+});
+    
+
+Route::any('/subscription-status-cron', [CronController::class, 'subscriptionStatusCron']);
 //Auth::routes();
 Route::get('page/{slug}', [CustomPageViewController::class,'showPages'])->name('show-custom-page');
 
@@ -70,6 +76,8 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
      Route::get('/users/view/{id}', [UserController::class, 'viewUser']);
      Route::get('/users/edit/{id}', [UserController::class, 'edit']);
      Route::post('/users/update/{id}', [UserController::class, 'update']);
+
+     
 
 
      //******************* App Pages Management ********************

@@ -45,7 +45,7 @@
 @endsection
 
 @section('scripts')
-    <script>
+<script>
 
     
 $(document).on( 'submit','#menufracturerform',function(e) {
@@ -59,7 +59,7 @@ $(document).on( 'submit','#menufracturerform',function(e) {
                contentType: false,
                async: false,
             success: function(response) {
-                // alert(response);
+                //  alert(response);
 
                 var response = JSON.parse(response);
                 // var response = response;
@@ -94,7 +94,7 @@ $(document).on( 'submit','#menufracturerform',function(e) {
                 }          
             }
         
-     });
+        });
     });
 
 
@@ -143,5 +143,5 @@ $(document).on( 'submit','#menufracturerform',function(e) {
         // });
 
 
-    </script>
+</script>
 @endsection

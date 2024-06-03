@@ -9,8 +9,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="">
     <meta name="author" content="">
-    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('assets/common/images/android-chrome-512x512.png') }}">
+    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('assets/common/images/tv_logo.png') }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link href="{{asset('css/select2.min.css')}}" rel="stylesheet" />
     <!-- Favicon icon -->
 
     <title>{{isset($title)?$title:config('app.name', env('APP_NAME'))}}</title>

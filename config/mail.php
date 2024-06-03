@@ -92,6 +92,7 @@ return [
     */
 
     'from' => [
+        'user_mail'=>"dakvaughn14@gmail.com",
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],

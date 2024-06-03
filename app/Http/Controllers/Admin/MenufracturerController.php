@@ -7,6 +7,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\GunCategory;
 use App\Models\Menufracturer;
+use App\Models\DropdownOption;
+use App\Models\AccessoriesDropdownOption;
 use DataTables;
 use Validator;
 use Session;
@@ -14,7 +16,7 @@ use Session;
 class MenufracturerController extends Controller
 {
    
-    /**gun category list function start*/
+    /**gun manufacturer list function start*/
     public function makersList(Request $request)
     {
 
@@ -48,7 +50,7 @@ class MenufracturerController extends Controller
         }
         return view('admin/menufracturer/index', compact('title', 'breadcrumbs'));
     }
-    /**gun category list function start/
+    /**gun manufacturer list function start/
 
     /** create function start*/
      public function create(Request $request) {
@@ -61,12 +63,11 @@ class MenufracturerController extends Controller
     }
     /** create function start*/
 
-    /** Category Store function Start */
+    /** manufacturer Store function Start */
     public function store(Request $request){
       
         // print_r($request->all());die;
-        try {
-            
+        try {            
             $message = [
                'makers_name.required'=> 'Please enter a vaild manufacturer name',              
             ];
@@ -80,9 +81,25 @@ class MenufracturerController extends Controller
                return back()->withErrors($errors)->withInput();
             } 
             else {
+                // dd($request->all());
                 $firearmMenufracturer = new Menufracturer();
-                $firearmMenufracturer->manufacturer_name = $request->makers_name;           
-                $firearmMenufracturer->save();        
+                $firearmMenufracturer->manufacturer_name = $request->makers_name;  
+                $firearmMenufracturer->save();      
+                
+                $manufacturer = new DropdownOption();
+                $manufacturer->parameter_id = (integer)5;
+                $manufacturer->option = $request->makers_name;
+                $manufacturer->save(); 
+                
+                $manufacturer_option = new AccessoriesDropdownOption();
+                $manufacturer_option->accessory_parameter_id = (integer)4;
+                $manufacturer_option->accessory_option = $request->makers_name;
+                $manufacturer_option->save(); 
+                
+                downloadTemplate();
+                downloadAccessoryTemplate();                  
+                
+
                 return json_encode([
                     'status' => true, 
                     'message' => __("Firearm manufacturer created successfully.")
@@ -100,10 +117,10 @@ class MenufracturerController extends Controller
         }
 
     }
-    /** Category Store function End */
+    /** manufacturer Store function End */
 
 
-    /** gun category status update function start*/
+    /** gun manufacturer status update function start*/
     public function status(Request $request)
     {
         $id = $request->id;
@@ -113,9 +130,9 @@ class MenufracturerController extends Controller
 
         return response()->json(['success' => 'Manufacturer status update successfully.', 'val' => $row->status]);
     }
-    /** gun category status update function start*/
+    /** gun manufacturer status update function start*/
 
-    /** gun category edit function start */
+    /** gun manufacturer edit function start */
     public function edit($id)
     {
         $title = "Edit Manufacturer";
@@ -130,14 +147,12 @@ class MenufracturerController extends Controller
             return redirect('admin/menufracturer-list')->with('error_msg', "manufacturer does not exist.");
         }
     }
-    /** gun category edit function end */
+    /** gun manufacturer edit function end */
 
-    /** gun category update function start*/
+    /** gun manufacturer update function start*/
    
-    public function update(Request $request, $id)
-    {
+    public function update(Request $request, $id){
         try {
-
             $validator = Validator::make($request->all(), [               
                             'makers_name' => 'required|max:100|min:5',
                            
@@ -155,9 +170,25 @@ class MenufracturerController extends Controller
             } else {
 
                     $menufracturer = Menufracturer::find($id);
+                    $manufacturer = DropdownOption::where('option',$menufracturer->manufacturer_name)->first();
+                    $manufacturer_option = AccessoriesDropdownOption::where('accessory_option',$menufracturer->manufacturer_name)->first();
+                                        
                     $menufracturer->manufacturer_name = $request->makers_name;
-                    $menufracturer->save();
+                    $menufracturer->save();                   
                     
+                    //drop down list manufacturer update  
+                    $manufacturer->option = $request->makers_name;
+                    $manufacturer->save();
+
+                    //accessory drop down list manufacturer update  
+                    $manufacturer_option->accessory_option = $request->makers_name;
+                    $manufacturer_option->save();
+
+                    downloadTemplate();
+                    downloadAccessoryTemplate();
+
+                    
+
 
                     if ($menufracturer) {
                         return ['status' => 'true', 'message' => __("Manufacturer updated successfully.")];
@@ -172,17 +203,29 @@ class MenufracturerController extends Controller
         }
     }
 
-    /** gun category update function end*/
+    /** gun manufacturer update function end*/
 
-    /** gun category delete function start*/
+    /** gun manufacturer delete function start*/
     public function destroy(Request $request, $id){
         $gun_category = Menufracturer::find($id);
+        $manufacturer = DropdownOption::where('option',$gun_category->manufacturer_name)->first();
+        $manufacturer_option = AccessoriesDropdownOption::where('accessory_option',$menufracturer->manufacturer_name)->first();
+
         $gun_category->deleted_at = 1;
-          $gun_category->save();
+        $gun_category->save();
+
+        //manufacturer delete then dropdown list option delete
+        $manufacturer->delete();
+        //accessories dropdown list option delete
+        $manufacturer_option->delete();
+
+        downloadTemplate();
+        downloadAccessoryTemplate();
+
         
         // Session::
         return redirect()->back()->with('success_msg', "Manufacturer deleted successfully.");
     }
-    /** gun category delete function end*/
+    /** gun manufacturer delete function end*/
 
 }

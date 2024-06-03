@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class AccessoriesDropdownOption extends Model
 {
     use HasFactory;
-    protected $fillable = ['accessory_parameter_id', 'accessory_opiton'];
+    protected $fillable = ['accessory_parameter_id', 'accessory_option'];
 
     protected $table = "accessories_dropdown_options";
 

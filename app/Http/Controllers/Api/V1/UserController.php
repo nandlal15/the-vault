@@ -546,7 +546,7 @@ class UserController extends Controller
                 $message = "OTP for verification has been sent to your mail. Check your inbox.";
             }
 
-            $checkEmail = User::where('email', $request->email)->where('status',1)->where('is_deleted', 0)->first();
+            $checkEmail = User::where('email', $request->email)->where('status',1)->where('deleted_at', 0)->first();
             if (!$checkEmail) {
                 return response()->json(['status' => false, 'message' => 'Email does not exist.', 'data' => (object) []]);
             } else {

@@ -527,7 +527,6 @@ class UserController extends Controller
     //         return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
     //     }
     // }
-
     protected function resendOtp(Request $request)
     {
         try {

@@ -36,12 +36,12 @@ class PostController extends Controller
             $report_user = Report::where('user_id',$user_id)->get();
             $user_block = UserBlock::where('user_id',$user_id)->pluck('other_id');
             $post_id =$report_user->pluck('post_id')->toArray();
-            $report_id =$report_user->pluck('user_id')->toArray();
+            $report_id =$report_user->pluck('post_user_id')->toArray();
             
             // echo "pre";print_r($report_id);exit;
             if(isset($request->post_search)){
                 $post_search = Post::where('post_title', 'like','%'.$request->post_search.'%')
-                ->where('user_id','!=',$user_id)
+                // ->where('user_id','!=',$user_id)
                 ->whereNotIn('posts.user_id',$report_id)
                 ->whereNotIn('posts.id',$post_id)
                 ->whereNotIn('user_id',$user_block)
@@ -62,8 +62,8 @@ class PostController extends Controller
                 ->where('post_type', $request->post_type)
                 ->with('user','post_images')
                 ->whereNotIn('user_id',$user_block)
-                ->where('deleted_at', 0)
-                ->where('user_id','!=',$user_id);
+                ->where('deleted_at', 0);
+                // ->where('user_id','!=',$user_id);
                 if($report_user){
                     $query->whereNotIn('posts.id',$post_id);
                     $query->whereNotIn('user_id',$report_id);

@@ -116,13 +116,12 @@ class PostController extends Controller
                 'post_title' => 'required',
                 'post_type' => 'required|in:news,rebate,News,Rebate',
                 'post_desc' =>  $request->post_type == 'news' ? 'required|string|max:500' : 'nullable',
-                'post_url.0' => $request->post_type == 'news' ? 'nullable' : 'required|url|min:1|url',
+                'post_url.0' => $request->post_type == 'news' ? 'nullable' : 'required|url|min:1|url|max:250',
                 'post_image'=> 'required',
 
             ],$message);
             
-            if ($validator->fails()) {              
-            
+            if ($validator->fails()) {      
                return response()->json(['status' => false , 'error' => $validator->messages()], 200);
             } else {              
 
@@ -243,16 +242,19 @@ class PostController extends Controller
     {
         try {
             // dd($request->all());
+                $msg = [
+                    'post_url.0.max'=>'The post url must not be greater then 250 characters.',
+                ];
             $data = $request->all();
             $validator = Validator::make($request->all(), [
                 'post_desc' => 'nullable',
-                'post_url.0' =>'nullable',
+                'post_url.0' =>'nullable|min:1|max:250',
 
-            ]);
+            ],$msg);
             if ($validator->fails()) {
                 return response()->json([
                     'status'=>false,
-                    'errors' => $validator->messages()
+                    'error' => $validator->messages()
                 ]);                        
                    
             } else {

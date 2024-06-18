@@ -1,6 +1,14 @@
 @extends('admin.layouts.app')
 @section('content')
 
+<style>
+
+    .pre {
+        white-space: pre-line;
+        width: 550px;
+    }
+</style>
+
 
 <div class="row">
     <div class="col-md-12">
@@ -48,7 +56,7 @@
                                                 $url = json_decode($post->url);                                          
                                                 foreach ($url as $urls) {                                                
                                         ?>
-                                        <h6><a href='{{$urls}}' target="_blank" style="color:blue;"> {{$urls}}</a></h6>                                      
+                                        <h6 class="pre"><a href='{{$urls}}' target="_blank" style="color:blue;"> {{$urls}}</a></h6>                                      
                                         <?php    
                                             }
                                         } 

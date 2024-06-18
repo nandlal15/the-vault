@@ -225,10 +225,10 @@ function downloadTemplate()
             $col = array_search($parameter->name, $headers) + 1;
 
              // Ensure options do not exceed Excel's formula length limit
-             if (strlen(implode(',', $options)) > 1000) {
-                $sheet->setCellValueByColumnAndRow($col, 2, 'Error: Options too long');
-                continue;
-            }
+            //  if (strlen(implode(',', $options)) > 1000) {
+            //     $sheet->setCellValueByColumnAndRow($col, 2, 'Error: Options too long');
+            //     continue;
+            // }
 
             // Create data validation
             $validation = new \PhpOffice\PhpSpreadsheet\Cell\DataValidation();
@@ -361,10 +361,10 @@ function downloadAccessoryTemplate()
             $col = array_search($parameter->name, $headers) + 1;
 
             // Ensure options do not exceed Excel's formula length limit
-            if (strlen(implode(',', $options)) > 1000) {
-                $sheet->setCellValueByColumnAndRow($col, 2, 'Error: Options too long');
-                continue;
-            }
+            // if (strlen(implode(',', $options)) > 1000) {
+            //     $sheet->setCellValueByColumnAndRow($col, 2, 'Error: Options too long');
+            //     continue;
+            // }
 
             // Create data validation
             $validation = new \PhpOffice\PhpSpreadsheet\Cell\DataValidation();

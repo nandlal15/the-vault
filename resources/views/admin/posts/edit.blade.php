@@ -2,20 +2,28 @@
 @section('content')
 
 
-<div class="row">
-    <div class="col-md-12">
-
-        @if (count($errors) > 0)
-        <div class="alert alert-danger">
-            <ul>
-                @foreach ($errors->all() as $error)
-                <li>{{ $error }}</li>
-                @endforeach
-            </ul>
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1></h1>
+            </div>
         </div>
-        @endif
     </div>
-</div>
+</section>
+<section class="content">
+    @if(session()->has('status'))
+    <div class="alert alert-success">
+        {{ session()->get('message') }}
+    </div>
+    @endif
+    @if(Session::has('error'))
+    <div class="form-group text-right">
+        <span class="text-danger" role="alert">
+            <strong>{{ session()->get('error') }}</strong>
+        </span>
+    </div>
+    @endif
 
 <div class="row">
     <div class="col-md-12">
@@ -41,6 +49,10 @@
                                     
                                     <input type="text" class="form-control mb-2" id="post_url" placeholder="http://www.google.com"
                                         name="post_url[]" value="{{$post}}"> 
+
+                                        <div style="margin-top: 15px" class="form-group">
+                                            <span id="post_url_error" class="text-danger" role="alert"> </span>
+                                        </div>
                                 <?php
                                 } 
                             ?>
@@ -98,17 +110,34 @@ $(function() {
                 setTimeout(function() {
                     window.location.href = "{{url('admin/posts-list')}}";
                 }, 1000);
+                }else {
+                console.log('response>>>>>>',response);
+                    $('.alert-danger').html('');
+                    for (var key in response.error) {                
+                        
+                        console.log('value: ' + response.error[key]);
+                        $("#" + key + "_error").html(response.error[key]);
+                        if (key.startsWith('post_url')) {
+                            var index = key.split('.')[0];
+                            console.log('index=======',index);
+                            $("#" + index + "_error").html(response.error[key]);
+                        } else {
+                            $("#" + key + "_error").html(response.error[key]);
+                        }
+                    }
+                }
+            // } else {
+            //     alert('error=====++++++>',response.error);
+            //     // $('#turn-up-error').html('');
+            //     swal({
+            //         title: response.error,
+            //         icon: "error",
+            //         dangerMode: true,
+            //     }).then(function(isConfirm) {
+            //         if (isConfirm) {}
+            //     });
+            // }
 
-            } else {
-                // $('#turn-up-error').html('');
-                swal({
-                    title: response.message,
-                    icon: "error",
-                    dangerMode: true,
-                }).then(function(isConfirm) {
-                    if (isConfirm) {}
-                });
-            }
         }
 
     });

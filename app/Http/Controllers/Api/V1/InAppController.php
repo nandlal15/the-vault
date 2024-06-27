@@ -283,12 +283,12 @@ class InAppController extends Controller
             ];
             // dd($data);
 
-            // $url1 = "https://buy.itunes.apple.com/verifyReceipt"; // for production
-            $url1 =  "https://sandbox.itunes.apple.com/verifyReceipt"; // for sandbox
+            $live_url = "https://buy.itunes.apple.com/verifyReceipt"; // for production
+            $sanbox_url =  "https://sandbox.itunes.apple.com/verifyReceipt"; // for sandbox
 
             $ch = curl_init();
             curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-            curl_setopt($ch, CURLOPT_URL, $url1);
+            curl_setopt($ch, CURLOPT_URL, $live_url);
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
             curl_setopt($ch, CURLOPT_POST, true);
             curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
@@ -300,7 +300,7 @@ class InAppController extends Controller
             if ($applestatus1 == 21007) {
                 $ch = curl_init();
                 curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-                curl_setopt($ch, CURLOPT_URL, $url1);
+                curl_setopt($ch, CURLOPT_URL, $sanbox_url);
                 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
                 curl_setopt($ch, CURLOPT_POST, true);
                 curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));

@@ -689,6 +689,7 @@ class GunDetailController extends Controller
                         ];  
 
                        // send notification
+                        // sendPushNotification($value);
                         sendNotification($value);
 
                         $firearm_history->firearm = $firearm;

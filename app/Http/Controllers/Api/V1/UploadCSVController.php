@@ -20,179 +20,333 @@ use App\Models\ApiLog;
 
 class UploadCSVController extends Controller
 {
-    public function firearmUpload(Request $request){
-        $validate = Validator::make($request->all(), [
-            'csv' => 'required|mimes:csv,xlsx',
-        ],[
-            'csv.required' => 'CSV/XLSX file is required.',
-        ]);  
+    // public function firearmUpload(Request $request){
+    //     $validate = Validator::make($request->all(), [
+    //         'csv' => 'required|mimes:csv,xlsx',
+    //     ],[
+    //         'csv.required' => 'CSV/XLSX file is required.',
+    //     ]);  
         
+    //     if ($validate->fails()) {
+    //         return response()->json([
+    //             'status' => false , 
+    //             'message' => $validate->messages()->first()
+    //         ], 200);
+    //     }
+    //     $user_id = JWTAuth::parseToken()->authenticate()->id;
+        
+    //     if ($request->hasFile('csv')) { 
+    //         $image = $request->csv; 
+            
+    //         if($image->getClientOriginalExtension() == "csv"){
+    //             $user_arr = $this->csvToArray($request->csv);
+    //         }else{
+    //             $user_arr = $this->xlsxToArray($request->csv);
+    //         }         
+    //         $user_arr = array_filter($user_arr, function ($row) {                
+    //             return !empty(trim(implode('', $row)));
+    //         });
+            
+                
+    //         $emptyData    = [];
+    //         $duplicateData = [];
+    //         $wrongData = []; 
+    //         $newDataInsrt=[];   
+
+    //         if(empty($user_arr)){
+    //             $status = false;
+    //             $message ="CSV file is empty.";
+    //         }          
+            
+    //         foreach ($user_arr as $key => $data) {  
+    //             // dd($data['serial_number']);
+    //             $user =User::where('status',1)->where('deleted_at',0)->where('id',$user_id)->first();                
+    //             if (isset($data['caliber']) && isset($data['serial_number']) && isset($data['category_name'])) {
+                    
+    //                 if (empty($data['caliber']) || empty($data['serial_number']) || empty($data['category_name'])) {
+    //                     $emptyData[] = $key + 1;                    
+    //                 } 
+    //                 // Handle firearm data                        
+    //                 if($user->firearm_count <= 5 && $user->firearm_count > 0 && $user->is_premium == 0){
+    //                     $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData,$wrongData ,$newDataInsrt);                  
+    //                 }
+    //                 elseif($user->firearm_count <= 25 && $user->firearm_count > 0 ){                            
+
+    //                     $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData ,$wrongData,$newDataInsrt);    
+    //                 }
+    //                 elseif($user->firearm_count <= 75 && $user->firearm_count > 0 ){
+                        
+
+    //                     $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData ,$wrongData,$newDataInsrt);
+    //                 }
+    //                 elseif($user->subscription_plan_id == 'unlimitedvaultplanapp' && $user->is_premium == 1 ){                           
+
+    //                     $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData,$wrongData,$newDataInsrt);                            
+                                        
+    //                 }else{
+    //                     return response()->json([
+    //                         'status'=>true,
+    //                         'message'=>'You cannot upload CSV/XLSX file cause of firearms limit, Please purchase subscription.',
+    //                         'data'=>(object)[]
+    //                     ]);
+    //                 }  
+                                
+                    
+    //                 if ($firearm['status'] === false && empty($newDataInsrt)) {                          
+    //                 //   dd($wrongData);
+    //                     if(!empty($wrongData) && empty($duplicateData) && empty($emptyData)){
+    //                         $status = false;
+    //                         $message ="Firearms data is incorrect.";                 
+    //                     }
+    //                     else if(!empty($duplicateData) && empty($wrongData) && empty($emptyData) ){                                
+    //                         $status = false;
+    //                         $message = 'The firearms are already exist.';
+    //                     }
+    //                     else if(empty($duplicateData) && empty($wrongData) && !empty($emptyData) ){                                
+    //                         $status = false;
+    //                         $message = 'Requireds field are missing.';
+    //                     }
+    //                     else if(!empty($duplicateData) && !empty($emptyData) && !empty($wrongData)){                                
+    //                         $status = false;
+    //                         $message = 'The firearms is already exist but some rows are empty or incorrect.';
+    //                     }
+    //                     else if(!empty($emptyData) && !empty($wrongData) && empty($duplicateData) ){
+    //                         // dd($emptyData);
+    //                         $status = false;
+    //                         $message = 'Firearms data is incorrect or missing.';
+    //                     }
+    //                     else if(!empty($wrongData) && !empty($duplicateData) && empty($emptyData)){
+    //                         $status = false;
+    //                         $message = 'Firearms data is incorrect or duplicate.';
+    //                     }                           
+    //                 }
+    //                 else{  
+    //                     if(!empty($newDataInsrt) && !empty($duplicateData)){
+    //                         $status = true;
+    //                         $message = "Firearms uploaded successfully";
+    //                     }
+    //                     elseif(!empty($newDataInsrt) && !empty($wrongData) || !empty($emptyData)){
+    //                             $status = false;
+    //                         $message = "Firearms uploaded successfully but few data are incorrect/missing.";
+    //                     }
+    //                     else{
+    //                         $status = true;
+    //                         $message = "Firearms uploaded successfully";
+
+    //                         }
+
+    //                 }
+    //             } elseif (isset($data['accessory_name']) && isset($data['serial_number'])) {
+                                            
+    //                 if (empty($data['accessory_name']) || empty($data['manufacturer_name'])) {                       
+    //                     $emptyData[] = $key + 1;
+    //                 } 
+    //                 // Handle accessory data                      
+    //                 $accessory = $this->processAccessoryData($data, $key, $user_id, $wrongData);
+    //                 if($accessory === null){
+    //                         return response()->json([
+    //                         'status' => false, 
+    //                         'message' =>  'Releted firearms does not exist.',                    
+    //                     ]);                            
+    //                 }
+    //                 if ($accessory['status'] === false) {
+    //                     if(!empty($wrongData) && !empty($emptyData)){
+    //                         $status = true;
+    //                         $message = "Firearm accessories data is incorrect or missing.";
+
+    //                     }
+    //                     elseif(empty($wrongData) && !empty($emptyData)){
+    //                         $status = true;
+    //                         $message = "Firearm accessories data is missing.";            
+    //                     }                           
+                        
+    //                 }else{
+    //                     $status = true;
+    //                     $message = "Firearm accessories uploaded successfully";
+    //                 }
+                                            
+    //             }                   
+                
+    //         }    
+
+    //         return response()->json([
+    //             'status' => $status, 
+    //             'message' => $message,
+    //             // 'duplicateData' => $duplicateData
+    //         ]);                
+            
+    //     }else{
+    //         return respnse()->json([
+    //             'status' => false, 
+    //             'message' => 'Please add a CSV file.'
+    //         ]);           
+    //     }
+    // }
+
+    public function firearmUpload(Request $request){
+        
+        $validate = Validator::make($request->all(), [
+            'csv' => 'required',
+        ],[
+            'csv.required' => 'CSV file is required.',
+        ]);  
+       
         if ($validate->fails()) {
-            return response()->json([
-                'status' => false , 
-                'message' => $validate->messages()->first()
-            ], 200);
+            return response()->json(['status' => false , 'error' => $validate->messages(),'is'=>1], 200);
         }
         $user_id = JWTAuth::parseToken()->authenticate()->id;
-        
-        if ($request->hasFile('csv')) { 
-            $image = $request->csv; 
-            
+         $image = $request->csv;
+       
+
+        if ($request->hasFile('csv')) {  
+             // dd($request->csv);
             if($image->getClientOriginalExtension() == "csv"){
                 $user_arr = $this->csvToArray($request->csv);
             }else{
                 $user_arr = $this->xlsxToArray($request->csv);
-            }         
+            }  
             $user_arr = array_filter($user_arr, function ($row) {                
                 return !empty(trim(implode('', $row)));
             });
-            // dd($user_arr);
-            // dd($user_arr);            
+                    // dd($user_arr[0]);  
             $emptyData    = [];
             $duplicateData = [];
             $wrongData = []; 
-            $newDataInsrt=[];   
+            $newDataInsrt=[];
+               
             if(empty($user_arr)){
                 $status = false;
-                $message ="CSV file is empty.";
-            }       
+                $message ="CSV/XLSX file is empty.";
+            }    
             
-            // $totalEntries = count($user_arr);
-            // if ($totalEntries <= 100) {
-                foreach ($user_arr as $key => $data) {  
-                    $user =User::where('status',1)->where('deleted_at',0)->where('id',$user_id)->first();                
-                    if (isset($data['caliber']) && isset($data['serial_number']) && isset($data['category_name'])) {
+           
+            foreach ($user_arr as $key => $data) {  
+
+                $user =User::where('status',1)->where('deleted_at',0)->where('id',$user_id)->first(); 
+                             
+                  
+                if ($data['caliber'] && $data['serial_number'] && $data['category_name']) {
+
+                    if (empty($data['caliber']) || empty($data['serial_number']) || empty($data['category_name'])) {
+                                           
+                        $emptyData[] = $key + 1;
                         
-                        if (empty($data['caliber']) || empty($data['serial_number']) || empty($data['category_name'])) {
-                            $emptyData[] = $key + 1;                    
-                        } 
-                        // Handle firearm data                        
-                        if($user->firearm_count <= 5 && $user->firearm_count > 0 && $user->is_premium == 0){
-                            $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData,$wrongData ,$newDataInsrt);                  
-                        }
-                        elseif($user->firearm_count <= 25 && $user->firearm_count > 0 ){                            
-
-                            $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData ,$wrongData,$newDataInsrt);    
-                        }
-                       elseif($user->firearm_count <= 75 && $user->firearm_count > 0 ){
-                           
-
-                            $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData ,$wrongData,$newDataInsrt);
-                        }
-                        elseif($user->subscription_plan_id == 'unlimitedvaultplanapp' && $user->is_premium == 1 ){                           
-
-                            $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData,$wrongData,$newDataInsrt);                            
-                                         
-                        }else{
-                            return response()->json([
-                                'status'=>true,
-                                'message'=>'You cannot upload CSV/XLSX file cause of firearms limit, Please purchase subscription.',
-                                'data'=>(object)[]
-                            ]);
-                        }  
-                                 
-                        
-                        if ($firearm['status'] === false && empty($newDataInsrt)) {                          
-                        //   dd($wrongData);
-                            if(!empty($wrongData) && empty($duplicateData) && empty($emptyData)){
-                                $status = false;
-                                $message ="Firearms data is incorrect.";                 
-                            }
-                            else if(!empty($duplicateData) && empty($wrongData) && empty($emptyData) ){                                
-                                $status = false;
-                                $message = 'The firearms are already exist.';
-                            }
-                            else if(empty($duplicateData) && empty($wrongData) && !empty($emptyData) ){                                
-                                $status = false;
-                                $message = 'Requireds field are missing.';
-                            }
-                            else if(!empty($duplicateData) && !empty($emptyData) && !empty($wrongData)){                                
-                                $status = false;
-                                $message = 'The firearms is already exist but some rows are empty or incorrect.';
-                            }
-                            else if(!empty($emptyData) && !empty($wrongData) && empty($duplicateData) ){
-                                // dd($emptyData);
-                                $status = false;
-                                $message = 'Firearms data is incorrect or missing.';
-                            }
-                            else if(!empty($wrongData) && !empty($duplicateData) && empty($emptyData)){
-                                $status = false;
-                                $message = 'Firearms data is incorrect or duplicate.';
-                            }                           
-                        }
-                        else{  
-                            if(!empty($newDataInsrt) && !empty($duplicateData)){
-                                $status = true;
-                                $message = "Firearms uploaded successfully";
-                            }
-                            elseif(!empty($newDataInsrt) && !empty($wrongData) || !empty($emptyData)){
-                                 $status = false;
-                                $message = "Firearms uploaded successfully but few data are incorrect/missing.";
-                            }
-                            else{
-                                $status = true;
-                                $message = "Firearms uploaded successfully";
-
-                             }
-
-                        }
-                    } elseif (isset($data['accessory_name']) && isset($data['serial_number'])) {
-                                             
-                        if (empty($data['accessory_name']) || empty($data['manufacturer_name'])) {                       
-                            $emptyData[] = $key + 1;
-                        } 
-                        // Handle accessory data                      
-                        $accessory = $this->processAccessoryData($data, $key, $user_id, $wrongData);
-                        if($accessory === null){
-                             return response()->json([
-                                'status' => false, 
-                                'message' =>  'Releted firearms does not exist.',                    
-                            ]);                            
-                        }
-                        if ($accessory['status'] === false) {
-                            if(!empty($wrongData) && !empty($emptyData)){
-                                $status = true;
-                                $message = "Firearm accessories data is incorrect or missing.";
-
-                            }
-                            elseif(empty($wrongData) && !empty($emptyData)){
-                                $status = true;
-                                $message = "Firearm accessories data is missing.";            
-                            }                           
-                            
-                        }else{
-                            $status = true;
-                            $message = "Firearm accessories uploaded successfully";
-                        }
-                                              
-                    } else {
-                       return response()->json([
-                        'status' => false, 
-                        'message' => "Invalid CSV file.",
-                       
-                        ]);                     
+                    } 
+                   
+                    if($user->firearm_count <= 5 && $user->firearm_count > 0 && $user->is_premium == 0){
+                        // dd('dsdfsd');
+                        $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData,$wrongData ,$newDataInsrt);                  
                     }
-                    
-                }              
+                    elseif($user->firearm_count <= 25 && $user->firearm_count > 0 ){                        
 
-                return response()->json([
-                    'status' => $status, 
-                    'message' => $message,
-                    // 'duplicateData' => $duplicateData
-                    ]); 
-               
-            // }
-            // else{
-            //     return respnse()->json([
-            //         'status' => false, 
-            //         'message' => 'You can only uploaded 100 firearms at once by CSV'
-            //     ]);
+                        $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData ,$wrongData,$newDataInsrt);    
+                    }
+                   elseif($user->firearm_count <= 75 && $user->firearm_count > 0 ){                       
 
-            // }
+                        $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData ,$wrongData,$newDataInsrt);
+                    }
+                    elseif($user->subscription_plan_id == 'unlimitedvaultplanapp' && $user->is_premium == 1 ){
+                       
+
+                        $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData,$wrongData,$newDataInsrt);                            
+                                     
+                    }else{
+                        return response()->json([
+                            'status'=>true,
+                            'message'=>'You cannot upload XLSX file cause of firearms limit, Please purchase subscription.',
+                            'data'=>(object)[]
+                        ]);
+                    }  
+                             
+                    // dd($firearm['status']);
+                    if ($firearm['status'] === false && empty($newDataInsrt)) {                          
+                      
+                        if(!empty($wrongData) && empty($duplicateData) && empty($emptyData)){
+                            $status = false;
+                            $message ="Firearms data is incorrect.";                 
+                        }
+                        else if(!empty($duplicateData) && empty($wrongData) && empty($emptyData) ){                                
+                            $status = false;
+                            $message = 'The firearms are already exist.';
+                        }
+                        else if(empty($duplicateData) && empty($wrongData) && !empty($emptyData) ){                                
+                            $status = false;
+                            $message = 'Requireds field are missing.';
+                        }
+                        else if(!empty($duplicateData) && !empty($emptyData) && !empty($wrongData)){                                
+                            $status = false;
+                            $message = 'The firearms is already exist but some rows are empty or incorrect.';
+                        }
+                        else if(!empty($emptyData) && !empty($wrongData) && empty($duplicateData) ){
+                            // dd($emptyData);
+                            $status = false;
+                            $message = 'Firearms data is incorrect or missing.';
+                        }
+                        else if(!empty($wrongData) && !empty($duplicateData) && empty($emptyData)){
+                            $status = false;
+                            $message = 'Firearms data is incorrect or duplicate.';
+                        }                           
+                    }
+                    else{  
+                        if(!empty($newDataInsrt) && !empty($duplicateData)){
+                            $status = true;
+                            $message = "Firearms uploaded successfully";
+                        }
+                        elseif(!empty($newDataInsrt) && !empty($wrongData) || !empty($emptyData)){
+                             $status = false;
+                            $message = "Firearms uploaded successfully but few data are incorrect/missing.";
+                        }
+                        else{
+                            $status = true;
+                            $message = "Firearms uploaded successfully";
+
+                         }
+
+                    }
+                } elseif (isset($data['accessory_name']) && isset($data['serial_number'])) {
+                                         
+                    if (empty($data['accessory_name']) || empty($data['manufacturer_name'])) {                       
+                        $emptyData[] = $key + 1;
+                    } 
+                    // Handle accessory data                      
+                    $accessory = $this->processAccessoryData($data, $key, $user_id, $wrongData);
+                    if($accessory === null){
+                         return response()->json([
+                            'status' => false, 
+                            'message' =>  'Releted firearms does not exist.',                    
+                        ]);                            
+                    }
+                    if ($accessory['status'] === false) {
+                        if(!empty($wrongData) && !empty($emptyData)){
+                            $status = true;
+                            $message = "Firearm accessories data is incorrect or missing.";
+
+                        }
+                        elseif(empty($wrongData) && !empty($emptyData)){
+                            $status = true;
+                            $message = "Firearm accessories data is missing.";            
+                        }                           
+                        
+                    }else{
+                        $status = true;
+                        $message = "Firearm accessories uploaded successfully";
+                    }                                  
+                } else{
+                    $status = false;
+                    $message = 'Invalid xlsx file.';
+                }
+                               
+            }           
+
+            return response()->json([
+                'status' => $status, 
+                'message' => $message,               
+            ]);               
+          
         }else{
             return respnse()->json([
                 'status' => false, 
-                'message' => 'Please add a CSV file.'
+                'message' => 'Please add a XLSX file.'
             ]);           
         }
     }
@@ -274,7 +428,7 @@ class UploadCSVController extends Controller
                 }
             }
         }
-
+        // dd($header);
         return $data;
     }
 
@@ -319,8 +473,14 @@ class UploadCSVController extends Controller
             //     }
             // }
             $manufacturer = Menufracturer::where('manufacturer_name',$data['manufacturer_name'])->select('id')->first();
+
+            // echo "<pre>====";
+            // print_r($manufacturer->toArray());
+
+            
             if(!$manufacturer){
                 if($data['manufacturer_name']!='' && $data['manufacturer_name'] != null){
+                    // dd($data);
                     
                     $manufacturer = new Menufracturer();
                     $manufacturer->manufacturer_name=$data['manufacturer_name'];

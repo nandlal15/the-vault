@@ -11,6 +11,9 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 
+use Kreait\Firebase\Factory;
+use Kreait\Firebase\Messaging\CloudMessage;
+
 
 
 // use OneSignal;
@@ -153,9 +156,54 @@ function sendNotification($data)
 
     }
 }
-/** update dropdown data  */
 
-/**  */
+
+function sendPushNotification($data)
+{
+    if ($data['user_id'] != "") {
+
+        $query = UserDevice::whereHas('user', function ($q) {
+            $q->where('notification_status', 1);
+        });
+        if (is_array($data['user_id'])) {
+            $FcmUserToken = $query->whereIn('user_id', $data['user_id'])->whereNotNull('device_token')->where('device_token', '<>', " ")->pluck('device_token')->all();
+        } else {
+            $FcmUserToken = $query->where('user_id', $data['user_id'])->whereNotNull('device_token')->pluck('device_token')->all();
+        }
+        if (!empty($FcmUserToken)) {
+
+            $extra = $data;
+
+            $extra = [];
+            foreach ($data as $key => $value) {
+                if (is_string($value)) {
+                    $extra[$key] = $value;
+                } else {
+                    $extra[$key] = json_encode($value);
+                }
+            }
+
+            $firebase = (new Factory)
+                ->withServiceAccount(public_path() . '/app_android.json');
+
+            $messaging = $firebase->createMessaging();
+
+            $message = CloudMessage::fromArray([
+                'notification' => [
+                    "title" => $data['title'],
+                    "body" => $data['message'],
+                ],
+                'data' => $extra
+            ]);
+
+            $res = $messaging->sendMulticast($message, $FcmUserToken);
+
+        }
+    }
+}
+
+
+/** update dropdown data  */
 // function downloadTemplate()
 // {
 //     $parameters = Parameter::with('dropdownOptions')->get();
@@ -402,6 +450,9 @@ function downloadAccessoryTemplate()
     $writer->save($path);
     return response()->download($path, $filename)->deleteFileAfterSend(true);
 }
+
+
+
 
 
 

@@ -217,13 +217,9 @@ class UserController extends Controller
     {
         // try {
 
-        $api_log = new ApiLog();
-        $api_log->user_id = $user->id;
-        $api_log->uri = "login request";
-        $api_log->request = json_encode($request->all());
-        $api_log->save();
+     
 
-        
+
             $data = $request->all();
             $date = date('Y-m-d h:i:s', time());
             $validator = Validator::make($data, [
@@ -241,11 +237,7 @@ class UserController extends Controller
 
                 $user = User::where(['email' => $data['email']])->first();
 
-                $api_log = new ApiLog();
-                $api_log->user_id = $user->id;
-                $api_log->uri = "login request";
-                $api_log->request = json_encode($request->all());
-                $api_log->save();
+             
 
                 if (!$user) {
                     return response()->json(['status' => false, 'message' => 'User does not exist.', 'data' => (object) []]);

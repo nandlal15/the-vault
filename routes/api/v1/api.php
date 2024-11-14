@@ -28,7 +28,7 @@ Route::group(['namespace' => 'Api'], function () {
     Route::any('free-trail',[InAppController::class,'checkFreeTrialExpiry']);  
 
 
-    Route::group(['middleware' => ['verifyAuthToken','tokenExpiry:api']], function () {
+    Route::group(['middleware' => ['verifyAuthToken']], function () {
         
         Route::post('check-user', [UserController::class, 'checkUser']);
         Route::post('register', [UserController::class, 'register']);

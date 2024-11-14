@@ -216,6 +216,14 @@ class UserController extends Controller
     protected function login(Request $request)
     {
         // try {
+
+        $api_log = new ApiLog();
+        $api_log->user_id = $user->id;
+        $api_log->uri = "login request";
+        $api_log->request = json_encode($request->all());
+        $api_log->save();
+
+        
             $data = $request->all();
             $date = date('Y-m-d h:i:s', time());
             $validator = Validator::make($data, [

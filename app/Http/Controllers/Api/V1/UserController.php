@@ -14,6 +14,7 @@ use App\Models\Post;
 use App\Models\UserBlock;
 use App\Lib\Uploader;
 use App\Models\User;
+use App\Models\ApiLog;
 use App\Models\Notification;
 use App\Lib\Email;
 use Illuminate\Support\Facades\Mail;
@@ -228,7 +229,15 @@ class UserController extends Controller
                 $error = $validator->errors()->first();
                 return response()->json(['status' => false, 'message' => $error]);
             } else {
+
+
                 $user = User::where(['email' => $data['email']])->first();
+
+                $api_log = new ApiLog();
+                $api_log->user_id = $user->id;
+                $api_log->uri = "login request";
+                $api_log->request = json_encode($request->all());
+                $api_log->save();
 
                 if (!$user) {
                     return response()->json(['status' => false, 'message' => 'User does not exist.', 'data' => (object) []]);

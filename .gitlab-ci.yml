@@ -19,10 +19,10 @@ Deploy:
       - cp -r * /var/www/dev9server.com/public_html/the-vault/
       - cd /var/www/dev9server.com/public_html/the-vault/ &&  ls -la
       #- cd /var/www/dev9server.com/public_html/stay-in-your-lane
-      # - sudo chmod -R 777 storage/
-      # - sudo chmod -R 777 public/
-      # - sudo chmod -R 777 bootstrap/
-      #- php artisan optimize:clear
+      - sudo chmod -R 777 storage/
+      - sudo chmod -R 777 public/
+      - sudo chmod -R 777 bootstrap/
+      - php artisan optimize:clear
 
       # - composer update
       # - php artisan vendor:publish --provider="Tymon\JWTAuth\Providers\LaravelServiceProvider"

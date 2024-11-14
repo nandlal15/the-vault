@@ -107,7 +107,7 @@ class GunDetailController extends Controller
                 'condition' => 'nullable',
                 'firearm_market_value ' => 'nullable',
                 'firearm_cost' => 'nullable',
-                'accessory_id' => 'nullable',
+                'accessory' => 'nullable',
                 'images' => 'nullable',
                 'manufacturer'=>'nullable'
 
@@ -208,17 +208,9 @@ class GunDetailController extends Controller
                             // dd($firearm_image);
                         }
                     }
-                    if (isset($request->accessory_id)) {
-
-
-                        foreach ($request->accessory_id as $accessory) {
-
-                            $accessory = FirearmAccessory::find($accessory);
-
-                            if ($accessory) {
-                                $accessory->firearm_id = $gun_details->id;
-                                $accessory->save();
-                            }
+                    if (!empty($request->accessory)) {
+                        foreach ($request->accessory as $accessory) {
+                            $accessory = $this->firearmAccessory($gun_details->id,$accesory,$user);
                         }
                     }
 
@@ -262,6 +254,68 @@ class GunDetailController extends Controller
             ]);
         }
     }
+
+
+    public function firearmAccessory($firearm_id,$data,$user)
+    {
+        try {       
+
+            if(isset($data->manufacturer) && !empty($request->manufacturer)){
+                $manu = new Menufracturer();
+                $manu->manufacturer_name = $request->manufacturer;
+                $manu->save();
+                $manufacturer_id = $manu->id;
+            }
+            else{
+                $manufacturer_id = $data->menufacturer_id;
+            }          
+
+            $accessory_details = new FirearmAccessory();
+            if (isset($firearm_id)) {
+                $accessory_details->firearm_id = $request->firearm_id ? $request->firearm_id : '';
+            }
+
+            $accessory_details->user_id = $userId;
+            $accessory_details->name = $data->name;
+            $accessory_details->manufacturer_id = $manufacturer_id;
+            $accessory_details->model_name = $data->model_name;
+            $accessory_details->accessory_condition = $data->condition;
+            $accessory_details->market_value = $data->market_value;
+            $accessory_details->cost = $data->cost;
+            $accessory_details->save();
+
+            if (!empty($data->image)) {
+                foreach ($data->image as $images) {
+                    $firearm_image = new FirearmImage();
+                    if (isset($firearm_id)) {
+                        $firearm_image->firearm_id = $firearm_id ? $firearm_id : '';
+                    }
+                    $firearm_image->accessory_id = $accessory_details->id;
+                    $firearm_image->user_id = $user->id;
+                    if (isset($images)) {
+                        $image = $images;
+                        $imageName = time() . rand(11, 99) . '.' . $image->getClientOriginalExtension();
+                        $image->move(public_path('/uploads/firearm_image/'), $imageName);
+                    }
+                    $firearm_image->image = '/public/uploads/firearm_image/' . $imageName;
+                    $firearm_image->save();
+                }
+            }
+            $accessory_details = FirearmAccessory::with('accessories_menufracturers')->where('user_id', $userId)->latest()->first();
+
+            $accessory_details['accessories_images'] = FirearmImage::where('user_id', $userId)->where('accessory_id', $accessory_details->id)->select('id', 'image', 'firearm_id', 'user_id')->get();
+
+            return $accessory_details;
+
+          
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage(),
+                'data' => []
+            ]);
+        }
+    }
     /**gun create function end */
 
     /**Firearm accessories function start */
@@ -276,13 +330,24 @@ class GunDetailController extends Controller
                 'market_value ' => 'nullable',
                 'cost' => 'nullable',
                 'image[]' => 'nullable',
-                'firearm_id' => 'nullable'
+                'firearm_id' => 'nullable', 
+                'manufacturer'=>'nullable'
 
             ]);
 
             if ($validator->fails()) {
                 return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
             } else {
+
+                if(isset($request->manufacturer) && !empty($request->manufacturer)){
+                    $manu = new Menufracturer();
+                    $manu->manufacturer_name = $request->manufacturer;
+                    $manu->save();
+                    $manufacturer_id = $manu->id;
+                }
+                else{
+                    $manufacturer_id = $request->menufacturer_id;
+                }
 
                 $userId = JWTAuth::parseToken()->authenticate()->id;
 
@@ -293,7 +358,7 @@ class GunDetailController extends Controller
 
                 $accessory_details->user_id = $userId;
                 $accessory_details->name = $request->name;
-                $accessory_details->manufacturer_id = $request->menufacturer_id;
+                $accessory_details->manufacturer_id = $manufacturer_id;
                 $accessory_details->model_name = $request->model_name;
                 $accessory_details->accessory_condition = $request->condition;
                 $accessory_details->market_value = $request->market_value;

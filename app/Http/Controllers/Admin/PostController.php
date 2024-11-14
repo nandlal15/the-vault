@@ -86,7 +86,7 @@ class PostController extends Controller
 
 
     /** create function start*/
-    public function create(Request $request)
+    public function createPost(Request $request)
     {
         $title = "Post Create";
         $breadcrumbs = [
@@ -116,7 +116,7 @@ class PostController extends Controller
                 'post_title' => 'required',
                 'post_type' => 'required|in:news,rebate,News,Rebate',
                 'post_desc' =>  $request->post_type == 'news' ? 'required|string|max:500' : 'nullable',
-                'post_url.0' => $request->post_type == 'news' ? 'nullable' : 'required|url|min:1|url|max:250',
+                'post_url.0' => $request->post_type == 'news' ? 'nullable' : 'required|url|min:1|url',
                 'post_image'=> 'required',
 
             ],$message);

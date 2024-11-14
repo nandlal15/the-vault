@@ -162,7 +162,7 @@ class PostController extends Controller
                     'post_title' =>$request->post_type == "news" ? 'required':'',
                     'post_url.*' => $request->post_type == "news" ? '':'required|url',
                     'post_images[]' => 'nullable',
-                    'post_description' => $request->post_type == "news" ? 'required':''
+                    'post_description' => 'nullable'
                 ]);
           
             if ($validator->fails()) {
@@ -371,7 +371,7 @@ class PostController extends Controller
         try {
             
             $validator = Validator::make($request->all(), [                   
-                'post_description' => $request->post_type == "news" ? 'required': '',
+                'post_description' => 'nullable',
                 'post_url.*' => $request->post_type == "news" ? '': 'required',
                 'post_id' => 'required'
             ]);         

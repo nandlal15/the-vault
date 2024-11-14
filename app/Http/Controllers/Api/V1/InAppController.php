@@ -60,7 +60,6 @@ class InAppController extends Controller
                 User::whereId($row->user_id)->update(['is_premium' => '0', 'suscription_plan_id' => null]);
             }
         }
-
     }
     /** subscription cron function end */
 
@@ -93,7 +92,7 @@ class InAppController extends Controller
             ]);
             // exit;
         }
-       if($request->transaction && $this->check_transaction_id($request->transaction_id)>0){
+        if($request->transaction && $this->check_transaction_id($request->transaction_id)>0){
             $user_subscription = SubscriptionPayment::where(['user_id' => $user_id, 'transaction_id' => $request->transaction_id])->first();
             if($user_subscription){
                 return response()->json([
@@ -106,8 +105,7 @@ class InAppController extends Controller
         else{
 
             $res = $this->checkPlanStatus($request->platform, $request->receipt,'purchase');  
-            // print_r($res['data']['start_date']);
-            // exit();
+            
             if ($res['status']) { 
                 
                 $start_date = $res['data']['start_date'];

@@ -16,15 +16,15 @@ class VerifyAuthToken
      */
     public function handle(Request $request, Closure $next)
     {
-
         $headers = apache_request_headers();
         $return_value = false;
-        if (array_key_exists('auth_token', $headers)) {
 
-            $auth_token = $headers['auth_token'];
+        if (array_key_exists('authtoken', $headers) || array_key_exists('Authtoken', $headers)) {
+
+            $auth_token = $headers['authtoken']??$headers['Authtoken'];
 
             $check = chkAuthToken($auth_token);
-            //dd($auth_token);
+
             if (!empty($check) && $check == 1) {
 
                 $return_value = true;
@@ -35,7 +35,6 @@ class VerifyAuthToken
             $response = ['status' => false, 'message' => "An error occurred. Please try again.", 'data' => null];
             return response()->json($response, 200);
         }
-
 
         return $next($request);
     }

@@ -14,7 +14,7 @@ yarn-error.log
 /.vscode
 /config/constants.php
 .htaccess
-# .gitlab-ci.yml
+.gitlab-ci.yml
 /public/inapp_android.json
 /public/storage
 /storage/*.key

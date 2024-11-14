@@ -215,7 +215,7 @@ class UserController extends Controller
     /** user login function start */
     protected function login(Request $request)
     {
-        try {
+        // try {
             $data = $request->all();
             $date = date('Y-m-d h:i:s', time());
             $validator = Validator::make($data, [
@@ -292,9 +292,9 @@ class UserController extends Controller
                     return response()->json(['status' => false, 'message' => 'Invalid credentials.', 'data' => (object) []]);
                 }
             }
-        } catch (\Exception $e) {
-            return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
-        }
+        // } catch (\Exception $e) {
+        //     return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
+        // }
     }
     /** user login function end */
 

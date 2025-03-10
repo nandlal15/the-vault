@@ -81,9 +81,9 @@ class UserController extends Controller
                         //       $message->to($formData['email'], config('app.name'))->subject($email_subject);
                         //   });
                         
-                        $email_data['link'] = '<h2>Hello, ' . $request->email . '</h2>';
-                        $email_data['link'] .= '<h3>Welcome to ' . env('APP_NAME') . ' family</h3>';
-                        $email_data['link'] .= '<p>Your verification code is <b>' . $otp . '</b> please verify your account.</p>';
+                        // $email_data['link'] = '<h2>Hello, ' . $request->email . '</h2>';
+                        // $email_data['link'] .= '<h3>Welcome to ' . env('APP_NAME') . ' family</h3>';
+                        // $email_data['link'] .= '<p>Your verification code is <b>' . $otp . '</b> please verify your account.</p>';
 
                         $message = "OTP resent successfully.";
 
@@ -96,9 +96,9 @@ class UserController extends Controller
                     
                         $message = "OTP for verification has been sent to your email. Please check your mail box.";
 
-                        $email_data['link'] = '<h2>Hello, ' . $request->email . '</h2>';
-                        $email_data['link'] .= '<h3>Welcome to ' . env('APP_NAME') . ' family</h3>';
-                        $email_data['link'] .= '<p>Your verification code is <b>' . $otp . '</b> please verify your account.</p>';
+                        // $email_data['link'] = '<h2>Hello, ' . $request->email . '</h2>';
+                        // $email_data['link'] .= '<h3>Welcome to ' . env('APP_NAME') . ' family</h3>';
+                        // $email_data['link'] .= '<p>Your verification code is <b>' . $otp . '</b> please verify your account.</p>';
 
                         // $mail_data = [
                         //     'email' => $req->email,

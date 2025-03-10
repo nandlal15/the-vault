@@ -160,13 +160,13 @@ class UserController extends Controller
                 $userOtp = UserOtp::where(['email' => $data['email'], 'otp' => $data['otp']])->first();
                 if ($userOtp) {
 
-                    $current_time = date('Y-m-d H:i:s');
-                    $otp_expiry = date('Y-m-d H:i:s', strtotime($userOtp->opt_expiry));
+                    // $current_time = date('Y-m-d H:i:s');
+                    // $otp_expiry = date('Y-m-d H:i:s', strtotime($userOtp->opt_expiry));
 
-                    if (strtotime($current_time) > strtotime($otp_expiry)) {
-                        $message = "OTP expired please resend OTP.";
-                        return response()->json(['status' => false, 'message' => $message, 'data' => (object) []]);
-                    }
+                    // if (strtotime($current_time) > strtotime($otp_expiry)) {
+                    //     $message = "OTP expired please resend OTP.";
+                    //     return response()->json(['status' => false, 'message' => $message, 'data' => (object) []]);
+                    // }
 
                     //delete OTP.
                     UserOtp::where('email', $data['email'])->delete();

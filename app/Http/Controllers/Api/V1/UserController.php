@@ -510,29 +510,29 @@ class UserController extends Controller
 
                         $userOtp->update(['otp' => $otp, 'opt_expiry' => $otp_expiry_time]);  
 
-                        $mail_data = [
-                          'email' => $request->email,
-                          'otp' => $otp
-                        ];                       
+                        // $mail_data = [
+                        //   'email' => $request->email,
+                        //   'otp' => $otp
+                        // ];                       
 
-                        $email_subject = "Otp From ".config('app.name');
-                          Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $data) {
-                              $message->to($data['email'], config('app.name'))->subject($email_subject);
-                          });
+                        // $email_subject = "Otp From ".config('app.name');
+                        //   Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $data) {
+                        //       $message->to($data['email'], config('app.name'))->subject($email_subject);
+                        //   });
 
                         return response()->json(['status' => true, 'message' => $message, 'data' => $data]);
                     } else {
                         UserOtp::create(['email' => $request->email, 'otp' => $otp, 'opt_expiry' => $otp_expiry_time]);
 
-                        $mail_data = [
-                          'email' => $request->email,
-                          'otp' => $otp
-                        ];                       
+                        // $mail_data = [
+                        //   'email' => $request->email,
+                        //   'otp' => $otp
+                        // ];                       
 
-                        $email_subject = "Otp From ".config('app.name');
-                          Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $data) {
-                              $message->to($data['email'], config('app.name'))->subject($email_subject);
-                          });
+                        // $email_subject = "Otp From ".config('app.name');
+                        //   Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $data) {
+                        //       $message->to($data['email'], config('app.name'))->subject($email_subject);
+                        //   });
 
                         return response()->json(['status' => true, 'message' => $message, 'data' => $data]);
                     }

@@ -53,15 +53,16 @@ class UserController extends Controller
                     return response()->json(['status' => false, 'message' => 'Email already exist.', 'data' => (object) []]);
                 } else {
 
-                    $otp_expiry = date('Y-m-d H:i:s', strtotime($this->otpExpiryTime));
-                    $otp = mt_rand(100000, 999999);
-                    // $otp = 123456;
+                    // $otp_expiry = date('Y-m-d H:i:s', strtotime($this->otpExpiryTime));
+                    $otp_expiry = Carbon::now('UTC')->addMinutes($this->otpExpiryTime)->toDateTimeString();
+                    // $otp = mt_rand(100000, 999999);
+                    $otp = 123456;
 
 
                     $userOtp = UserOtp::where('email', '=', $req->email)->first();
 
                     if ($userOtp) {                        
-                        $otp_expiry = date('Y-m-d H:i:s', strtotime($otp_expiry));
+                        // $otp_expiry = date('Y-m-d H:i:s', strtotime($otp_expiry));
                         /*  if (strtotime($current_time) <= strtotime($otp_expiry_time)) {
                               $message = "You can resend OTP after 5 minute.";
                               return response()->json(['status' => false, 'message' => $message, 'data' => (object)[]]);
@@ -332,8 +333,8 @@ class UserController extends Controller
                         
                         $otp_expiry = Carbon::now('UTC')->addMinutes($this->otpExpiryTime)->toDateTimeString();
                         
-                        $otp = mt_rand(100000, 999999);
-                        // $otp = 123456;
+                        // $otp = mt_rand(100000, 999999);
+                        $otp = 123456;
                         $data['otp'] = $otp;
                         $userOtp = UserOtp::where('email', '=', $request->email)->first();
                         if ($userOtp) {
@@ -483,9 +484,11 @@ class UserController extends Controller
                     return response()->json(['status' => false, 'message' => 'Email does not exist.', 'data' => (object) []]);
                 } else {
 
-                    $otp_expiry_time = date('Y-m-d H:i:s', strtotime($this->otpExpiryTime));
-                    $otp =  mt_rand(100000, 999999);
-                    // $otp = 123456;
+                    // $otp_expiry_time = date('Y-m-d H:i:s', strtotime($this->otpExpiryTime));
+
+                    $otp_expiry_time = Carbon::now('UTC')->addMinutes($this->otpExpiryTime)->toDateTimeString();
+                    // $otp =  mt_rand(100000, 999999);
+                    $otp = 123456;
 
                     $data = [];
                     $data['email'] = $request->email;

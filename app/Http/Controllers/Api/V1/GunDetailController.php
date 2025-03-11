@@ -763,7 +763,7 @@ class GunDetailController extends Controller
             if (!$transferUser && $transferUser == null && $transferUser == '') {
                 return response()->json([
                     'status' => false,
-                    'message' => 'User not found.'
+                    'message' => 'User does not exist.'
                 ]);
             } else {
 
@@ -771,10 +771,9 @@ class GunDetailController extends Controller
                 $transfer_id = FirearmHistory::where('transfer_id', $user->id)->where('firearm_id', $request->firearm_id)->first();            
 
                 if ($transfer_id) {
-
                     return response()->json([
                         'status' => false,
-                        'message' => 'You cannot tranfer this Firearm.'
+                        'message' => 'You cannot transfer this Firearm.'
                     ]);
 
                 } else {

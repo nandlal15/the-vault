@@ -80,6 +80,9 @@ class UserController extends Controller
                               $message->to($formData['email'], config('app.name'))->subject($email_subject);
                           });
                         
+                        // $email_data['link'] = '<h2>Hello, ' . $request->email . '</h2>';
+                        // $email_data['link'] .= '<h3>Welcome to ' . env('APP_NAME') . ' family</h3>';
+                        // $email_data['link'] .= '<p>Your verification code is <b>' . $otp . '</b> please verify your account.</p>';
 
                         $message = "OTP resent successfully.";
 
@@ -92,15 +95,19 @@ class UserController extends Controller
                     
                         $message = "OTP for verification has been sent to your email. Please check your mail box.";
 
-                        $mail_data = [
-                            'email' => $req->email,
-                            'otp' => $otp
-                        ];                       
+                        $email_data['link'] = '<h2>Hello, ' . $req->email . '</h2>';
+                        $email_data['link'] .= '<h3>Welcome to ' . env('APP_NAME') . ' family</h3>';
+                        $email_data['link'] .= '<p>Your verification code is <b>' . $otp . '</b> please verify your account.</p>';
+
+                        // $mail_data = [
+                        //     'email' => $req->email,
+                        //     'otp' => $otp
+                        // ];                       
                         
-                          $email_subject = "Otp From ".config('app.name');
-                            Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $formData) {
-                                $message->to($formData['email'], config('app.name'))->subject($email_subject);
-                            });
+                        //   $email_subject = "Otp From ".config('app.name');
+                        //     Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $formData) {
+                        //         $message->to($formData['email'], config('app.name'))->subject($email_subject);
+                        //     });
                       
 
                         $formData['otp'] = $otp;
@@ -150,8 +157,8 @@ class UserController extends Controller
                 $userOtp = UserOtp::where(['email' => $data['email'], 'otp' => $data['otp']])->first();
                 if ($userOtp) {
 
-                    $current_time = date('Y-m-d H:i:s');
-                    $otp_expiry = date('Y-m-d H:i:s', strtotime($userOtp->opt_expiry));
+                    // $current_time = date('Y-m-d H:i:s');
+                    // $otp_expiry = date('Y-m-d H:i:s', strtotime($userOtp->opt_expiry));
 
                     // if (strtotime($current_time) > strtotime($otp_expiry)) {
                     //     $message = "OTP expired please resend OTP.";

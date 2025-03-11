@@ -184,7 +184,7 @@ function sendPushNotification($data)
             }
 
             $firebase = (new Factory)
-                ->withServiceAccount(public_path() . '/app_android.json');
+                ->withServiceAccount(public_path() . '/inapp_android.json');
 
             $messaging = $firebase->createMessaging();
 

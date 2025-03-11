@@ -21,11 +21,12 @@ use Illuminate\Support\Facades\Mail;
 use Tymon\JWTAuth\Facades\JWTAuth;
 use Illuminate\Support\Facades\Validator;
 use Hash;
+use Carbon\Carbon;
 
 class UserController extends Controller
 {
 
-    public $otpExpiryTime = '+10 minute';
+    public $otpExpiryTime = '10';
 
 
     /** check user function start */
@@ -327,7 +328,10 @@ class UserController extends Controller
 
                     } else {
 
-                        $otp_expiry = date('Y-m-d H:i:s', strtotime($this->otpExpiryTime));
+                        // $otp_expiry = date('Y-m-d H:i:s', strtotime($this->otpExpiryTime));
+                        
+                        $otp_expiry = Carbon::now('UTC')->addMinutes($this->otpExpiryTime)->toDateTimeString();
+                        
                         $otp = mt_rand(100000, 999999);
                         // $otp = 123456;
                         $data['otp'] = $otp;

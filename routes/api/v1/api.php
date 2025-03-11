@@ -93,9 +93,9 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
     Route::post('delete-accessory',[GunDetailController::class,'accessoryDelete']);
     Route::post('view-firearms',[GunDetailController::class,'viewGun']);
     Route::post('accessory-create',[GunDetailController::class,'firearmAccessories']);
-    Route::post('transfer-firearms-request',[GunDetailController::class,'firearmTransfer']);
+    Route::post('transfer-firearm-request',[GunDetailController::class,'firearmTransfer']);
     Route::post('transfer-firearms',[GunDetailController::class,'firearmTransferRequest']);
-    Route::post('transfer-firearms-status',[GunDetailController::class,'firearmTransferStatus']);
+    Route::post('transfer-firearm-status',[GunDetailController::class,'firearmTransferStatus']);
 
     Route::any('get-cost-value',[GunDetailController::class,'countGunValueCost']);
     Route::any('get-history',[GunDetailController::class,'getFirearmHistory']);

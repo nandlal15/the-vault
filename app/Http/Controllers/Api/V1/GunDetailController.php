@@ -680,9 +680,7 @@ class GunDetailController extends Controller
             } else {
 
                 $user_id = JWTAuth::parseToken()->authenticate()->id;
-                $user = User::where('id',$user_id)->where('status',1)->where('deleted_at',0)->first(); 
-
-                // $other_user = User::where('email',$request->email)->where('status',1)->first();
+                $user = User::where('id',$user_id)->where('status',1)->where('deleted_at',0)->first();             
                 
                 $firearm = GunDetail::where('firearms_detail.user_id', $user->id)
                 ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
@@ -705,13 +703,13 @@ class GunDetailController extends Controller
                 $transfer_request->save();                                            
 
                 $message = `Firearm transfer request has sent by ` . $user->user_name;      
-                
+                $title = "Firearm Request";
                 // notification content store  
                 Notification::create([                    
                     'user_id'=>$user->id,
                     'receiver_id' => $transferUser->id,
-                    'title' => 'Firearm Transfer',                    
-                    'notification_type' => "Firearm Transfer",
+                    'title' => $title,                    
+                    'notification_type' => $title,
                     'description' =>  $message,
                     'data'=> json_encode($firearm),                            
                 ]);                
@@ -735,12 +733,8 @@ class GunDetailController extends Controller
                     'message' =>  'Firearm transfer request has sent successfully.',
                     'data' => $firearm
                 ]);
-
             }
-                   
-                
 
-            
         } catch (\Exception $e) {
             return response()->json([
 

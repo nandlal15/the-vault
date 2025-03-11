@@ -249,7 +249,7 @@ class GunDetailController extends Controller
                 $gun_details['firearm_images'] = FirearmImage::where('user_id', $userId)->where('firearm_id', $gun_details->id)->select('id', 'image')->get();
 
 
-                $gun_details['firearm_accessories'] = FirearmAccessory::where('user_id', $userId)->where('firearm_id', $gun_details->id)->with('accessories_menufracturers','accessories_images')->get();
+                $gun_details['firearm_accessories'] = FirearmAccessory::where('user_id', $userId)->where('firearm_id', $gun_details->id)->with('accessories_manufacturers','accessories_images')->get();
 
                 return response()->json([
                     'status' => true,
@@ -335,7 +335,7 @@ class GunDetailController extends Controller
                         $firearm_image->save();
                     }
                 }
-                $accessory_details = FirearmAccessory::with('accessories_menufracturers')->where('user_id', $userId)->latest()->first();
+                $accessory_details = FirearmAccessory::with('accessories_manufacturers')->where('user_id', $userId)->latest()->first();
 
                 $accessory_details['accessories_images'] = FirearmImage::where('user_id', $userId)->where('accessory_id', $accessory_details->id)->select('id', 'image', 'firearm_id', 'user_id')->get();
 
@@ -529,7 +529,7 @@ class GunDetailController extends Controller
                 'firearm_menufracturers.manufacturer_name',
                 'firearms_detail.*',
             )
-            ->with('firearm_images', 'firearm_accessories', 'firearm_accessories.accessories_menufracturers')->first();
+            ->with('firearm_images', 'firearm_accessories', 'firearm_accessories.accessories_manufacturers')->first();
 
 
             if ($view_gun) {
@@ -692,7 +692,7 @@ class GunDetailController extends Controller
                     'firearms_detail.*',
                     'transfer_requests.transfer_status'
                 )
-                ->with('firearm_accessories','firearm_accessories.accessories_menufracturers','firearm_images','firearm_accessories.accessories_images')
+                ->with('firearm_accessories','firearm_accessories.accessories_manufacturers','firearm_images','firearm_accessories.accessories_images')
                 ->where('firearms_detail.id', $request->firearm_id)
                 ->first();
 
@@ -786,7 +786,7 @@ class GunDetailController extends Controller
                         'firearm_menufracturers.manufacturer_name',
                         'firearms_detail.*',
                     )
-                    ->with('firearm_accessories','firearm_accessories.accessories_menufracturers','firearm_images','firearm_accessories.accessories_images')
+                    ->with('firearm_accessories','firearm_accessories.accessories_manufacturers','firearm_images','firearm_accessories.accessories_images')
                     ->where('firearms_detail.id', $request->firearm_id)
                     ->first();
 
@@ -924,7 +924,7 @@ class GunDetailController extends Controller
             $user_id = JWTAuth::parseToken()->authenticate()->id;
 
             $firearm = GunDetail::where('user_id', $user_id)
-            ->with('firearm_images', 'firearm_accessories', 'firearm_accessories.accessories_images', 'firearm_accessories.accessories_menufracturers')
+            ->with('firearm_images', 'firearm_accessories', 'firearm_accessories.accessories_images', 'firearm_accessories.accessories_manufacturers')
             ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
             ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
             ->select(
@@ -984,14 +984,14 @@ class GunDetailController extends Controller
                 $firearm_history = GunDetail::where('firearms_detail.user_id', $user->id)
                 ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
                 ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
-                ->select('firearm_menufracturers.manufacturer_name', 'firearms_detail.*')->with('firearm_accessories','firearm_images','firearm_accessories.accessories_images','firearm_accessories.accessories_menufracturers')->where('firearms_detail.deleted_at', 1)
+                ->select('firearm_menufracturers.manufacturer_name', 'firearms_detail.*')->with('firearm_accessories','firearm_images','firearm_accessories.accessories_images','firearm_accessories.accessories_manufacturers')->where('firearms_detail.deleted_at', 1)
                 ->orderBy('id','desc')
                 ->paginate(10);
                 $message = 'deleted firearm list.';
 
             } else {
                 $firearm_history = FirearmHistory::where('firearm_histories.user_id', $user->id)
-                ->with('user_transper','transfer_firearm','transfer_firearm.firearm_categories','transfer_firearm.firearm_manufacturers','transfer_firearm.firearm_images','transfer_firearm.firearm_accessories','transfer_firearm.firearm_accessories.accessories_images','transfer_firearm.firearm_accessories.accessories_menufracturers')
+                ->with('user_transper','transfer_firearm','transfer_firearm.firearm_categories','transfer_firearm.firearm_manufacturers','transfer_firearm.firearm_images','transfer_firearm.firearm_accessories','transfer_firearm.firearm_accessories.accessories_images','transfer_firearm.firearm_accessories.accessories_manufacturers')
                 ->orderBy('id','desc')          
                 ->paginate(10);
                 $message = 'Transfer firearm list.';
@@ -1030,7 +1030,7 @@ class GunDetailController extends Controller
                 'firearm_menufracturers.manufacturer_name',
                 'firearms_detail.*',
             )
-            ->where('firearms_detail.user_id', $user_id)->with('firearm_images', 'firearm_accessories', 'firearm_accessories.accessories_menufracturers', 'firearm_accessories.accessories_images', );
+            ->where('firearms_detail.user_id', $user_id)->with('firearm_images', 'firearm_accessories', 'firearm_accessories.accessories_manufacturers', 'firearm_accessories.accessories_images', );
             if ($request->category_id) {
                 $query->where('firearm_category_id', $request->category_id);
             }
@@ -1221,7 +1221,7 @@ class GunDetailController extends Controller
                 return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
             } else {
                 $userId = JWTAuth::parseToken()->authenticate()->id;
-                $accessory_details = FirearmAccessory::where('user_id', $userId)->where('id', $request->accessory_id)->with('accessories_menufracturers')->first();
+                $accessory_details = FirearmAccessory::where('user_id', $userId)->where('id', $request->accessory_id)->with('accessories_manufacturers')->first();
 
                 if ($accessory_details) {
                     $accessory_details->name = $request->name;
@@ -1257,7 +1257,7 @@ class GunDetailController extends Controller
 
                     }
 
-                    $accessory_detail = FirearmAccessory::where('user_id', $userId)->where('id',$request->accessory_id)->with('accessories_menufracturers')->first();
+                    $accessory_detail = FirearmAccessory::where('user_id', $userId)->where('id',$request->accessory_id)->with('accessories_manufacturers')->first();
 
                     $accessory_detail['accessories_images'] = FirearmImage::where('user_id', $userId)->where('accessory_id', $accessory_details->id)->select('id', 'image', 'firearm_id', )->get();
 

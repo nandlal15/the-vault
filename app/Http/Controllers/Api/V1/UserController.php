@@ -70,19 +70,19 @@ class UserController extends Controller
                         $userOtp->update(['otp' => $otp, 'opt_expiry' => $otp_expiry]);                       
                         $message = "OTP resent successfully.";
 
-                        $mail_data = [
-                          'email' => $req->email,
-                          'otp' => $otp
-                        ];                       
+                        // $mail_data = [
+                        //   'email' => $req->email,
+                        //   'otp' => $otp
+                        // ];                       
 
-                        $email_subject = "Otp From ".config('app.name');
-                          Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $formData) {
-                              $message->to($formData['email'], config('app.name'))->subject($email_subject);
-                          });
+                        // $email_subject = "Otp From ".config('app.name');
+                        //   Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $formData) {
+                        //       $message->to($formData['email'], config('app.name'))->subject($email_subject);
+                        //   });
                         
-                        // $email_data['link'] = '<h2>Hello, ' . $request->email . '</h2>';
-                        // $email_data['link'] .= '<h3>Welcome to ' . env('APP_NAME') . ' family</h3>';
-                        // $email_data['link'] .= '<p>Your verification code is <b>' . $otp . '</b> please verify your account.</p>';
+                        $email_data['link'] = '<h2>Hello, ' . $req->email . '</h2>';
+                        $email_data['link'] .= '<h3>Welcome to ' . env('APP_NAME') . ' family</h3>';
+                        $email_data['link'] .= '<p>Your verification code is <b>' . $otp . '</b> please verify your account.</p>';
 
                         $message = "OTP resent successfully.";
 

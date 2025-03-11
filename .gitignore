@@ -18,5 +18,6 @@ yarn-error.log
 /public/inapp_android.json
 /public/storage
 /storage/*.key
+/public/uploads/post_images
 
 

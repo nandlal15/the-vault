@@ -1,0 +1,14 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class TransferRequest extends Model
+{
+    use HasFactory;
+    protected $fillable = [
+        'user_id','transfer_user_id','transfer_status'
+    ];
+}

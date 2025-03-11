@@ -11,8 +11,8 @@ use App\Models\Notification;
 use App\Models\User;
 use App\Models\ApiLog;
 use App\Models\UserBlock;
-use Validator;
-use JWTAuth;
+use Illuminate\Support\Facades\Validator;
+use Tymon\JWTAuth\Facades\JWTAuth;
 
 class PostController extends Controller
 {
@@ -174,6 +174,7 @@ class PostController extends Controller
             }
             
             $user_id = JWTAuth::parseToken()->authenticate()->id;
+            $user = User::where('id',$user_id)->where('status',1)->where('deleted_at',0)->first();
 
             // $api_log = new ApiLog();
             // $api_log->user_id = $user_id;
@@ -210,6 +211,33 @@ class PostController extends Controller
             
             $posts['user'] = User::where('id',$user_id)->where('deleted_at',0)->select('id','user_name','profile_picture')->first();
             $posts['post_images'] = PostImage::where('user_id', $user_id)->where('post_id', $posts->id)->select('id','post_id','images')->get();
+            $all_users = User::where('status',1)->where('deleted_at',0)->get();
+
+
+            $message = $request->post_type == "news" ? `News post created by ` .$user->user_name : `Rebate post created by ` .$user->user_name;
+            $title = $request->post_type == "news" ? 'News Post' : "Rebate Post";
+            foreach($all_users as $all_user){
+                // notification content store  
+                Notification::create([                    
+                    'user_id'=>$user_id,
+                    'receiver_id' => $all_user->id,
+                    'title' => $title,                    
+                    'notification_type' => $title,
+                    'description' =>  $message,
+                    'data'=> json_encode($posts),                            
+                ]);
+
+                $value =[
+                    'user_id'=>$user_id,
+                    'receiver_id'=>$all_user->id,   
+                    'notification_type'=>$title,
+                    'title'=>$title,
+                    'message'=>$message,                   
+                ];  
+    
+               // send notification
+                sendPushNotification($value);
+            }          
 
             return response()->json([
                 'status' => true,

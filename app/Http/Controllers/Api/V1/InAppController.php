@@ -54,9 +54,9 @@ class InAppController extends Controller
                     SubscriptionPayment::whereId($row->id)->update(['start_date' => $start_date, 'end_date' => $end_date, 'status' => 2]);
                     User::whereId($row->user_id)->update(['is_premium' => '0', 'suscription_plan_id' =>null]);
                 }
-            } else {
+            } else {    
                 array_push($expired_users, $row->user_id);
-                SubscriptionPayment::whereId($row->id)->update(['status' => 0]);
+                SubscriptionPayment::whereId($row->id)->update(['start_date' => $start_date, 'end_date' => $end_date, 'status' => 0]);
                 User::whereId($row->user_id)->update(['is_premium' => '0', 'suscription_plan_id' => null]);
             }
         }
@@ -92,7 +92,7 @@ class InAppController extends Controller
             ]);
             // exit;
         }
-        if($request->transaction && $this->check_transaction_id($request->transaction_id)>0){
+       if($request->transaction && $this->check_transaction_id($request->transaction_id)>0){
             $user_subscription = SubscriptionPayment::where(['user_id' => $user_id, 'transaction_id' => $request->transaction_id])->first();
             if($user_subscription){
                 return response()->json([
@@ -105,7 +105,8 @@ class InAppController extends Controller
         else{
 
             $res = $this->checkPlanStatus($request->platform, $request->receipt,'purchase');  
-            
+            // print_r($res['data']['start_date']);
+            // exit();
             if ($res['status']) { 
                 
                 $start_date = $res['data']['start_date'];
@@ -146,7 +147,7 @@ class InAppController extends Controller
                     $count = 75;                    
                 }
                 if($request->plan_id == 'unlimitedvaultplanapp'){
-                    $count = null;                    
+                    $count = 100000;                    
                 }   
 
                 // $user = User::whereId($user_id)->update(['is_premium' => '1', 'subscription_plan_id' => $plan->plan_id, 'firearm_count'=>$count]);
@@ -154,7 +155,7 @@ class InAppController extends Controller
                 $user = User::whereId($user_id)->first();
                 $user->is_premium = 1;
                 $user->subscription_plan_id = $plan->plan_id;
-                $user->firearm_count=$count;
+                $user->firearm_count= $count;
                 $user->save();
                 
                 return response()->json([
@@ -188,18 +189,28 @@ class InAppController extends Controller
         }
         $user_id = JWTAuth::parseToken()->authenticate()->id;
         $userData = User::whereId($user_id)->first();   
+         $isAlreadySubscribed = SubscriptionPayment::where('receipt', str_replace("%2B", "+", $request->receipt))->count();
 
+        if($isAlreadySubscribed > 0){
+            return response()->json(['status' => false, 'message' => 'No active subscription found.', 'data' => (object) []]);
+        }
         $res = $this->checkPlanStatus($request->platform, $request->receipt,'restore');
         if ($res['status']) {
             
-
+            $current_date = Carbon::now('utc')->format('Y-m-d');
             $start_date = strtotime($res['data']['start_date']);
             $end_date = strtotime($res['data']['end_date']);
-
+             if($end_date < $current_date){
+                return response()->json([
+                    'status' => false, 
+                    'message' => 'No active subscription found to restored.', 
+                    'data' => (object) []
+                ]);
+            }
             //deactivate all the current active subscriptions
             SubscriptionPayment::where('user_id', $user_id)->update(['status' => 0]);
 
-            $payment = SubscriptionPayment::where(['receipt' => $receipt, 'user_id' => $user_id])->first();           
+            $payment = SubscriptionPayment::where(['receipt' => $request->receipt, 'user_id' => $user_id])->first();           
 
             if (!$payment) {
                 $payment = new SubscriptionPayment;
@@ -229,7 +240,7 @@ class InAppController extends Controller
                 $count = 75;                    
             }
             if( $res['data']['product_id'] == 'unlimitedvaultplanapp'){
-                $count = null;                    
+                $count = 100000;                    
             }             
 
             // User::whereId($user_id)->update(['is_premium' => '1', 'subscription_plan_id' => $res['data']['product_id'],'firearm_count'=>$count]);
@@ -311,19 +322,18 @@ class InAppController extends Controller
 
             if ($applestatus1 == 21002 ) {
                 // throw new \Exception('Invalid receipt code 21002');
-                return  $data = ['status' => false, 'message' => 'Receipt is not valid.', 'data' => []];
+                return  $data = ['status' => false, 'message' => 'Receipt is not valid.', 'data' => (object)[]];
             } 
             elseif($applestatus1 == 21003){
-                return  $data = ['status' => false, 'message' => 'Receipt is incompleted.', 'data' => []];
+                return  $data = ['status' => false, 'message' => 'Receipt is incompleted.', 'data' => (object)[]];
 
             }
             else if ($applestatus1 == 21007) {
 
-                return $data = ['status' => false, 'message' => 'This receipt is from the test environment, but it was sent to the production environment for verification. Send it to the test environment instead.', 'data' => []];
+                return $data = ['status' => false, 'message' => 'This receipt is from the test environment, but it was sent to the production environment for verification. Send it to the test environment instead.', 'data' => (object)[]];
 
             } else if ($applestatus1 == 21008) {
-
-                return $data = ['status' => false, 'message' => 'This receipt is from the production environment, but it was sent to the test environment for verification. Send it to the production environment instead.', 'data' => []];
+                return $data = ['status' => false, 'message' => 'This receipt is from the production environment, but it was sent to the test environment for verification. Send it to the production environment instead.', 'data' => (object)[]];
 
             } 
             else {

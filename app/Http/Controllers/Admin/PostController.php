@@ -7,7 +7,7 @@ use App\Models\PostImage;
 use Illuminate\Http\Request;
 use App\Models\Post;
 use App\Models\Notification;
-use App\Models\GunCategory;
+use App\Models\User;
 use App\Models\Report;
 use App\Lib\Uploader;
 use DataTables;
@@ -170,6 +170,35 @@ class PostController extends Controller
 
                 $admin_post['$post_images'] = PostImage::latest()->get();
 
+                $message = $request->post_type == "news" ? `News post created.` : `Rebate post created.`;
+                $title = $request->post_type == "news" ? 'News Post' : "Rebate Post";
+                $all_users = User::where('status',1)->where('deleted_at',0)->get();
+                foreach($all_users as $all_user){
+                    // notification content store  
+                    Notification::create([                    
+                        'user_id'=>0,
+                        'receiver_id' => $all_user->id,
+                        'title' => $title,                    
+                        'notification_type' => $title,
+                        'description' =>  $message,
+                        'data'=> json_encode($admin_post),                            
+                    ]);
+
+                    
+                }    
+
+                    // dd($all_users->pluck('id'));
+                    $value =[
+                        'user_id'=>0,
+                        'receiver_id'=>$all_users->pluck('id'),   
+                        'notification_type'=>$title,
+                        'title'=>$title,
+                        'message'=>$message,                   
+                    ];  
+        
+                    // send notification
+                    sendPushNotification($value);
+                    
                 // return json_encode([
                 //     'status' => true, 
                 //     'success' => __("Firearm Category add successfully."),

@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\PostController;
 use App\Http\Controllers\Api\V1\GunDetailController;
 use App\Http\Controllers\Api\V1\InAppController;
 use App\Http\Controllers\Api\V1\UploadCSVController;
+use App\Http\Controllers\Api\V1\AccessoryController;
 
 
 /*
@@ -41,12 +42,12 @@ Route::group(['namespace' => 'Api'], function () {
         Route::get("version-control", [HomeController::class, 'versionControl']);
         Route::get('get-category',[GunDetailController::class,'getCategory']);
         Route::get('get-condition',[GunDetailController::class,'getCondition']);
-        Route::get('get-manufacturer',[GunDetailController::class,'getMenufracturer']);
-        Route::post('subscripiton-plan', [InAppController::class, 'getPlanList']);
+        Route::get('get-manufacturer',[GunDetailController::class,'getManufacturer']);
+        Route::post('subscription-plan', [InAppController::class, 'getPlanList']);
         Route::post('download-template',[UploadCSVController::class,'firearmTemplateDownload']);
         // Route::post('download-template',[UploadCSVController::class,'downloadTemplate']);
         
-        /************ user add manufracturer */  
+        /************ user add manufacturer */  
          Route::post('custom-manufacturer', [GunDetailController::class, 'customManufacturer']);
     
     });
@@ -85,19 +86,22 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
    Route::post('post-report', [PostController::class, 'postReport']);
  
 
-    /**Category route */ 
+    /**Firearm route */ 
     Route::post('create-firearms',[GunDetailController::class,'firearmsCreate']);
     Route::any('get-firearms',[GunDetailController::class,'getSaveGuns']);
     Route::post('delete-firearms',[GunDetailController::class,'gunDelete']);
     Route::post('delete-accessory',[GunDetailController::class,'accessoryDelete']);
     Route::post('view-firearms',[GunDetailController::class,'viewGun']);
     Route::post('accessory-create',[GunDetailController::class,'firearmAccessories']);
-    Route::post('transfer-firearms',[GunDetailController::class,'firearmTransfer']);
+    Route::post('transfer-firearms-request',[GunDetailController::class,'firearmTransfer']);
+    Route::post('transfer-firearms',[GunDetailController::class,'firearmTransferRequest']);
+    Route::post('transfer-firearms-status',[GunDetailController::class,'firearmTransferStatus']);
+
     Route::any('get-cost-value',[GunDetailController::class,'countGunValueCost']);
     Route::any('get-history',[GunDetailController::class,'getFirearmHistory']);
     Route::post('delete-firearm-revert',[GunDetailController::class,'firearmDeletedRevert']);
     Route::post('firearm-filter',[GunDetailController::class,'firearmFilter']);
-    Route::post('firearm-update',[GunDetailController::class,'fireamUpdate']);
+    Route::post('firearm-update',[GunDetailController::class,'firearmUpdate']);
     Route::post('accessory-update',[GunDetailController::class,'accessoryUpdate']);
     Route::post('export-multifirearm',[GunDetailController::class,'exportDatas']);
     Route::post('export-firearm',[GunDetailController::class,'exportData']);
@@ -107,10 +111,17 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
     
     /*** subscription plan route */
     Route::post('purchase-plan',[InAppController::class,'purchasePlan']);
-    Route::post('restore-plan',[InAppController::class,'restorePlan']);
+    Route::post('restore-plan',[InAppController::class,'restorePlan']);    
     
-
-    Route::post('upload-csv',[UploadCSVController::class,'firearmUpload']); 
+    //upload csv file
+    Route::post('upload-csv',[UploadCSVController::class,'firearmUpload']);
+    
+    
+    /**Accessory Management */
+    Route::any('accessory-attach-firearm',[AccessoryController::class,'accessoryAttachFirearm']);  
+    Route::any('accessory-detach-firearm',[AccessoryController::class,'accessoryDetachFirearm']);  
+    Route::post('un-sign-firearm-accessory',[AccessoryController::class,'unSignedAccessoryList']);
+    Route::post('get-accessory',[AccessoryController::class,'accessoryList']);
 
 
 

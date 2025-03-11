@@ -42,7 +42,7 @@ $controller = preg_replace('/.*\\\/', '', $controller);
         <li class="nav-item {{ $active }}">
             <a class="nav-link" href="{{route('admin.category-list')}}">
                <i class="bi bi-bookmark-star menu-icon"></i>
-                <span class="menu-title">Gun Category</span>
+                <span class="menu-title">Firearm Category</span>
             </a>
         </li>
 

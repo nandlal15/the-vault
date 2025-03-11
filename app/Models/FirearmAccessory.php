@@ -11,10 +11,10 @@ class FirearmAccessory extends Model
     protected $table = 'firearm_accessories';
     protected $fillable = [
 
-        'categroy_id','manufracturer_id','model_name','accessory_condition','market_value','cost'
+        'manufacturer_id','model_name','accessory_condition','market_value','cost'
     ];
 
-    public function accessories_menufracturers(){
+    public function accessories_manufacturers(){
         return $this->hasOne('App\Models\Menufracturer', 'id','manufacturer_id')->select('id','manufacturer_name');
     }
  

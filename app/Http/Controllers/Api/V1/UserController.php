@@ -338,7 +338,7 @@ class UserController extends Controller
                         $userOtp = UserOtp::where('email', '=', $request->email)->first();
                         if ($userOtp) {
 
-                            $otp_expiry = date('Y-m-d H:i:s', strtotime($userOtp->opt_expiry));
+                            // $otp_expiry = date('Y-m-d H:i:s', strtotime($userOtp->opt_expiry));
 
                             /* if (strtotime($current_time) <= strtotime($otp_expiry_time)) {
                                  $message = "You can resend OTP after 5 minute.";

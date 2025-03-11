@@ -99,7 +99,7 @@ class PostController extends Controller
     /** Category Store function Start */
     public function store(Request $request)
     { 
-        try { 
+        // try { 
             $message = [
                 'post_title.required'=>'Please enter your post title.',
                 'post_type.required'=>'Please enter your post type.',
@@ -210,14 +210,14 @@ class PostController extends Controller
 
             }
 
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => false,
-                'message' => $e->getMessage(),
-                'data' => []
-            ]);
+        // } catch (\Exception $e) {
+        //     return response()->json([
+        //         'status' => false,
+        //         'message' => $e->getMessage(),
+        //         'data' => []
+        //     ]);
 
-        }
+        // }
     }
     /** Category Store function End */
 

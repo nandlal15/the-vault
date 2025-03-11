@@ -160,15 +160,15 @@ function sendNotification($data)
 
 function sendPushNotification($data)
 {
-    if ($data['user_id'] != "") {
+    if ($data['receiver_id'] != "") {
 
         $query = UserDevice::whereHas('user', function ($q) {
             $q->where('notification_status', 1);
         });
-        if (is_array($data['user_id'])) {
-            $FcmUserToken = $query->whereIn('user_id', $data['user_id'])->whereNotNull('device_token')->where('device_token', '<>', " ")->pluck('device_token')->all();
+        if (is_array($data['receiver_id'])) {
+            $FcmUserToken = $query->whereIn('user_id', $data['receiver_id'])->whereNotNull('device_token')->where('device_token', '<>', " ")->pluck('device_token')->all();
         } else {
-            $FcmUserToken = $query->where('user_id', $data['user_id'])->whereNotNull('device_token')->pluck('device_token')->all();
+            $FcmUserToken = $query->where('user_id', $data['receiver_id'])->whereNotNull('device_token')->pluck('device_token')->all();
         }
         if (!empty($FcmUserToken)) {
 

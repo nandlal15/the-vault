@@ -964,9 +964,9 @@ class GunDetailController extends Controller
                         ]);
                     }
 
-                    $user = User::where('id',$data->user_id)->where('status',1)->where('deleted_at')->first();
+                    $user = User::where('id',$data->user_id)->where('status',1)->where('deleted_at',0)->first();
 
-                    dd($user);
+                    // dd($user);
 
 
                     if ($firearm) {

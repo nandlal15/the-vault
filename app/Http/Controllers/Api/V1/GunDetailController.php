@@ -897,10 +897,11 @@ class GunDetailController extends Controller
                 if($request->transfer_status == 'accepted'){               
                     $transferData = $this->transferFirearm( $firearmStatus);
     
-                    dd($transferData);
+                    // dd($transferData['data']);
+                    $firearmStatus->transferData = $transferData['data'];
                     return response()->json([
                         'status'=>true,
-                        'message'=>'Firearm transfer request status updated successfully.',
+                        'message'=>'Firearm buy successful.',
                         'data'=>$firearmStatus
                     ]);
                 }

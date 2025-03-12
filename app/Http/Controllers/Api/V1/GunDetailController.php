@@ -887,7 +887,7 @@ class GunDetailController extends Controller
    
     /**firearm transfer status updated */
     public function firearmTransferStatus(Request $request){
-        // try{
+        try{
             $user_id = JWTAuth::parseToken()->authenticate()->id;
             $firearmStatus = TransferRequest::where('firearm_id',$request->firearm_id)->where('transfer_user_id',$user_id)->first();
             // dd($firearmStatus);
@@ -907,21 +907,21 @@ class GunDetailController extends Controller
                 }
             }
 
-        // }catch(\Exception $e){
-        //     \Log::error('Firearm transfer request status update api errors :-' .  $e->getMessage());
-        //     return response()->json([
-        //         'status'=>false,
-        //         'message'=>'',
-        //         'data'=>(object)[]
+        }catch(\Exception $e){
+            \Log::error('Firearm transfer request status update api errors :-' .  $e->getMessage());
+            return response()->json([
+                'status'=>false,
+                'message'=>'',
+                'data'=>(object)[]
 
-        //     ]);
-        // }
+            ]);
+        }
     }
 
 
     public function transferFirearm($data)
     {
-        // try {             
+        try {             
             
             $transferUser = User::where('id', $data->transfer_user_id)->where('status', 1)->where('deleted_at', 0)->first();
             
@@ -1031,13 +1031,7 @@ class GunDetailController extends Controller
 
                         $firearm_history->firearm = $firearm;
 
-                        return $firearm_history;
-
-                        // return response()->json([
-                        //     'status' => true,
-                        //     'message' =>  'Firearm sold successfully.',
-                        //     'data' => $firearm_history
-                        // ]);
+                        return $firearm_history;                       
 
                     }
                     else{
@@ -1051,14 +1045,14 @@ class GunDetailController extends Controller
                 }
 
             }
-        // } catch (\Exception $e) {
-        //     return response()->json([
+        } catch (\Exception $e) {
+            return response()->json([
 
-        //         'status' => false,
-        //         'message' => $e->getMessage(),
-        //         'data' => []
-        //     ]);
-        // }
+                'status' => false,
+                'message' => $e->getMessage(),
+                'data' => []
+            ]);
+        }
     }
     /**firearm transfer status updated */
 

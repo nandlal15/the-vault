@@ -996,10 +996,37 @@ class GunDetailController extends Controller
                         $firearm_history->transfer_id = $transferUser->id;
                         $firearm_history->firearm_id = $data->firearm_id ? $data->firearm_id : 0;
                         $firearm_history->transfer_date = Carbon::now('UTC')->format('Y-m-d');
-                        $firearm_history->save();                           
+                        $firearm_history->save();         
+                        $firearm->transferer_name = $user;
 
+                        $message = 'Firearm transfer by' . ' ' . JWTAuth::parseToken()->authenticate()->user_name;                        
+
+                        $firearm->transferer_name = $user->user_name;
                      
-                        $firearm->transferer_name = $user;            
+                      // notification content store  
+                        Notification::create([                    
+                            'user_id'=>$user->id,
+                            'receiver_id' => $transferUser->id,
+                            'title' => 'Firearm Transfer',                    
+                            'notification_type' => "Firearm Transfer",
+                            'description' =>  $message,
+                            'data'=> json_encode($firearm),                            
+                        ]);
+                        
+                        $transfer = User::where('id', $data->transfer_user_id)->where('status', 1)->where('deleted_at', 0)->pluck('id');
+                    //   dd($transfer);
+
+                        $value =[
+                            'user_id'=>$user->id,
+                            'receiver_id'=>$transfer,   
+                            'notification_type'=>'firearm transfer',
+                            'title'=>'Firearm Transfer',
+                            'message'=>$message,                            
+                            'gun_id'=>$firearm->id
+                        ];  
+
+                       // send notification
+                        sendPushNotification($value);
 
                         $firearm_history->firearm = $firearm;
 

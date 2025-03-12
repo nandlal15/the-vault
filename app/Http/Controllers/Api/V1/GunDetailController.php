@@ -898,7 +898,7 @@ class GunDetailController extends Controller
                     $transferData = $this->transferFirearm( $firearmStatus);
     
                     // dd($transferData['data']);
-                    $firearmStatus->transferData = $transferData['data'];
+                    $firearmStatus->transferData = $transferData;
                     return response()->json([
                         'status'=>true,
                         'message'=>'Firearm buy successful.',
@@ -1003,13 +1003,13 @@ class GunDetailController extends Controller
 
                         $firearm_history->firearm = $firearm;
 
-                        // return $firearm_history;
+                        return $firearm_history;
 
-                        return response()->json([
-                            'status' => true,
-                            'message' =>  'Firearm sold successfully.',
-                            'data' => $firearm_history
-                        ]);
+                        // return response()->json([
+                        //     'status' => true,
+                        //     'message' =>  'Firearm sold successfully.',
+                        //     'data' => $firearm_history
+                        // ]);
 
                     }
                     else{

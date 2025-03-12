@@ -931,7 +931,7 @@ class GunDetailController extends Controller
                 ]);
             } else {
                
-                $transfer_id = FirearmHistory::where('transfer_id', $data->user_id)->where('firearm_id', $data->firearm_id)->first();            
+                $transfer_id = FirearmHistory::where('transfer_id', $data->transfer_user_id)->where('firearm_id', $data->firearm_id)->first();            
 
                 if ($transfer_id) {
                     return response()->json([

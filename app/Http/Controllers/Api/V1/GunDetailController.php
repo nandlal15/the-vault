@@ -853,7 +853,7 @@ class GunDetailController extends Controller
                         ];  
 
                        // send notification
-                        sendNotification($value);
+                        sendPushNotification($value);
 
                         $firearm_history->firearm = $firearm;
                         return response()->json([

@@ -884,6 +884,40 @@ class GunDetailController extends Controller
     }
     /**firearm transfer function end */
 
+   
+    /**firearm transfer status updated */
+    public function firearmTransferStatus(Request $request){
+        try{
+            $user_id = JWTAuth::parseToken()->authenticate()->id;
+            $firearmStatus = TransferRequest::where('firearm_id',$request->firearm_id)->where('transfer_user_id',$user_id)->first();
+            dd($firearmStatus);
+            if($firearmStatus){
+                $firearmStatus->transfer_status = $request->transfer_status;
+                $firearmStatus->save();
+                if($request->transfer_status == 'accepted'){               
+                    $transferData = $this->transferFirearm( $firearmStatus);
+    
+                    dd($transferData);
+                    return response()->json([
+                        'status'=>true,
+                        'message'=>'Firearm transfer request status updated successfully.',
+                        'data'=>$firearmStatus
+                    ]);
+                }
+            }
+
+        }catch(\Exception $e){
+            \Log::error('Firearm transfer request status update api errors :-' .  $e->getMessage());
+            return response()->json([
+                'status'=>false,
+                'message'=>'',
+                'data'=>(object)[]
+
+            ]);
+        }
+    }
+
+
     public function transferFirearm($data)
     {
         try {             
@@ -988,39 +1022,6 @@ class GunDetailController extends Controller
                 'status' => false,
                 'message' => $e->getMessage(),
                 'data' => []
-            ]);
-        }
-    }
-    /**firearm transfer function end */
-
-
-    /**firearm transfer status updated */
-    public function firearmTransferStatus(Request $request){
-        try{
-            $user_id = JWTAuth::parseToken()->authenticate()->id;
-            $firearmStatus = TransferRequest::where('firearm_id',$request->firearm_id)->where('transfer_user_id',$user_id)->first();
-            if($firearmStatus){
-                $firearmStatus->transfer_status = $request->transfer_status;
-                $firearmStatus->save();
-                if($request->transfer_status == 'accepted'){               
-                    $transferData = $this->transferFirearm( $firearmStatus);
-    
-                    dd($transferData);
-                    return response()->json([
-                        'status'=>true,
-                        'message'=>'Firearm transfer request status updated successfully.',
-                        'data'=>$firearmStatus
-                    ]);
-                }
-            }
-
-        }catch(\Exception $e){
-            \Log::error('Firearm transfer request status update api errors :-' .  $e->getMessage());
-            return response()->json([
-                'status'=>false,
-                'message'=>'',
-                'data'=>(object)[]
-
             ]);
         }
     }

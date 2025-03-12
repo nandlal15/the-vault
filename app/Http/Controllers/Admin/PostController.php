@@ -168,7 +168,8 @@ class PostController extends Controller
                     }
                 }
 
-                $admin_post['$post_images'] = PostImage::latest()->get();
+                $admin_post->load('post_images');
+                // $admin_post['$post_images'] = PostImage::latest()->get();
 
                 $message = $request->post_type == "news" || $request->post_type == "News" ? "News post created." : "Rebate post created.";
 

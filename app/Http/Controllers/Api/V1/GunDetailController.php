@@ -17,6 +17,7 @@ use App\Models\Condition;
 use Tymon\JWTAuth\Facades\JWTAuth;
 use Illuminate\Support\Facades\Validator;
 use App\Models\ApiLog;
+use App\Models\DetachTransferAccessory;
 use App\Models\Notification;
 
 use Urvin\Export\Facades\Export;
@@ -802,6 +803,7 @@ class GunDetailController extends Controller
             $validator = Validator::make($request->all(), [
                 'transfer_email' => 'required|email',
                 'firearm_id' => 'required',
+                'accessories_id'=>'nullable'
             ]);
 
             if ($validator->fails()) {
@@ -838,7 +840,15 @@ class GunDetailController extends Controller
                 $transfer_request->user_id = $user_id;
                 $transfer_request->firearm_id = $firearm->id;
                 $transfer_request->transfer_user_id = $transferUser->id;
-                $transfer_request->save();                                            
+                $transfer_request->save();  
+                
+                if(!empty($request->accessories_id)){
+                    $detach_accessory = new DetachTransferAccessory();
+                    $detach_accessory->user_id = $user_id;
+                    $detach_accessory->firearm_id = $request->firearm_id;
+                    $detach_accessory->accessories_id = $request->accessories_id;
+                    $detach_accessory->save();  
+                }
 
                 $message = `Firearm transfer request has sent by ` . $user->user_name;      
                 $title = "Firearm Request";
@@ -890,12 +900,19 @@ class GunDetailController extends Controller
         try{
             $user_id = JWTAuth::parseToken()->authenticate()->id;
             $firearmStatus = TransferRequest::where('firearm_id',$request->firearm_id)->where('transfer_user_id',$user_id)->first();
+
+            $detachAccessory = DetachTransferAccessory::where('firearm_id',$request->firearm_id)->first();
             // dd($firearmStatus);
             if($firearmStatus){
                 $firearmStatus->transfer_status = $request->transfer_status;
                 $firearmStatus->save();
-                if($request->transfer_status == 'accepted'){               
+                if($request->transfer_status == 'accepted'){ 
+                   
+                    if(!empty($detachAccessory)){
+                        $detach_accessories = $this->accessoryDetachFirearm($detachAccessory);                
+                    }              
                     $transferData = $this->transferFirearm( $firearmStatus);
+                    
     
                     // dd($transferData['data']);
                     $firearmStatus->transferData = $transferData;
@@ -917,6 +934,36 @@ class GunDetailController extends Controller
             ]);
         }
     }
+
+
+    /** accessory detach from firearm function */
+    public function accessoryDetachFirearm($data){
+        try{            
+            $user_id = JWTAuth::parseToken()->authenticate()->id;
+            $ids = explode(',',$data->accessories_id);
+
+            foreach($ids as $accessory_id){
+                $firearm_accessory = FirearmAccessory::where('firearm_id',$data->firearm_id)->where('id',$accessory_id)->first();
+                $firearm_accessory->firearm_id = null;
+                $firearm_accessory->save();
+            }            
+           
+            return response()->json([
+                'status'=>true,
+                'message'=>'Accessory detached from firearm.',
+                'data'=>(object)[]
+            ]);
+
+        }catch(\Exception $e){
+            return response()->json([
+                'status'=>false,
+                'message'=>$e->getMessage(),
+                'data'=>(object)[]
+            ]);
+
+        }
+    }
+    /** accessory detach from firearm function */
 
 
     public function transferFirearm($data)

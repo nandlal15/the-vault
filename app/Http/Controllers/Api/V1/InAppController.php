@@ -9,11 +9,11 @@ use App\Models\SubscriptionPayment;
 use App\Models\ApiLog;
 use App\Models\SubscriptionPlan;
 use App\Models\Notification;
-use Validator;
+use Illuminate\Support\Facades\Validator;
 use Config;
 use Mail;  
 use DB;
-use JWTAuth;
+use Tymon\JWTAuth\Facades\JWTAuth;
 use Carbon\Carbon;
 
 
@@ -148,7 +148,16 @@ class InAppController extends Controller
                 }
                 if($request->plan_id == 'unlimitedvaultplanapp'){
                     $count = 100000;                    
-                }   
+                } 
+                if($request->plan_id == 'upgradedmonthlyplan'){
+                    $count = 25;
+                }
+                if($request->plan_id == 'largevaultmonthlyplan'){
+                    $count = 75;                    
+                }
+                if($request->plan_id == 'unlimitedvaultmonthlyplan'){
+                    $count = 100000;                    
+                }
 
                 // $user = User::whereId($user_id)->update(['is_premium' => '1', 'subscription_plan_id' => $plan->plan_id, 'firearm_count'=>$count]);
 
@@ -233,15 +242,24 @@ class InAppController extends Controller
             }
             $payment->save();
             $count = '';
-            if( $res['data']['product_id'] == 'upgradevaultplanapp'){
+            if($request->plan_id == 'upgradevaultplanapp'){
                 $count = 25;
             }
-            if( $res['data']['product_id'] == 'largevaultplanapp'){
+            if($request->plan_id == 'largevaultplanapp'){
                 $count = 75;                    
             }
-            if( $res['data']['product_id'] == 'unlimitedvaultplanapp'){
+            if($request->plan_id == 'unlimitedvaultplanapp'){
                 $count = 100000;                    
-            }             
+            } 
+            if($request->plan_id == 'upgradedmonthlyplan'){
+                $count = 25;
+            }
+            if($request->plan_id == 'largevaultmonthlyplan'){
+                $count = 75;                    
+            }
+            if($request->plan_id == 'unlimitedvaultmonthlyplan'){
+                $count = 100000;                    
+            }           
 
             // User::whereId($user_id)->update(['is_premium' => '1', 'subscription_plan_id' => $res['data']['product_id'],'firearm_count'=>$count]);
             $user = User::whereId($user_id)->first();

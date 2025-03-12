@@ -987,18 +987,20 @@ class GunDetailController extends Controller
                         // sendPushNotification($value);
 
                         $firearm_history->firearm = $firearm;
-                        return response()->json([
-                            'status' => true,
-                            'message' =>  'Firearm sold successfully.',
-                            'data' => $firearm_history
-                        ]);
+
+                        return $firearm_history;
+                        // return response()->json([
+                        //     'status' => true,
+                        //     'message' =>  'Firearm sold successfully.',
+                        //     'data' => $firearm_history
+                        // ]);
 
                     }
                     else{
                         return response()->json([
 
                             'status' => false,
-                            'message' => 'Firearm not found.',
+                            'message' => 'Firearm does not exist.',
                             'data' => []
                         ]);
                     }

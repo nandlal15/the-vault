@@ -999,14 +999,14 @@ class GunDetailController extends Controller
                         $firearm_history->save();         
                         $firearm->transferer_name = $user;
 
-                        $message = 'Firearm transfer by' . ' ' . JWTAuth::parseToken()->authenticate()->user_name;                        
+                        $message = 'Firearm transfer accepted by' . ' ' . $transferUser->user_name;                        
 
                         $firearm->transferer_name = $user->user_name;
                      
                       // notification content store  
                         Notification::create([                    
-                            'user_id'=>$user->id,
-                            'receiver_id' => $transferUser->id,
+                            'user_id'=>$transferUser->id,
+                            'receiver_id' => $user->id,
                             'title' => 'Firearm Transfer',                    
                             'notification_type' => "Firearm Transfer",
                             'description' =>  $message,
@@ -1014,7 +1014,8 @@ class GunDetailController extends Controller
                         ]);
                         
                         $transfer = User::where('id', $data->transfer_user_id)->where('status', 1)->where('deleted_at', 0)->pluck('id');
-                    //   dd($transfer);
+                        
+                        //   dd($transfer);
 
                         $value =[
                             'user_id'=>$user->id,

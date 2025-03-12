@@ -165,13 +165,25 @@ function sendPushNotification($data)
         $query = UserDevice::whereHas('user', function ($q) {
             $q->where('notification_status', 1);
         });
-        if (is_array($data['receiver_id'])) {
-            $FcmUserToken = $query->whereIn('user_id', $data['receiver_id'])->whereNotNull('device_token')->where('device_token', '<>', " ")->pluck('device_token')->all();
-        } else {
-            $FcmUserToken = $query->where('user_id', $data['receiver_id'])->whereNotNull('device_token')->pluck('device_token')->all();
-        }
-        if (!empty($FcmUserToken)) {
+        // if (is_array($data['receiver_id'])) {
+        //     $FcmUserToken = $query->whereIn('user_id', $data['receiver_id'])->whereNotNull('device_token')->where('device_token', '<>', " ")->pluck('device_token')->all();
+        // } else {
+        //     $FcmUserToken = $query->where('user_id', $data['receiver_id'])->whereNotNull('device_token')->pluck('device_token')->all();
+        // }
+
+
+        // Ensure receiver_id is always an array
+        $receiverIds = is_array($data['receiver_id']) ? $data['receiver_id'] : [$data['receiver_id']];
+
+        // Fetch FCM tokens
+        $FcmUserToken = $query->whereIn('user_id', $receiverIds)
+            ->whereNotNull('device_token')
+            ->where('device_token', '<>', "")
+            ->pluck('device_token')
+            ->all();
             
+        if (!empty($FcmUserToken)) {
+
             $extra = $data;
 
             $extra = [];

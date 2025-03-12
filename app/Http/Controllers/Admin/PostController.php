@@ -183,22 +183,20 @@ class PostController extends Controller
                         'notification_type' => $title,
                         'description' =>  $message,
                         'data'=> json_encode($admin_post),                            
-                    ]);
-
-                    
+                    ]);                    
                 }    
 
-                    // dd($all_users->pluck('id'));
-                    $value =[
-                        'user_id'=>'0',
-                        'receiver_id'=>$all_users->pluck('id'),   
-                        'notification_type'=>$title,
-                        'title'=>$title,
-                        'message'=>$message,                   
-                    ];  
-        
-                    // send notification
-                    sendPushNotification($value);
+                // dd($all_users->pluck('id'));
+                $value =[
+                    'user_id'=>'0',
+                    'receiver_id'=>$all_users->pluck('id')->toArray(),   
+                    'notification_type'=>$title,
+                    'title'=>$title,
+                    'message'=>$message,                   
+                ];  
+    
+                // send notification
+                sendPushNotification($value);
                     
                 // return json_encode([
                 //     'status' => true, 

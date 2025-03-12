@@ -84,7 +84,7 @@ class BroadcastController extends Controller
             
             }else{
                
-                $ids = User::whereIn('id',$request->users)->where('status', 1)->pluck('id')->toarray();
+                $ids = User::whereIn('id',$request->users)->where('status', 1)->pluck('id')->toArray();
                 foreach($request->users as $user){
                     Notification::create([
                         'receiver_id' => $user,

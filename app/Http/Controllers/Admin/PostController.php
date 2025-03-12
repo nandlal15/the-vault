@@ -190,7 +190,7 @@ class PostController extends Controller
 
                     // dd($all_users->pluck('id'));
                     $value =[
-                        'user_id'=>0,
+                        'user_id'=>'0',
                         'receiver_id'=>$all_users->pluck('id'),   
                         'notification_type'=>$title,
                         'title'=>$title,

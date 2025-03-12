@@ -171,7 +171,7 @@ function sendPushNotification($data)
             $FcmUserToken = $query->where('user_id', $data['receiver_id'])->whereNotNull('device_token')->pluck('device_token')->all();
         }
         if (!empty($FcmUserToken)) {
-
+            
             $extra = $data;
 
             $extra = [];

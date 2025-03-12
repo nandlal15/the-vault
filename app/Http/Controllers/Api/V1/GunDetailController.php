@@ -920,7 +920,7 @@ class GunDetailController extends Controller
 
     public function transferFirearm($data)
     {
-        try {             
+        // try {             
             
             $transferUser = User::where('id', $data->transfer_user_id)->where('status', 1)->where('deleted_at', 0)->first();
             
@@ -963,6 +963,10 @@ class GunDetailController extends Controller
                     }
 
                     $user = User::where('id',$data->user_id)->where('status',1)->where('deleted_at')->first();
+
+                    dd($user->is_premium);
+
+
                     if ($firearm) {
                         // firearm transfer
                         $firearm->user_id = $transferUser->id;
@@ -996,13 +1000,13 @@ class GunDetailController extends Controller
 
                         $firearm_history->firearm = $firearm;
 
-                        return $firearm_history;
+                        // return $firearm_history;
 
-                        // return response()->json([
-                        //     'status' => true,
-                        //     'message' =>  'Firearm sold successfully.',
-                        //     'data' => $firearm_history
-                        // ]);
+                        return response()->json([
+                            'status' => true,
+                            'message' =>  'Firearm sold successfully.',
+                            'data' => $firearm_history
+                        ]);
 
                     }
                     else{
@@ -1016,14 +1020,14 @@ class GunDetailController extends Controller
                 }
 
             }
-        } catch (\Exception $e) {
-            return response()->json([
+        // } catch (\Exception $e) {
+        //     return response()->json([
 
-                'status' => false,
-                'message' => $e->getMessage(),
-                'data' => []
-            ]);
-        }
+        //         'status' => false,
+        //         'message' => $e->getMessage(),
+        //         'data' => []
+        //     ]);
+        // }
     }
     /**firearm transfer status updated */
 

@@ -890,7 +890,7 @@ class GunDetailController extends Controller
         try{
             $user_id = JWTAuth::parseToken()->authenticate()->id;
             $firearmStatus = TransferRequest::where('firearm_id',$request->firearm_id)->where('transfer_user_id',$user_id)->first();
-            dd($firearmStatus);
+            // dd($firearmStatus);
             if($firearmStatus){
                 $firearmStatus->transfer_status = $request->transfer_status;
                 $firearmStatus->save();

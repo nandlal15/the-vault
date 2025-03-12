@@ -954,6 +954,8 @@ class GunDetailController extends Controller
                     ->first();
 
 
+
+
                     if($firearm->user_id == $transferUser->id){
                         return response()->json([
                             'status'=>false,
@@ -964,7 +966,7 @@ class GunDetailController extends Controller
 
                     $user = User::where('id',$data->user_id)->where('status',1)->where('deleted_at')->first();
 
-                
+                    dd($user);
 
 
                     if ($firearm) {

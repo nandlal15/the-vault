@@ -170,7 +170,8 @@ class PostController extends Controller
 
                 $admin_post['$post_images'] = PostImage::latest()->get();
 
-                $message = $request->post_type == "news" || $request->post_type == "News" ? `News post created.` : `Rebate post created.`;
+                $message = $request->post_type == "news" || $request->post_type == "News" ? "News post created." : "Rebate post created.";
+
                 $title = $request->post_type == "news" ? 'News Post' : "Rebate Post";
                 $all_users = User::where('status',1)->where('deleted_at',0)->get();
                 foreach($all_users as $all_user){

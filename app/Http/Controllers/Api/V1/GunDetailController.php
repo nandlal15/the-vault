@@ -23,6 +23,7 @@ use Urvin\Export\Facades\Export;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\FirearmExport;
 use App\Exports\FirearmAccessoryExport;
+use Carbon\Carbon;
 
 
 
@@ -658,94 +659,6 @@ class GunDetailController extends Controller
     /** count user cost and value function end */
 
     /**firearm transfer function start */
-    public function firearmTransferRequest(Request $request)
-    {
-        try {
-            $validator = Validator::make($request->all(), [
-                'transfer_email' => 'required|email',
-                'firearm_id' => 'required',
-            ]);
-
-            if ($validator->fails()) {
-                return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
-            }            
-            
-            $transferUser = User::where('email', $request->transfer_email)->where('status', 1)->where('deleted_at', 0)->first();
-            
-            if (!$transferUser && $transferUser == null && $transferUser == '') {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'User does not exist.'
-                ]);
-            } else {
-
-                $user_id = JWTAuth::parseToken()->authenticate()->id;
-                $user = User::where('id',$user_id)->where('status',1)->where('deleted_at',0)->first();             
-                
-                $firearm = GunDetail::where('firearms_detail.user_id', $user->id)
-                ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
-                ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
-                ->leftJoin('transfer_requests', 'transfer_requests.firearm_id', '=', 'firearms_detail.id')
-                ->select(
-                    'firearm_categories.category_name',
-                    'firearm_menufracturers.manufacturer_name',
-                    'firearms_detail.*',
-                    'transfer_requests.transfer_status'
-                )
-                ->with('firearm_accessories','firearm_accessories.accessories_manufacturers','firearm_images','firearm_accessories.accessories_images')
-                ->where('firearms_detail.id', $request->firearm_id)
-                ->first();
-
-                $transfer_request = new TransferRequest();
-                $transfer_request->user_id = $user_id;
-                $transfer_request->firearm_id = $firearm->id;
-                $transfer_request->transfer_user_id = $transferUser->id;
-                $transfer_request->save();                                            
-
-                $message = `Firearm transfer request has sent by ` . $user->user_name;      
-                $title = "Firearm Request";
-                // notification content store  
-                Notification::create([                    
-                    'user_id'=>$user->id,
-                    'receiver_id' => $transferUser->id,
-                    'title' => $title,                    
-                    'notification_type' => $title,
-                    'description' =>  $message,
-                    'data'=> json_encode($firearm),                            
-                ]);                
-               
-                //   dd($transfer);
-
-                $value =[
-                    'user_id'=>$user->id,
-                    'receiver_id'=>$transferUser->id,   
-                    'notification_type'=>'firearm transfer',
-                    'title'=>'Firearm Transfer',
-                    'message'=>$message,                            
-                    'gun_id'=>$firearm->id
-                ];  
-
-                // send notification
-                sendPushNotification($value);
-
-                return response()->json([
-                    'status' => true,
-                    'message' =>  'Firearm transfer request has sent successfully.',
-                    'data' => $firearm
-                ]);
-            }
-
-        } catch (\Exception $e) {
-            return response()->json([
-
-                'status' => false,
-                'message' => $e->getMessage(),
-                'data' => []
-            ]);
-        }
-    }
-    /**firearm transfer function end */
-
     public function firearmTransfer(Request $request)
     {
         try {
@@ -883,6 +796,224 @@ class GunDetailController extends Controller
             ]);
         }
     }
+    public function firearmTransferRequest(Request $request)
+    {
+        try {
+            $validator = Validator::make($request->all(), [
+                'transfer_email' => 'required|email',
+                'firearm_id' => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
+            }            
+            
+            $transferUser = User::where('email', $request->transfer_email)->where('status', 1)->where('deleted_at', 0)->first();
+            
+            if (!$transferUser && $transferUser == null && $transferUser == '') {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'User does not exist.'
+                ]);
+            } else {
+
+                $user_id = JWTAuth::parseToken()->authenticate()->id;
+                $user = User::where('id',$user_id)->where('status',1)->where('deleted_at',0)->first();             
+                
+                $firearm = GunDetail::where('firearms_detail.user_id', $user->id)
+                ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
+                ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
+                ->leftJoin('transfer_requests', 'transfer_requests.firearm_id', '=', 'firearms_detail.id')
+                ->select(
+                    'firearm_categories.category_name',
+                    'firearm_menufracturers.manufacturer_name',
+                    'firearms_detail.*',
+                    'transfer_requests.transfer_status'
+                )
+                ->with('firearm_accessories','firearm_accessories.accessories_manufacturers','firearm_images','firearm_accessories.accessories_images')
+                ->where('firearms_detail.id', $request->firearm_id)
+                ->first();
+
+                $transfer_request = new TransferRequest();
+                $transfer_request->user_id = $user_id;
+                $transfer_request->firearm_id = $firearm->id;
+                $transfer_request->transfer_user_id = $transferUser->id;
+                $transfer_request->save();                                            
+
+                $message = `Firearm transfer request has sent by ` . $user->user_name;      
+                $title = "Firearm Request";
+                // notification content store  
+                Notification::create([                    
+                    'user_id'=>$user->id,
+                    'receiver_id' => $transferUser->id,
+                    'title' => $title,                    
+                    'notification_type' => $title,
+                    'description' =>  $message,
+                    'data'=> json_encode($firearm),                            
+                ]);                
+               
+                //   dd($transfer);
+
+                $value =[
+                    'user_id'=>$user->id,
+                    'receiver_id'=>$transferUser->id,   
+                    'notification_type'=>'firearm transfer',
+                    'title'=>'Firearm Transfer',
+                    'message'=>$message,                            
+                    'gun_id'=>$firearm->id
+                ];  
+
+                // send notification
+                sendPushNotification($value);
+
+                return response()->json([
+                    'status' => true,
+                    'message' =>  'Firearm transfer request has sent successfully.',
+                    'data' => $firearm
+                ]);
+            }
+
+        } catch (\Exception $e) {
+            return response()->json([
+
+                'status' => false,
+                'message' => $e->getMessage(),
+                'data' => []
+            ]);
+        }
+    }
+    /**firearm transfer function end */
+
+    public function transferFirearm($data)
+    {
+        try {             
+            
+            $transferUser = User::where('id', $data->transfer_user_id)->where('status', 1)->where('deleted_at', 0)->first();
+            
+            if (!$transferUser && $transferUser == null && $transferUser == '') {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'User does not exist.'
+                ]);
+            } else {
+               
+                $transfer_id = FirearmHistory::where('transfer_id', $data->user_id)->where('firearm_id', $data->firearm_id)->first();            
+
+                if ($transfer_id) {
+                    return response()->json([
+                        'status' => false,
+                        'message' => 'You cannot transfer this Firearm.'
+                    ]);
+
+                } else {
+
+                    $firearm = GunDetail::where('firearms_detail.user_id', $data->user_id)
+                    ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
+                    ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
+                    ->select(
+                        'firearm_categories.category_name',
+                        'firearm_menufracturers.manufacturer_name',
+                        'firearms_detail.*',
+                    )
+                    ->with('firearm_accessories','firearm_accessories.accessories_manufacturers','firearm_images','firearm_accessories.accessories_images')
+                    ->where('firearms_detail.id', $data->firearm_id)
+                    ->first();
+
+
+                    if($firearm->user_id == $transferUser->id){
+                        return response()->json([
+                            'status'=>false,
+                            'message'=>'You have not transfer self firearm.',
+                            'data'=>(object)[]
+                        ]);
+                    }
+
+                    $user = User::where('id',$data->user_id)->where('status',1)->where('deleted_at')->first();
+                    if ($firearm) {
+                        // firearm transfer
+                        $firearm->user_id = $transferUser->id;
+                        $firearm->is_transfer = 1;
+                        
+                        if($firearm->save()){ 
+                        //count update after transfer firearm                           
+                            if($user->is_premium == 0 && $user->firearm_count < 5){
+                                $user->firearm_count = $user->firearm_count + 1;                    
+                            }
+                            elseif($user->is_premium == 1 && $user->firearm_count < 25){
+                                $user->firearm_count = $user->firearm_count + 1;                    
+            
+                            }
+                            elseif($user->is_premium == 1 && $user->firearm_count < 75){
+                                $user->firearm_count = $user->firearm_count + 1;            
+                            }
+                            $user->save();
+                        }
+
+                        // create firearm history
+                        $firearm_history = new FirearmHistory();
+                        $firearm_history->user_id = $data->user_id;
+                        $firearm_history->transfer_id = $transferUser->id;
+                        $firearm_history->firearm_id = $data->firearm_id ? $data->firearm_id : 0;
+                        $firearm_history->transfer_date = Carbon::now('UTC')->format('Y-m-d');
+                        $firearm_history->save();                           
+
+                        // $message = 'Firearm transfer by' . ' ' . JWTAuth::parseToken()->authenticate()->user_name;                        
+
+                        $firearm->transferer_name = $user;
+                     
+                      // notification content store  
+                        // Notification::create([                    
+                        //     'user_id'=>$user->id,
+                        //     'receiver_id' => $transferUser->id,
+                        //     'title' => 'Firearm Transfer',                    
+                        //     'notification_type' => "Firearm Transfer",
+                        //     'description' =>  $message,
+                        //     'data'=> json_encode($firearm),                            
+                        // ]);
+                        
+                        // $transfer = User::where('email', $data->transfer_email)->where('status', 1)->where('deleted_at', 0)->pluck('id');
+                    //   dd($transfer);
+
+                        // $value =[
+                        //     'user_id'=>$user->id,
+                        //     'receiver_id'=>$transfer,   
+                        //     'notification_type'=>'firearm transfer',
+                        //     'title'=>'Firearm Transfer',
+                        //     'message'=>$message,                            
+                        //     'gun_id'=>$firearm->id
+                        // ];  
+
+                       // send notification
+                        // sendPushNotification($value);
+
+                        $firearm_history->firearm = $firearm;
+                        return response()->json([
+                            'status' => true,
+                            'message' =>  'Firearm sold successfully.',
+                            'data' => $firearm_history
+                        ]);
+
+                    }
+                    else{
+                        return response()->json([
+
+                            'status' => false,
+                            'message' => 'Firearm not found.',
+                            'data' => []
+                        ]);
+                    }
+                }
+
+            }
+        } catch (\Exception $e) {
+            return response()->json([
+
+                'status' => false,
+                'message' => $e->getMessage(),
+                'data' => []
+            ]);
+        }
+    }
     /**firearm transfer function end */
 
 
@@ -894,14 +1025,17 @@ class GunDetailController extends Controller
             if($firearmStatus){
                 $firearmStatus->transfer_status = $request->transfer_status;
                 $firearmStatus->save();
+                if($request->transfer_status == 'accepted'){               
+                    $transferData = $this->transferFirearm( $firearmStatus);
+    
+                    dd($transferData);
+                    return response()->json([
+                        'status'=>true,
+                        'message'=>'Firearm transfer request status updated successfully.',
+                        'data'=>$firearmStatus
+                    ]);
+                }
             }
-
-            return response()->json([
-                'status'=>true,
-                'message'=>'Firearm transfer request status updated successfully.',
-                'data'=>$firearmStatus
-            ]);
-
 
         }catch(\Exception $e){
             \Log::error('Firearm transfer request status update api errors :-' .  $e->getMessage());

@@ -262,6 +262,7 @@ class UserController extends Controller
 
                         if(!$device && $user->bio_metric == 1){
                             $user->bio_metric = 0;
+                            $user->save();
                         }
 
 
@@ -274,7 +275,7 @@ class UserController extends Controller
                         }else{
                             $user->isdont_askon = 1;
                         }
-                        $user->save();
+                        
 
                         return response()->json([
                             'status' => true,                          

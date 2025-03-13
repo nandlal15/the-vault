@@ -260,6 +260,10 @@ class UserController extends Controller
                         //get device detail
                         $device = UserDevice::where(['user_id' => $user->id, 'device_type' => $data['device_type'], 'device_id' => $data['device_id']])->first();
 
+                        if(!$device && $user->bio_metric == 1){
+                            $user->bio_metric = 0;
+                        }
+
 
                         //if isdont_askon = 1 then dont send otp
                         //if isdont_askon = 0 then send otp
@@ -270,6 +274,7 @@ class UserController extends Controller
                         }else{
                             $user->isdont_askon = 1;
                         }
+                        $user->save();
 
                         return response()->json([
                             'status' => true,                          

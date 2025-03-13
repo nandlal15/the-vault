@@ -708,12 +708,18 @@ class UserController extends Controller
             } else {
                 $userLogged = JWTAuth::toUser(JWTAuth::getToken());
                 $userDevice = UserDevice::where(['user_id' => $userLogged->id, 'device_type' => $data['device_type'], 'device_token' => $data['device_token']])->first();
+
+                
                 if ($userDevice) {
+
+                    $userLogged->bio_metric = 0;
+                    $userLogged->save();
 
                     JWTAuth::invalidate(JWTAuth::getToken());
                     $userDevice->device_type = NULL;
                     $userDevice->device_token = NULL;
                     $userDevice->save();
+
                     $response['status'] = true;
                     $response['message'] = 'Logout successful.';
                 

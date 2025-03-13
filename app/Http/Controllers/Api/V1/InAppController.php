@@ -52,12 +52,12 @@ class InAppController extends Controller
                 } else {
                     array_push($expired_users, $row->user_id);
                     SubscriptionPayment::whereId($row->id)->update(['start_date' => $start_date, 'end_date' => $end_date, 'status' => 2]);
-                    User::whereId($row->user_id)->update(['is_premium' => '0', 'suscription_plan_id' =>null]);
+                    User::whereId($row->user_id)->update(['is_premium' => '0', 'subscription_plan_id' =>null]);
                 }
             } else {    
                 array_push($expired_users, $row->user_id);
                 SubscriptionPayment::whereId($row->id)->update(['start_date' => $start_date, 'end_date' => $end_date, 'status' => 0]);
-                User::whereId($row->user_id)->update(['is_premium' => '0', 'suscription_plan_id' => null]);
+                User::whereId($row->user_id)->update(['is_premium' => '0', 'plan_id' => null]);
             }
         }
     }

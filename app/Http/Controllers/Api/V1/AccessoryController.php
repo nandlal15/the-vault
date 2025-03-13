@@ -105,18 +105,16 @@ class AccessoryController extends Controller
             if (isset($request->search)) {
                 $searchTerm = $request->search;
 
-                    $firearms = FirearmAccessory::whereNull('firearm_accessories.firearm_id')
-                    ->where('firearm_accessories.user_id', $user_id)                   
-                    ->with( 'firearm_accessories', 'accessories_manufacturers', 'accessories_images')        
-                    
-                    ->where(function ($query) use ($searchTerm) {
-                        $query->where('model_name', 'like', '%' . $searchTerm . '%')
-                            ->orWhere('name', 'like', '%' . $searchTerm . '%');                          
-                    })
-                    ->orderBy('firearm_accessories.id', 'desc')
-                    ->paginate(10);
-
-
+                $firearms = FirearmAccessory::whereNull('firearm_accessories.firearm_id')
+                ->where('firearm_accessories.user_id', $user_id)                   
+                ->with( 'firearm_accessories', 'accessories_manufacturers', 'accessories_images')        
+                
+                ->where(function ($query) use ($searchTerm) {
+                    $query->where('model_name', 'like', '%' . $searchTerm . '%')
+                        ->orWhere('name', 'like', '%' . $searchTerm . '%');                          
+                })
+                ->orderBy('firearm_accessories.id', 'desc')
+                ->paginate(10);
                
                 return response()->json([
                     'status' => true,
@@ -124,6 +122,7 @@ class AccessoryController extends Controller
                     'data' => $firearms,
                 ]);
             } else {
+                
                 $guns = FirearmAccessory::whereNull('firearm_accessories.firearm_id')
                 ->where('firearm_accessories.user_id', $user_id)                   
                 ->with( 'firearm_accessories', 'accessories_manufacturers', 'accessories_images') 
@@ -169,7 +168,7 @@ class AccessoryController extends Controller
                     $query->where('model_name', 'like', '%' . $searchTerm . '%')
                         ->orWhere('name', 'like', '%' . $searchTerm . '%');                          
                 });
-            }
+            }            
                 
             $accessory =$query->orderBy('firearm_accessories.id', 'desc')
             ->paginate(10);
@@ -178,9 +177,7 @@ class AccessoryController extends Controller
                 'status' => true,
                 'message' => 'Firearm accessory fetched successfully.',
                 'data' => $accessory,
-            ]);
-       
-       
+            ]);       
 
         }catch(\Exception $e){
             return response()->json([

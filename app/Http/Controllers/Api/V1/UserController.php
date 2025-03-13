@@ -972,7 +972,7 @@ class UserController extends Controller
                 ]);
             }
 
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
         }
     }
@@ -1159,6 +1159,39 @@ class UserController extends Controller
         }
     }
     /** User Blocked list Function End */
+
+
+    /** user notification status function start */
+    public function updateBioMetric(Request $request)
+    {
+        try {
+            
+            $validator = Validator::make($request->all(), [
+                'bio_metric' => 'required|in:0,1',
+            ]);
+            if ($validator->fails()) {
+                $response['status'] = false;
+                $response['message'] = $validator->errors()->first();
+                $response['data'] = (object) [];
+                return response()->json($response);
+            } else {
+                
+                $userId = JWTAuth::toUser(JWTAuth::getToken())->id;
+                $user_data = User::find($userId);
+                $user_data->update(["bio_metric" => (integer) $request->bio_metric]);
+                if ($request->status_key == 1) {
+
+                    return response()->json(['status' => true, 'message' => 'Bio metric enable.', 'data' => $user_data]);
+                } else {
+                    return response()->json(['status' => true, 'message' => 'Bio metric disable.', 'data' => $user_data]);
+
+                }
+            }
+        } catch (\Exception $e) {
+            return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
+        }
+    }
+    /** user notification status function end */
 
 
 

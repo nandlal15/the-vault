@@ -69,6 +69,7 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
     Route::post('user-block', [UserController::class, 'userBlock']);
     Route::post('user-unblock', [UserController::class, 'userUnblock']);
     Route::any('block-list', [UserController::class, 'blockList']);
+    Route::any('update-biometric', [UserController::class, 'updateBioMetric']);
     
     
     

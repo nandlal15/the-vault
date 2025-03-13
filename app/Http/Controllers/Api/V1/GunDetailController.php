@@ -859,6 +859,7 @@ class GunDetailController extends Controller
                     'title' => $title,                    
                     'notification_type' => $title,
                     'description' =>  $message,
+                    'transfer_request' =>  'pending',
                     'data'=> json_encode($firearm),                            
                 ]);                
                
@@ -902,12 +903,18 @@ class GunDetailController extends Controller
             $firearmStatus = TransferRequest::where('firearm_id',$request->firearm_id)->where('transfer_user_id',$user_id)->first();
 
             $detachAccessory = DetachTransferAccessory::where('firearm_id',$request->firearm_id)->first();
+
+            Notification::where('receiver_id', $user_id)->where('user_id', $firearmStatus->user_id)->update(['transfer_request', $request->transfer_status]);
+
+
             // dd($firearmStatus);
             if($firearmStatus){
                 $firearmStatus->transfer_status = $request->transfer_status;
                 $firearmStatus->save();
                 if($request->transfer_status == 'accepted'){ 
-                   
+                    
+                    
+
                     if(!empty($detachAccessory)){
                         $detach_accessories = $this->accessoryDetachFirearm($detachAccessory);                
                     }              

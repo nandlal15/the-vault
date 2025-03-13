@@ -30,6 +30,7 @@ class User extends Authenticatable implements JWTSubject
         'profile_picture',
         'is_two_factor',
         'notification_status',
+        'bio_metric',
     ];
 
     /**

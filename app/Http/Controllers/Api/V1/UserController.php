@@ -1191,7 +1191,7 @@ class UserController extends Controller
                 $userId = JWTAuth::toUser(JWTAuth::getToken())->id;
                 $user_data = User::find($userId);
                 $user_data->update(["bio_metric" => (integer) $request->bio_metric]);
-                if ($request->status_key == 1) {
+                if ($request->bio_metric == 1) {
 
                     return response()->json(['status' => true, 'message' => 'Bio metric enable.', 'data' => $user_data]);
                 } else {

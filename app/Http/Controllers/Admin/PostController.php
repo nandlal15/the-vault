@@ -174,7 +174,14 @@ class PostController extends Controller
                 $message = $request->post_type == "news" || $request->post_type == "News" ? "News post created." : "Rebate post created.";
 
                 $title = $request->post_type == "news" ? 'News Post' : "Rebate Post";
-                $all_users = User::where('status',1)->where('deleted_at',0)->get();
+                $users = User::where('status',1)->where('deleted_at',0);
+                if($request->post_type == "Rebate" || $request->post_type == "rebate"){
+                    $users->where('is_premium',1);
+                }
+                elseif($request->post_type == "News" || $request->post_type == "news"){
+                    $users->where('is_free',1);
+                }
+                $all_users = $users->get();
                 foreach($all_users as $all_user){
                     // notification content store  
                     Notification::create([                    

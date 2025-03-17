@@ -174,7 +174,8 @@ class PostController extends Controller
 
                 $message = $request->post_type == "news" || $request->post_type == "News" ? "News post created." : "Rebate post created.";
 
-                $title = $request->post_type == "news" ? 'news_post' : "rebate_post";
+                $title = $request->post_type == "news" ? 'News Post' : "Rebate Post";
+                $type = $request->post_type == "news" ? 'news_post' : "rebate_post";
                 $users = User::where('status',1)->where('deleted_at',0);
                 if($request->post_type == "Rebate" || $request->post_type == "rebate"){
                     $users->where('is_premium',1);
@@ -189,7 +190,7 @@ class PostController extends Controller
                         'user_id'=>0,
                         'receiver_id' => $all_user->id,
                         'title' => $title,                    
-                        'notification_type' => $title,
+                        'notification_type' => $type,
                         'description' =>  $message,
                         'data'=> json_encode($admin_posts),                            
                     ]);                    
@@ -199,7 +200,7 @@ class PostController extends Controller
                 $value =[
                     'user_id'=>'0',
                     'receiver_id'=>$all_users->pluck('id')->toArray(),   
-                    'notification_type'=>$title,
+                    'notification_type'=>$type,
                     'title'=>$title,
                     'message'=>$message,    
                     'data'=>$admin_posts               

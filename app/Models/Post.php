@@ -11,7 +11,7 @@ class Post extends Model
     use HasFactory;
     protected $table = 'posts';
     protected $fillable = [
-        'user_id','post_type','post_title','post_description',
+        'user_id','post_type','post_title','post_description','status','deleted_at'
     ];  
 
     

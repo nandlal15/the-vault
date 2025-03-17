@@ -193,7 +193,8 @@ class PostController extends Controller
                     'receiver_id'=>$all_users->pluck('id')->toArray(),   
                     'notification_type'=>$title,
                     'title'=>$title,
-                    'message'=>$message,                   
+                    'message'=>$message,    
+                    'data'=>$admin_post               
                 ];  
     
                 // send notification

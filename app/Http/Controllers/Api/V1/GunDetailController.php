@@ -396,8 +396,11 @@ class GunDetailController extends Controller
                          $query->where('model_name', 'like', '%' . $searchTerm . '%')
                              ->orWhere('firearm_name', 'like', '%' . $searchTerm . '%')
                              ->orWhere('serial_number', 'like', '%' . $searchTerm . '%')
-                             ->orWhere('firearm_categories.category_name', 'like', '%' . $searchTerm . '%'); // Add this line for searching in the 'firearm_categories' table
-                             // ->orWhere('firearm_menufracturers.manufacturer_name', 'like', '%' . $searchTerm . '%'); // Add this line for searching in the 'firearm_menufracturers' table
+                             ->orWhere('firearm_categories.category_name', 'like', '%' . $searchTerm . '%'); 
+                             // Add this line for searching in the 'firearm_categories' table
+                            
+                             // ->orWhere('firearm_menufracturers.manufacturer_name', 'like', '%' . $searchTerm . '%'); 
+                             // // Add this line for searching in the 'firearm manufacturers' table
                      })
                      ->orderBy('firearms_detail.id', 'desc')
                      ->paginate(10);
@@ -518,7 +521,7 @@ class GunDetailController extends Controller
                 'firearm_id' => 'required'
             ]);
             if ($validator->fails()) {
-                return resposne()->json([
+                return response()->json([
                     'status' => false,
                     'message' => $validator->errors()->first(),
                     'data' => []

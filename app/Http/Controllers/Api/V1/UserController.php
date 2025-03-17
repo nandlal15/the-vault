@@ -1062,7 +1062,10 @@ class UserController extends Controller
     public function deleteNotification(Request $request){
         try{
             $user_id = JWTAuth::parseToken()->authenticate()->id;
-            Notification::where('receiver_id',$user_id)->delete();
+            $notifications = Notification::where('receiver_id',$user_id)->get();
+            foreach($notifications as $notification){
+                
+            }
 
             return response()->json([
                 'status'=>true,

@@ -169,6 +169,7 @@ class PostController extends Controller
                 }
 
                 $admin_posts = Post::where('id',$admin_post->id)->with('post_images')->first();
+                
                 // dd($admin_posts);
                 // $admin_post['$post_images'] = PostImage::latest()->get();
 

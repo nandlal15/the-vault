@@ -41,7 +41,7 @@ class Post extends Model
    
      public function post_images()
     {
-        return $this->hasMany(PostImage::class, 'post_id','id')->select('post_images.id','post_images.images','post_images.post_id');
+        return $this->hasMany(PostImage::class, 'post_id','id')->select('post_images.id','post_images.images','post_images.post_id')->where('deleted_at',0);
     }
 
     

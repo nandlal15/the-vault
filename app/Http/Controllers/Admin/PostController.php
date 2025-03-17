@@ -169,11 +169,12 @@ class PostController extends Controller
                 }
 
                 $admin_post->load('post_images');
+                // dd($admin_post);
                 // $admin_post['$post_images'] = PostImage::latest()->get();
 
                 $message = $request->post_type == "news" || $request->post_type == "News" ? "News post created." : "Rebate post created.";
 
-                $title = $request->post_type == "news" ? 'News Post' : "Rebate Post";
+                $title = $request->post_type == "news" ? 'news_post' : "rebate_post";
                 $users = User::where('status',1)->where('deleted_at',0);
                 if($request->post_type == "Rebate" || $request->post_type == "rebate"){
                     $users->where('is_premium',1);

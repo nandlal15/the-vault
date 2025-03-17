@@ -169,7 +169,7 @@ class PostController extends Controller
                 }
 
                 $admin_posts = Post::where('id',$admin_post->id)->with('post_images')->first();
-                dd($admin_posts);
+                // dd($admin_posts);
                 // $admin_post['$post_images'] = PostImage::latest()->get();
 
                 $message = $request->post_type == "news" || $request->post_type == "News" ? "News post created." : "Rebate post created.";

@@ -168,7 +168,7 @@ class PostController extends Controller
                     }
                 }
 
-                $admin_post->load('post_images');
+                $admin_posts = Post::where('id',$admin_post->id)->with('post_images')->first();
                 dd($admin_post);
                 // $admin_post['$post_images'] = PostImage::latest()->get();
 
@@ -191,7 +191,7 @@ class PostController extends Controller
                         'title' => $title,                    
                         'notification_type' => $title,
                         'description' =>  $message,
-                        'data'=> json_encode($admin_post),                            
+                        'data'=> json_encode($admin_posts),                            
                     ]);                    
                 }    
 
@@ -202,7 +202,7 @@ class PostController extends Controller
                     'notification_type'=>$title,
                     'title'=>$title,
                     'message'=>$message,    
-                    'data'=>$admin_post               
+                    'data'=>$admin_posts               
                 ];  
     
                 // send notification

@@ -14,7 +14,7 @@ class FirearmAccessory extends Model
         'manufacturer_id','model_name','accessory_condition','market_value','cost'
     ];
 
-    public function accessories_manufacturers(){
+    public function accessories_menufracturers(){
         return $this->hasOne('App\Models\Menufracturer', 'id','manufacturer_id')->select('id','manufacturer_name');
     }
  

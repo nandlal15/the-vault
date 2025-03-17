@@ -121,8 +121,8 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
     
     
     /**Accessory Management */
-    Route::any('accessory-attach-firearm',[AccessoryController::class,'accessoryAttachFirearm']);  
-    Route::any('accessory-detach-firearm',[AccessoryController::class,'accessoryDetachFirearm']);  
+    Route::post('accessory-attach-firearm',[AccessoryController::class,'accessoryAttachFirearm']);  
+    Route::post('accessory-detach-firearm',[AccessoryController::class,'accessoryDetachFirearm']);  
     Route::post('un-sign-firearm-accessory',[AccessoryController::class,'unSignedAccessoryList']);
     Route::post('get-accessory',[AccessoryController::class,'accessoryList']);
 

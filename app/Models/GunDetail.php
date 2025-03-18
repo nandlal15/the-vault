@@ -27,4 +27,8 @@ class GunDetail extends Model
     public function user(){
         return $this->belongsTo(User::class);
     }
+
+    public function firearm_document(){
+        return $this->belongsTo(FirearmDocument::class,'firearm_id','id');
+    }
 }

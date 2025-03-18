@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\FirearmDocument;
 use App\Models\TransferRequest;
 use Illuminate\Http\Request;
 use App\Models\GunCategory;
@@ -110,6 +111,7 @@ class GunDetailController extends Controller
                 'accessory_id' => 'nullable',
                 'images' => 'nullable',
                 'manufacturer' => 'nullable',
+                'firearm_document'=>'nullable|array|mimes:jpeg,png,jpg,pdf'
 
 
             ]);
@@ -163,7 +165,7 @@ class GunDetailController extends Controller
                         $gun_details->user_id = $userId;
 
                     }
-                    elseif($user->firearm_count <= 75 && $user->firearm_count > 0 && $user->subscription_plan_id == 'largevaultplanapp' && $user->is_premium == 1) {
+                    elseif($user->firearm_count <= 75 && $user->firearm_count > 0 &&    $user->subscription_plan_id == 'largevaultplanapp' && $user->is_premium == 1) {
                         // firearm create reduce in user table 
                         $user->firearm_count = $user->firearm_count - 1;
                         $user->save();
@@ -216,6 +218,26 @@ class GunDetailController extends Controller
                             // dd($firearm_image);
                         }
                     }
+                    if ($request->hasFile('firearm_document')) {
+                        // $images = json_decode($request->images);
+                        foreach ($request->firearm_document as $firearm_document) {
+                            $firearm_document = new FirearmDocument();
+                            $firearm_document->firearm_id = $gun_details->id;  
+                            $destinationPath = '/uploads/firearm_documents/';
+                            if (!file_exists(public_path($destinationPath))) {
+                                mkdir(public_path($destinationPath), 0777, true);
+                            }
+                            if (isset($firearm_document)) {
+                                $image = $firearm_document;
+                                $imageName = time() . rand(11,99) . '.' . $image->getClientOriginalExtension();                               
+                                $image->move(public_path('/uploads/firearm_documents/'), $imageName);
+
+                            }
+                            $firearm_document->document_path = '/public/uploads/firearm_documents/' . $imageName;
+                            $firearm_document->save();
+                            // dd($firearm_image);
+                        }
+                    }
                     if (isset($request->accessory_id)) {
 
 
@@ -247,13 +269,13 @@ class GunDetailController extends Controller
                     'firearm_categories.category_name',
                     'firearm_menufracturers.manufacturer_name',
                     'firearms_detail.*',
-                )
+                )->with('firearm_document')
                 ->where('user_id', $userId)->where('serial_number', $request->serial_number)->where('firearms_detail.id',$gun_details->id)->first();
 
                 $gun_details['firearm_images'] = FirearmImage::where('user_id', $userId)->where('firearm_id', $gun_details->id)->select('id', 'image')->get();
 
 
-                $gun_details['firearm_accessories'] = FirearmAccessory::where('user_id', $userId)->where('firearm_id', $gun_details->id)->with('accessories_menufracturers','accessories_images')->get();
+                $gun_details['firearm_accessories'] = FirearmAccessory::where('user_id', $userId)->where('firearm_id', $gun_details->id)->with('accessories_menufracturers','accessories_images','accessory_document')->get();
 
                 return response()->json([
                     'status' => true,
@@ -286,7 +308,8 @@ class GunDetailController extends Controller
                 'cost' => 'nullable',
                 'image[]' => 'nullable',
                 'firearm_id' => 'nullable',
-                'manufacturer'=>'nullable'
+                'manufacturer'=>'nullable',
+                'accessory_document'=>'nullable|array|mimes:jpeg,png,jpg,pdf',
 
             ]);
 
@@ -319,7 +342,26 @@ class GunDetailController extends Controller
                 $accessory_details->market_value = $request->market_value;
                 $accessory_details->cost = $request->cost;
                 $accessory_details->save();
+                if ($request->hasFile('accessory_document')) {
+                    // $images = json_decode($request->images);
+                    foreach ($request->accessory_document as $accessory_document) {
+                        $accessory_document = new FirearmDocument();
+                        $accessory_document->accessory_id = $accessory_details->id;  
+                        $destinationPath = '/uploads/accessory_documents/';
+                        if (!file_exists(public_path($destinationPath))) {
+                            mkdir(public_path($destinationPath), 0777, true);
+                        }
+                        if (isset($accessory_document)) {
+                            $image = $accessory_document;
+                            $imageName = time() . rand(11,99) . '.' . $image->getClientOriginalExtension();                               
+                            $image->move(public_path('/uploads/firearm_documents/'), $imageName);
 
+                        }
+                        $accessory_document->document_path = '/public/uploads/firearm_documents/' . $imageName;
+                        $accessory_document->save();
+                        // dd($firearm_image);
+                    }
+                }
                 if (!empty($request->image)) {
 
                     foreach ($request->image as $images) {

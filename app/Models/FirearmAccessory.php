@@ -30,4 +30,8 @@ class FirearmAccessory extends Model
         return $this->hasOne('App\Models\GunDetail', 'id','firearm_id')->select('id','firearm_name');
     }
 
+    public function accessory_document(){
+        return $this->belongsTo(AccessoryDocument::class,'accessory_id','id');
+    }
+
 }

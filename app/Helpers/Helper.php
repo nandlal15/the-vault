@@ -158,7 +158,7 @@ function sendNotification($data)
 }
 
 
-function sendPushNotification2($data)
+function sendPushNotification($data)
 {
     if ($data['receiver_id'] != "") {
 
@@ -199,12 +199,31 @@ function sendPushNotification2($data)
 
             $res = $messaging->sendMulticast($message, $FcmUserToken);
 
+             // // Process the result
+             $successful = $res->successes()->count();
+             $failed = $res->failures()->count();
+ 
+             $failures = $res->failures()->map(function ($failure) {
+                 return [
+                     'token' => $failure->target(),
+                     'error' => $failure->error()->getMessage(),
+                 ];
+             });
+ 
+             $result = json_encode([
+                 'successful' => $successful,
+                 'failed' => $failed,
+                 'failures' => $failures,
+             ]);
+ 
+             \Log::info(`Notification error info ===== ` . $result);
+
         }
     }
 }
 
 // Send notification using firebase.
-function sendPushNotification($data)
+function sendPushNotification2($data)
 {
     if ($data['receiver_id'] != "") {
 

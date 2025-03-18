@@ -1378,7 +1378,7 @@ class GunDetailController extends Controller
                 'firearm_cost' => 'nullable',
                 'images.*' => 'nullable|mimes:jpeg,png,jpg,gif',
                 'firearm_id' => 'required',
-                'firearm_document' => 'nullable|array|mimes:jpeg,png,jpg,pdf',
+                'firearm_document' => 'nullable|array',
                 'firearm_document_id'=>'nullable|array'
             ]);
 

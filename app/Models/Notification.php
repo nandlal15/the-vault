@@ -11,7 +11,7 @@ class Notification extends Model
     use HasFactory;
     protected $table = 'notifications';
     protected $fillable = [
-        'user_id','receiver_id','title','notification_type','description','is_read','data','report_post_id'
+        'user_id','receiver_id','title','notification_type','transfer_request','description','is_read','data','report_post_id'
     ];
 
     protected $appends = ['sender_name','receiver_name'];

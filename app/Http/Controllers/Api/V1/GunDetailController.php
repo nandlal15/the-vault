@@ -866,7 +866,7 @@ class GunDetailController extends Controller
                     'title' => $title,                    
                     'notification_type' => $type,
                     'description' =>  $message,
-                    'transfer_request' =>  'pending',
+                    'transfer_request' =>"pending",
                     'data'=> json_encode($firearm),                            
                 ]);                
                

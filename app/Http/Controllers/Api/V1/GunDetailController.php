@@ -857,7 +857,7 @@ class GunDetailController extends Controller
                 }
 
                 $message = `Firearm transfer request has sent by ` . $user->user_name;      
-                $title = "Firearm Request";
+                $title = "Firearm transfer request";
                 $type = "firearm_request";
                 // notification content store  
                 Notification::create([                    

@@ -714,7 +714,7 @@ class GunDetailController extends Controller
                     if($firearm->user_id == $transferUser->id){
                         return response()->json([
                             'status'=>false,
-                            'message'=>'You have not transfer self fiream.',
+                            'message'=>'You have not transfer self firearm.',
                             'data'=>(object)[]
                         ]);
                     }
@@ -858,12 +858,13 @@ class GunDetailController extends Controller
 
                 $message = `Firearm transfer request has sent by ` . $user->user_name;      
                 $title = "Firearm Request";
+                $type = "firearm_request";
                 // notification content store  
                 Notification::create([                    
                     'user_id'=>$user->id,
                     'receiver_id' => $transferUser->id,
                     'title' => $title,                    
-                    'notification_type' => $title,
+                    'notification_type' => $type,
                     'description' =>  $message,
                     'transfer_request' =>  'pending',
                     'data'=> json_encode($firearm),                            
@@ -874,8 +875,8 @@ class GunDetailController extends Controller
                 $value =[
                     'user_id'=>$user->id,
                     'receiver_id'=>$transferUser->id,   
-                    'notification_type'=>'firearm transfer',
-                    'title'=>'Firearm Transfer',
+                    'notification_type'=>$type,
+                    'title'=>$title,
                     'message'=>$message,                            
                     'gun_id'=>$firearm->id
                 ];  

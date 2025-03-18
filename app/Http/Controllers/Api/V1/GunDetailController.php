@@ -529,7 +529,7 @@ class GunDetailController extends Controller
             }
             $user_id = JWTAuth::parseToken()->authenticate()->id;
 
-            $view_gun = GunDetail::where('firearms_detail.id', $request->firearm_id)->where('user_id', $user_id)->where('firearms_detail.deleted_at', 0)
+            $view_gun = GunDetail::where('firearms_detail.id', $request->firearm_id)->where('firearms_detail.deleted_at', 0)
             ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
             ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
             ->select(
@@ -543,13 +543,13 @@ class GunDetailController extends Controller
             if ($view_gun) {
                 return response()->json([
                     'status' => true,
-                    'message' => 'Gun detail',
+                    'message' => 'Firearm successfully fetched.',
                     'data' => $view_gun
                 ]);
             } else {
                 return response()->json([
                     'status' => false,
-                    'message' => 'Gun detail found.',
+                    'message' => 'Firearm does not exist.',
                     'data' => []
                 ]);
             }

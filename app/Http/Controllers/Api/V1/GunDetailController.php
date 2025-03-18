@@ -219,24 +219,22 @@ class GunDetailController extends Controller
                             // dd($firearm_image);
                         }
                     }
+                    // Handle firearm documents
                     if ($request->hasFile('firearm_document')) {
-                        // $images = json_decode($request->images);
-                        foreach ($request->firearm_document as $firearm_document) {
+                        foreach ($request->file('firearm_document') as $document) {
                             $firearm_documents = new FirearmDocument();
-                            $firearm_documents->firearm_id = $gun_details->id;  
-                            $destinationPath = '/uploads/firearm_documents/';
-                            if (!file_exists(public_path($destinationPath))) {
-                                mkdir(public_path($destinationPath), 0777, true);
-                            }
-                            if (isset($request->firearm_document)) {
-                                $image = $request->firearm_document;
-                                $imageName = time() . rand(11,99) . '.' . $image->getClientOriginalExtension();                               
-                                $image->move(public_path('/uploads/firearm_documents/'), $imageName);
+                            $firearm_documents->firearm_id = $gun_details->id;
 
+                            $destinationPath = public_path('/uploads/firearm_documents/');
+                            if (!file_exists($destinationPath)) {
+                                mkdir($destinationPath, 0777, true);
                             }
-                            $firearm_documents->document_path = '/public/uploads/firearm_documents/' . $imageName;
+
+                            $documentName = time() . rand(11, 99) . '.' . $document->getClientOriginalExtension();
+                            $document->move($destinationPath, $documentName);
+
+                            $firearm_documents->document_path = '/uploads/firearm_documents/' . $documentName;
                             $firearm_documents->save();
-                            // dd($firearm_image);
                         }
                     }
                     if (isset($request->accessory_id)) {

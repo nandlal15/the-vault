@@ -846,7 +846,7 @@ class GunDetailController extends Controller
                 if($firearm){
                     return response()->json([
                         'status' => false,
-                        'message' =>  'You cannot transfer this firearm because a transfer request has already been sent.',
+                        'message' =>  'This firearm transfer is in progress.  You have already sent a request for this firearm. Wait for a response or try again if the request is denied.',
                         'data' => (object)[]
                     ]); 
                 }

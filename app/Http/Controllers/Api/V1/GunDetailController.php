@@ -120,7 +120,7 @@ class GunDetailController extends Controller
                 return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
             } else {
 
-                \Log::error('create firearm request===== ',$request->all());
+                \Log::info(`create firearm request===== ` . $request->all());
 
                  if(isset($request->manufacturer) && !empty($request->manufacturer)){
                     $manufacturers = Menufracturer::where('manufacturer_name',$request->manufacturer)->where('deleted_at',0)->first();
@@ -286,7 +286,7 @@ class GunDetailController extends Controller
 
             }
         } catch (\Exception $e) {
-            \Log::error('Firearm crated api issues ------> ',$e->getMessage());
+            \Log::error(`Firearm crated api issues ------> `. $e->getMessage());
             // return response()->json([
             //     'status' => false,
             //     'message' => $e->getMessage(),

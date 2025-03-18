@@ -182,7 +182,7 @@ class PostController extends Controller
                     $users->where('is_premium',1);
                 }
                 elseif($request->post_type == "News" || $request->post_type == "news"){
-                    $users->where('is_free',1);
+                    $users->where('is_free',1)->where('is_premium',1);
                 }
                 $all_users = $users->get();
                 foreach($all_users as $all_user){

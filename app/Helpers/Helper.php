@@ -158,6 +158,7 @@ function sendNotification($data)
 }
 
 
+// Send notification using firebase.
 function sendPushNotification($data)
 {
     if ($data['receiver_id'] != "") {
@@ -222,70 +223,8 @@ function sendPushNotification($data)
     }
 }
 
-// Send notification using firebase.
-function sendPushNotification2($data)
-{
-    if ($data['receiver_id'] != "") {
-
-        $query = UserDevice::whereHas('user', function ($q) {
-            $q->where('notification_status', 1);
-        });
-        if (is_array($data['user_id'])) {
-            $FcmUserToken = $query->whereIn('user_id', $data['receiver_id'])->whereNotNull('device_token')->where('device_token', '<>', " ")->pluck('device_token')->all();
-        } else {
-            $FcmUserToken = $query->where('user_id', $data['receiver_id'])->whereNotNull('device_token')->pluck('device_token')->all();
-        }
-
-        if (!empty($FcmUserToken)) {
-
-            $extra = $data;
-
-            $extra = [];
-            foreach ($data as $key => $value) {
-                if (is_string($value)) {
-                    $extra[$key] = $value;
-                } else {
-                    $extra[$key] = json_encode($value);
-                }
-            }
 
 
-            $firebase = (new Factory)
-                ->withServiceAccount(public_path() . '/inapp_android.json');
-
-            $messaging = $firebase->createMessaging();
-
-            $message = CloudMessage::fromArray([
-                'notification' => [
-                    "title" => $data['title'],
-                    "body" => $data['message'],
-                ],
-                'data' => $extra
-            ]);
-
-            $res = $messaging->sendMulticast($message, $FcmUserToken);
-
-            // // Process the result
-            $successful = $res->successes()->count();
-            $failed = $res->failures()->count();
-
-            $failures = $res->failures()->map(function ($failure) {
-                return [
-                    'token' => $failure->target(),
-                    'error' => $failure->error()->getMessage(),
-                ];
-            });
-
-            $result = json_encode([
-                'successful' => $successful,
-                'failed' => $failed,
-                'failures' => $failures,
-            ]);
-
-            \Log::info(`Notification error info ===== ` . $result);
-        }
-    }
-}
 
 
 

@@ -917,9 +917,7 @@ class GunDetailController extends Controller
             if($firearmStatus){
                 $firearmStatus->transfer_status = $request->transfer_status;
                 $firearmStatus->save();
-                if($request->transfer_status == 'accepted'){ 
-                    
-                    
+                if($request->transfer_status == 'accepted'){    
 
                     if(!empty($detachAccessory)){
                         $detach_accessories = $this->accessoryDetachFirearm($detachAccessory);                

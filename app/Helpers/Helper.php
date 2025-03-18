@@ -247,23 +247,23 @@ function sendPushNotification($data)
             $res = $messaging->sendMulticast($message, $FcmUserToken);
 
             // // Process the result
-            // $successful = $res->successes()->count();
-            // $failed = $res->failures()->count();
+            $successful = $res->successes()->count();
+            $failed = $res->failures()->count();
 
-            // $failures = $res->failures()->map(function ($failure) {
-            //     return [
-            //         'token' => $failure->target(),
-            //         'error' => $failure->error()->getMessage(),
-            //     ];
-            // });
+            $failures = $res->failures()->map(function ($failure) {
+                return [
+                    'token' => $failure->target(),
+                    'error' => $failure->error()->getMessage(),
+                ];
+            });
 
-            // $result = json_encode([
-            //     'successful' => $successful,
-            //     'failed' => $failed,
-            //     'failures' => $failures,
-            // ]);
+            $result = json_encode([
+                'successful' => $successful,
+                'failed' => $failed,
+                'failures' => $failures,
+            ]);
 
-            // \Log::info($result);
+            \Log::info($result);
         }
     }
 }

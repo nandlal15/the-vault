@@ -286,7 +286,7 @@ class GunDetailController extends Controller
 
             }
         } catch (\Exception $e) {
-            \Log::errors('Firearm crated api issues ------> ',$e->getMessage());
+            \Log::error('Firearm crated api issues ------> ',$e->getMessage());
             // return response()->json([
             //     'status' => false,
             //     'message' => $e->getMessage(),

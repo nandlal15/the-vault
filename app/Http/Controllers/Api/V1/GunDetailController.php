@@ -359,7 +359,7 @@ class GunDetailController extends Controller
 
                         $firearm_documents->accessory_path = "public/uploads/accessory_documents/" . $documentName;
                         $firearm_documents->save();
-                    }
+                    }   
                 }
                
                
@@ -405,7 +405,7 @@ class GunDetailController extends Controller
                         $firearm_image->save();
                     }
                 }
-                $accessory_details = FirearmAccessory::with('accessories_menufracturers')->where('user_id', $userId)->latest()->first();
+                $accessory_details = FirearmAccessory::with('accessories_menufracturers','accessory_document')->where('user_id', $userId)->latest()->first();
 
                 $accessory_details['accessories_images'] = FirearmImage::where('user_id', $userId)->where('accessory_id', $accessory_details->id)->select('id', 'image', 'firearm_id', 'user_id')->get();
 

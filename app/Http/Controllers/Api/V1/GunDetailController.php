@@ -423,7 +423,7 @@ class GunDetailController extends Controller
  
                      $firearms = GunDetail::where('firearms_detail.deleted_at', 0)
                      ->where('firearms_detail.user_id', $user_id)                   
-                     ->with('firearm_images', 'firearm_accessories', 'firearm_accessories.accessories_menufracturers', 'firearm_accessories.accessories_images','firearm_document')
+                     ->with('firearm_images','firearm_document', 'firearm_accessories', 'firearm_accessories.accessories_menufracturers', 'firearm_accessories.accessories_images')
                      ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
                      ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
                      ->select(

@@ -112,7 +112,7 @@ class GunDetailController extends Controller
                 'accessory_id' => 'nullable',
                 'images' => 'nullable',
                 'manufacturer' => 'nullable',
-                'firearm_document'=>'nullable|array|mimes:jpeg,png,jpg,pdf'
+                'firearm_document'=>'nullable|array'
 
 
             ]);
@@ -310,7 +310,7 @@ class GunDetailController extends Controller
                 'image[]' => 'nullable',
                 'firearm_id' => 'nullable',
                 'manufacturer'=>'nullable',
-                'accessory_document'=>'nullable|array|mimes:jpeg,png,jpg,pdf',
+                'accessory_document'=>'nullable|array',
 
             ]);
 
@@ -1494,7 +1494,7 @@ class GunDetailController extends Controller
                 'images' => 'nullable',
                 'accessory_id' => 'required',
                 'accessory_document_id' => 'nullable',
-                'accessory_document' => 'nullable|memes:jpeg,jpg,png,pdf',
+                'accessory_document' => 'nullable',
                
             ]);
 

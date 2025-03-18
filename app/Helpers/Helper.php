@@ -263,7 +263,7 @@ function sendPushNotification($data)
                 'failures' => $failures,
             ]);
 
-            \Log::info($result);
+            \Log::info(`Notification error info ===== ` . $result);
         }
     }
 }

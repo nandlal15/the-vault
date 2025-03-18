@@ -120,9 +120,9 @@ class GunDetailController extends Controller
                 return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
             } else {
 
-                \Log::info('create firearm request=====', [$request->all()]);
+                // \Log::info('create firearm request=====', [$request->all()]);
 
-                 if(isset($request->manufacturer) && !empty($request->manufacturer)){
+                if(isset($request->manufacturer) && !empty($request->manufacturer)){
                     $manufacturers = Menufracturer::where('manufacturer_name',$request->manufacturer)->where('deleted_at',0)->first();
                     if($manufacturers){
                         return response()->json([
@@ -222,20 +222,20 @@ class GunDetailController extends Controller
                     if ($request->hasFile('firearm_document')) {
                         // $images = json_decode($request->images);
                         foreach ($request->firearm_document as $firearm_document) {
-                            $firearm_document = new FirearmDocument();
-                            $firearm_document->firearm_id = $gun_details->id;  
+                            $firearm_documents = new FirearmDocument();
+                            $firearm_documents->firearm_id = $gun_details->id;  
                             $destinationPath = '/uploads/firearm_documents/';
                             if (!file_exists(public_path($destinationPath))) {
                                 mkdir(public_path($destinationPath), 0777, true);
                             }
-                            if (isset($firearm_document)) {
-                                $image = $firearm_document;
+                            if (isset($request->firearm_document)) {
+                                $image = $request->firearm_document;
                                 $imageName = time() . rand(11,99) . '.' . $image->getClientOriginalExtension();                               
                                 $image->move(public_path('/uploads/firearm_documents/'), $imageName);
 
                             }
-                            $firearm_document->document_path = '/public/uploads/firearm_documents/' . $imageName;
-                            $firearm_document->save();
+                            $firearm_documents->document_path = '/public/uploads/firearm_documents/' . $imageName;
+                            $firearm_documents->save();
                             // dd($firearm_image);
                         }
                     }
@@ -287,11 +287,11 @@ class GunDetailController extends Controller
             }
         } catch (\Exception $e) {
             \Log::error(`Firearm crated api issues ------> `. $e->getMessage());
-            // return response()->json([
-            //     'status' => false,
-            //     'message' => $e->getMessage(),
-            //     'data' => (object) []
-            // ]);
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage(),
+                'data' => (object) []
+            ]);
         }
     }
     /**gun create function end */

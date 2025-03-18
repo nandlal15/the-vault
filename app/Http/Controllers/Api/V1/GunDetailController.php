@@ -341,26 +341,50 @@ class GunDetailController extends Controller
                 $accessory_details->market_value = $request->market_value;
                 $accessory_details->cost = $request->cost;
                 $accessory_details->save();
-                if ($request->hasFile('accessory_document')) {
-                    // $images = json_decode($request->images);
-                    foreach ($request->accessory_document as $accessory_document) {
-                        $accessory_document = new FirearmDocument();
-                        $accessory_document->accessory_id = $accessory_details->id;  
-                        $destinationPath = '/uploads/accessory_documents/';
-                        if (!file_exists(public_path($destinationPath))) {
-                            mkdir(public_path($destinationPath), 0777, true);
-                        }
-                        if (isset($accessory_document)) {
-                            $image = $accessory_document;
-                            $imageName = time() . rand(11,99) . '.' . $image->getClientOriginalExtension();                               
-                            $image->move(public_path('/uploads/firearm_documents/'), $imageName);
+               
 
+                // Handle firearm documents
+                if ($request->hasFile('accessory_document')) {
+                    foreach ($request->file('accessory_document') as $document) {
+                        $firearm_documents = new AccessoryDocument();
+                        $firearm_documents->accessory_id = $accessory_details->id;
+
+                        $destinationPath = public_path('/uploads/firearm_documents/');
+                        if (!file_exists($destinationPath)) {
+                            mkdir($destinationPath, 0777, true);
                         }
-                        $accessory_document->document_path = '/public/uploads/firearm_documents/' . $imageName;
-                        $accessory_document->save();
-                        // dd($firearm_image);
+
+                        $documentName = time() . rand(11, 99) . '.' . $document->getClientOriginalExtension();
+                        $document->move($destinationPath, $documentName);
+
+                        $firearm_documents->accessory_path = `public/uploads/firearm_documents/` . $documentName;
+                        $firearm_documents->save();
                     }
                 }
+               
+               
+                // if ($request->hasFile('accessory_document')) {
+                //     // $images = json_decode($request->images);
+                //     foreach ($request->accessory_document as $accessory_document) {
+                //         $accessory_document = new FirearmDocument();
+                //         $accessory_document->accessory_id = $accessory_details->id;  
+                //         $destinationPath = '/uploads/accessory_documents/';
+                //         if (!file_exists(public_path($destinationPath))) {
+                //             mkdir(public_path($destinationPath), 0777, true);
+                //         }
+                //         if (isset($accessory_document)) {
+                //             $image = $accessory_document;
+                //             $imageName = time() . rand(11,99) . '.' . $image->getClientOriginalExtension();                               
+                //             $image->move(public_path('/uploads/firearm_documents/'), $imageName);
+
+                //         }
+                //         $accessory_document->document_path = '/public/uploads/firearm_documents/' . $imageName;
+                //         $accessory_document->save();
+                //         // dd($firearm_image);
+                //     }
+                // }
+
+
                 if (!empty($request->image)) {
 
                     foreach ($request->image as $images) {

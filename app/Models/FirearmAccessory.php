@@ -31,7 +31,9 @@ class FirearmAccessory extends Model
     }
 
     public function accessory_document(){
-        return $this->belongsTo(AccessoryDocument::class,'accessory_id','id');
+        return $this->hasMany("App\Models\AccessoryDocument",'accessory_id','id');
     }
+
+
 
 }

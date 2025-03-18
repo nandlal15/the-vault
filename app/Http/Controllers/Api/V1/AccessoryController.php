@@ -107,7 +107,7 @@ class AccessoryController extends Controller
 
                 $firearms = FirearmAccessory::whereNull('firearm_accessories.firearm_id')
                 ->where('firearm_accessories.user_id', $user_id)                   
-                ->with( 'firearm_accessories', 'accessories_manufacturers', 'accessories_images')        
+                ->with( 'accessory_document', 'accessories_manufacturers', 'accessories_images')        
                 
                 ->where(function ($query) use ($searchTerm) {
                     $query->where('model_name', 'like', '%' . $searchTerm . '%')
@@ -125,7 +125,7 @@ class AccessoryController extends Controller
                 
                 $guns = FirearmAccessory::whereNull('firearm_accessories.firearm_id')
                 ->where('firearm_accessories.user_id', $user_id)                   
-                ->with( 'firearm_accessories', 'accessories_manufacturers', 'accessories_images') 
+                ->with( 'accessory_document', 'accessories_manufacturers', 'accessories_images') 
                 ->orderBy('firearm_accessories.id', 'desc')
                 ->paginate(10);
 

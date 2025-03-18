@@ -349,7 +349,7 @@ class GunDetailController extends Controller
                         $firearm_documents = new AccessoryDocument();
                         $firearm_documents->accessory_id = $accessory_details->id;
 
-                        $destinationPath = public_path('/uploads/firearm_documents/');
+                        $destinationPath = public_path('/uploads/accessory_documents/');
                         if (!file_exists($destinationPath)) {
                             mkdir($destinationPath, 0777, true);
                         }
@@ -357,7 +357,7 @@ class GunDetailController extends Controller
                         $documentName = time() . rand(11, 99) . '.' . $document->getClientOriginalExtension();
                         $document->move($destinationPath, $documentName);
 
-                        $firearm_documents->accessory_path = `public/uploads/firearm_documents/` . $documentName;
+                        $firearm_documents->accessory_path = `public/uploads/accessory_documents/` . $documentName;
                         $firearm_documents->save();
                     }
                 }

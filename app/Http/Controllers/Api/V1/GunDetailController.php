@@ -1131,14 +1131,14 @@ class GunDetailController extends Controller
                       // notification content store  
                         Notification::create([                    
                             'user_id'=>$transferUser->id,
-                            'receiver_id' => $user->id,
+                            'receiver_id' => $data->user_id,
                             'title' => 'Firearm Transfer',                    
                             'notification_type' => "Firearm Transfer",
                             'description' =>  $message,
                             // 'data'=> json_encode($firearm),                            
                         ]);
                         
-                        $transfer = User::where('id', $data->transfer_user_id)->where('status', 1)->where('deleted_at', 0)->pluck('id');
+                        $transfer = User::where('id', $data->user_id)->where('status', 1)->where('deleted_at', 0)->pluck('id');
                         
                         //   dd($transfer);
 

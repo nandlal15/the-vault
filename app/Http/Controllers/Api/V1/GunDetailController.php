@@ -852,7 +852,8 @@ class GunDetailController extends Controller
             $validator = Validator::make($request->all(), [
                 'transfer_email' => 'required|email',
                 'firearm_id' => 'required',
-                'accessories_id'=>'nullable'
+                'accessories_id'=>'nullable',
+               
             ]);
 
             if ($validator->fails()) {
@@ -964,8 +965,7 @@ class GunDetailController extends Controller
             $detachAccessory = DetachTransferAccessory::where('firearm_id',$request->firearm_id)->first();
           
 
-            Notification::where('receiver_id', $user_id)
-            ->where('user_id', $firearmStatus->user_id)
+            Notification::where('id',$request->notification_id)
             ->update(['transfer_request' => $request->transfer_status]);
 
 
@@ -1105,6 +1105,14 @@ class GunDetailController extends Controller
                                 $user->firearm_count = $user->firearm_count + 1;            
                             }
                             $user->save();
+
+                            $accessories = FirearmAccessory::where('firearm_id',$firearm->id)->where('user_id',$data->user_id)->get();
+                            foreach($accessories as $accessory){
+                                $accessory->user_id = $transferUser->id;
+                                $accessory->save();
+                            }
+
+                            
                         }
 
                         // create firearm history

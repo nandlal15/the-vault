@@ -962,10 +962,7 @@ class GunDetailController extends Controller
             $firearmStatus = TransferRequest::where('firearm_id',$request->firearm_id)->where('transfer_user_id',$user_id)->first();
 
             $detachAccessory = DetachTransferAccessory::where('firearm_id',$request->firearm_id)->first();
-
-            // Notification::where('receiver_id', $user_id)
-            // ->where('user_id', $firearmStatus->user_id)
-            // ->update(['transfer_request', $request->transfer_status]);
+          
 
             Notification::where('receiver_id', $user_id)
             ->where('user_id', $firearmStatus->user_id)

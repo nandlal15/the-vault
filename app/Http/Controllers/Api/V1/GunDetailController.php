@@ -896,7 +896,7 @@ class GunDetailController extends Controller
 
                 $transfer_request = new TransferRequest();
                 $transfer_request->user_id = $user_id;
-                $transfer_request->firearm_id = $firearm->id;
+                $transfer_request->firearm_id = $request->firearm_id;
                 $transfer_request->transfer_user_id = $transferUser->id;
                 $transfer_request->save();  
                 
@@ -930,7 +930,7 @@ class GunDetailController extends Controller
                     'notification_type'=>$type,
                     'title'=>$title,
                     'message'=>$message,                            
-                    'gun_id'=>$firearm->id
+                    'gun_id'=>$request->firearm_id
                 ];  
 
                 // send notification

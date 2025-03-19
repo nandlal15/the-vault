@@ -12,8 +12,6 @@ use Tymon\JWTAuth\Facades\JWTAuth;
 
 class AccessoryController extends Controller
 {
-
-
     /** accessory attach with firearm function */
     public function accessoryAttachFirearm(Request $request){
         $validator = Validator::make($request->all(),[
@@ -42,7 +40,6 @@ class AccessoryController extends Controller
         ]);
     }
     /** accessory attach with firearm function */
-
 
     /** accessory detach from firearm function */
     public function accessoryDetachFirearm(Request $request){
@@ -187,6 +184,8 @@ class AccessoryController extends Controller
             ]);
         }
     }
+    /**accessory list for selection in add firearm */
+
 
 
 

@@ -360,29 +360,7 @@ class GunDetailController extends Controller
                         $firearm_documents->accessory_path = "public/uploads/accessory_documents/" . $documentName;
                         $firearm_documents->save();
                     }   
-                }
-               
-               
-                // if ($request->hasFile('accessory_document')) {
-                //     // $images = json_decode($request->images);
-                //     foreach ($request->accessory_document as $accessory_document) {
-                //         $accessory_document = new FirearmDocument();
-                //         $accessory_document->accessory_id = $accessory_details->id;  
-                //         $destinationPath = '/uploads/accessory_documents/';
-                //         if (!file_exists(public_path($destinationPath))) {
-                //             mkdir(public_path($destinationPath), 0777, true);
-                //         }
-                //         if (isset($accessory_document)) {
-                //             $image = $accessory_document;
-                //             $imageName = time() . rand(11,99) . '.' . $image->getClientOriginalExtension();                               
-                //             $image->move(public_path('/uploads/firearm_documents/'), $imageName);
-
-                //         }
-                //         $accessory_document->document_path = '/public/uploads/firearm_documents/' . $imageName;
-                //         $accessory_document->save();
-                //         // dd($firearm_image);
-                //     }
-                // }
+                }    
 
 
                 if (!empty($request->image)) {
@@ -870,7 +848,7 @@ class GunDetailController extends Controller
     }
     public function firearmTransferRequest(Request $request)
     {
-        try {
+        // try {
             $validator = Validator::make($request->all(), [
                 'transfer_email' => 'required|email',
                 'firearm_id' => 'required',
@@ -965,14 +943,14 @@ class GunDetailController extends Controller
                 ]);
             }
 
-        } catch (\Exception $e) {
-            return response()->json([
+        // } catch (\Exception $e) {
+        //     return response()->json([
 
-                'status' => false,
-                'message' => $e->getMessage(),
-                'data' => []
-            ]);
-        }
+        //         'status' => false,
+        //         'message' => $e->getMessage(),
+        //         'data' => []
+        //     ]);
+        // }
     }
     /**firearm transfer function end */
 

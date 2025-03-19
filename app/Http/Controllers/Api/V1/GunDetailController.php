@@ -963,7 +963,13 @@ class GunDetailController extends Controller
 
             $detachAccessory = DetachTransferAccessory::where('firearm_id',$request->firearm_id)->first();
 
-            Notification::where('receiver_id', $user_id)->where('user_id', $firearmStatus->user_id)->update(['transfer_request', $request->transfer_status]);
+            // Notification::where('receiver_id', $user_id)
+            // ->where('user_id', $firearmStatus->user_id)
+            // ->update(['transfer_request', $request->transfer_status]);
+
+            Notification::where('receiver_id', $user_id)
+            ->where('user_id', $firearmStatus->user_id)
+            ->update(['transfer_request' => $request->transfer_status]);
 
 
             // dd($firearmStatus);
@@ -1064,9 +1070,6 @@ class GunDetailController extends Controller
                     ->with('firearm_accessories','firearm_accessories.accessories_menufracturers','firearm_images','firearm_accessories.accessories_images')
                     ->where('firearms_detail.id', $data->firearm_id)
                     ->first();
-
-
-
 
                     if($firearm->user_id == $transferUser->id){
                         return response()->json([

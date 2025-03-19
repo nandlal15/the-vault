@@ -1116,7 +1116,7 @@ class GunDetailController extends Controller
                         $firearm_history->save();         
                         $firearm->transferer_name = $user;
 
-                        $message = 'Firearm transfer accepted by' . ' ' . $transferUser->user_name;                        
+                        $message = 'Firearm transfer accepted by' . ' ' . $user->user_name;                        
 
                         $firearm->transferer_name = $user->user_name;
                      
@@ -1127,7 +1127,7 @@ class GunDetailController extends Controller
                             'title' => 'Firearm Transfer',                    
                             'notification_type' => "Firearm Transfer",
                             'description' =>  $message,
-                            'data'=> json_encode($firearm),                            
+                            // 'data'=> json_encode($firearm),                            
                         ]);
                         
                         $transfer = User::where('id', $data->transfer_user_id)->where('status', 1)->where('deleted_at', 0)->pluck('id');
@@ -1137,8 +1137,8 @@ class GunDetailController extends Controller
                         $value =[
                             'user_id'=>$user->id,
                             'receiver_id'=>$transfer,   
-                            'notification_type'=>'firearm transfer',
-                            'title'=>'Firearm Transfer',
+                            'notification_type'=>'firearm_transfer_accept',
+                            'title'=>'Firearm Transfer Accept',
                             'message'=>$message,                            
                             'gun_id'=>$firearm->id
                         ];  

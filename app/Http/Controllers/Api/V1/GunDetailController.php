@@ -1138,10 +1138,10 @@ class GunDetailController extends Controller
                                                  
                         ]);                      
                     
-
+                        $userId =$user->pluck('id');
                         $value =[
                             'user_id'=>$data->transfer_user_id,
-                            'receiver_id'=>$user->pluck('id'),   
+                            'receiver_id'=> $userId,   
                             'notification_type'=>'firearm_transfer_accept',
                             'title'=>'Firearm Transfer Accept',
                             'message'=>$message,                            

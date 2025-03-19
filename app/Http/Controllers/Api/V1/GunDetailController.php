@@ -1135,16 +1135,13 @@ class GunDetailController extends Controller
                             'title' => 'Firearm Transfer Accept',                    
                             'notification_type' => "firearm_transfer_accept",
                             'description' =>  $message,
-                            // 'data'=> json_encode($firearm),                            
-                        ]);
-                        
-                        $transfer = User::where('id', $data->user_id)->where('status', 1)->where('deleted_at', 0)->pluck('id');
-                        
-                        //   dd($transfer);
+                                                 
+                        ]);                      
+                    
 
                         $value =[
                             'user_id'=>$data->transfer_user_id,
-                            'receiver_id'=>$transfer,   
+                            'receiver_id'=>$user->pluck('id'),   
                             'notification_type'=>'firearm_transfer_accept',
                             'title'=>'Firearm Transfer Accept',
                             'message'=>$message,                            

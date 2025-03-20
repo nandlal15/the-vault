@@ -996,9 +996,9 @@ class GunDetailController extends Controller
                                              
                     ]);                      
                 
-                    $userId =$user->pluck('id');
+                    // $userId =$user->pluck('id');
                     
-                    \Log::error('transfer status update Notification for request sender user======== '.$userId);
+                    \Log::error('transfer status update Notification for request sender user======== '.$user);
 
                     $value =[
                         'user_id'=>$user_id,

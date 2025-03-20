@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Controller;
-// use App\Models\Notification;
 use App\Models\User;
 use App\Models\SubscriptionPlan;
 use App\Models\SubscriptionPayment;
@@ -9,11 +8,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Tymon\JWTAuth\Facades\JWTAuth;
-use Config;
+use Illuminate\Support\Facades\Config;
 use Tymon\JWTAuth\Exceptions\JWTException;
 use DB;
 use Carbon\Carbon;
-use App\Models\ProductsPurchaseHistory;
 
 use ReceiptValidator\iTunes\Validator as iTunesValidator;
 use ReceiptValidator\GooglePlay\Validator as PlayValidator;

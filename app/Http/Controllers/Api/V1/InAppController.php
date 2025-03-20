@@ -163,6 +163,7 @@ class InAppController extends Controller
 
                 $user = User::whereId($user_id)->first();
                 $user->is_premium = 1;
+                $user->is_free = 0;
                 $user->subscription_plan_id = $plan->plan_id;
                 $user->firearm_count= $count;
                 $user->save();
@@ -242,28 +243,29 @@ class InAppController extends Controller
             }
             $payment->save();
             $count = '';
-            if($request->plan_id == 'upgradevaultplanapp'){
+            if($request->plan_id == 'upgradevaultplanapp' || $request->plan_id == 'upgradedmonthlyplan'){
                 $count = 25;
             }
-            if($request->plan_id == 'largevaultplanapp'){
+            if($request->plan_id == 'largevaultplanapp' || $request->plan_id == 'largevaultmonthlyplan'){
                 $count = 75;                    
             }
-            if($request->plan_id == 'unlimitedvaultplanapp'){
+            if($request->plan_id == 'unlimitedvaultplanapp' || $request->plan_id == 'unlimitedvaultmonthlyplan'){
                 $count = 100000;                    
             } 
-            if($request->plan_id == 'upgradedmonthlyplan'){
-                $count = 25;
-            }
-            if($request->plan_id == 'largevaultmonthlyplan'){
-                $count = 75;                    
-            }
-            if($request->plan_id == 'unlimitedvaultmonthlyplan'){
-                $count = 100000;                    
-            }           
+            // if($request->plan_id == 'upgradedmonthlyplan'){
+            //     $count = 25;
+            // }
+            // if($request->plan_id == 'largevaultmonthlyplan'){
+            //     $count = 75;                    
+            // }
+            // if($request->plan_id == 'unlimitedvaultmonthlyplan'){
+            //     $count = 100000;                    
+            // }          
 
-            // User::whereId($user_id)->update(['is_premium' => '1', 'subscription_plan_id' => $res['data']['product_id'],'firearm_count'=>$count]);
+            
             $user = User::whereId($user_id)->first();
             $user->is_premium = 1;
+            $user->is_free = 0;
             $user->subscription_plan_id = $plan->plan_id;
             $user->firearm_count=$count;
             $user->save();
@@ -417,6 +419,20 @@ class InAppController extends Controller
         return $plan_status;
     }
     /** check plan receipt status function end*/
+
+      /** check free trail function start*/
+      public function checkFreeTrialExpiry(Request $request)
+      {
+          $current_date = Carbon::now()->subDays(14)->format('Y-m-d H:i:s');    
+          // dd($current_date);    
+          $users = User::where(['is_free' => 1])->where('created_at','<=',$current_date)->get();
+          foreach($users as $user){       
+              $user->is_premium = 0;
+              $user->is_free = 0;
+              $user->save();
+          }       
+      }
+      /** check free trail function end*/
     
    
 

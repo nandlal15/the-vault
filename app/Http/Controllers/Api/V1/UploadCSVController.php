@@ -234,7 +234,7 @@ class UploadCSVController extends Controller
                     } 
                    
                     if($user->firearm_count <= 5 && $user->firearm_count > 0 && $user->is_premium == 0){
-                        // dd('dsdfsd');
+                      
                         $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData,$wrongData ,$newDataInsrt);                  
                     }
                     elseif($user->firearm_count <= 25 && $user->firearm_count > 0 ){                        
@@ -245,7 +245,7 @@ class UploadCSVController extends Controller
 
                         $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData ,$wrongData,$newDataInsrt);
                     }
-                    elseif($user->subscription_plan_id == 'unlimitedvaultplanapp' && $user->is_premium == 1 ){
+                    elseif(($user->subscription_plan_id == 'unlimitedvaultplanapp' || $user->subscription_plan_id == 'unlimitedvaultmonthlyplan')  && $user->is_premium == 1 ){
                        
 
                         $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData,$wrongData,$newDataInsrt);                            
@@ -271,7 +271,7 @@ class UploadCSVController extends Controller
                         }
                         else if(empty($duplicateData) && empty($wrongData) && !empty($emptyData) ){                                
                             $status = false;
-                            $message = 'Requireds field are missing.';
+                            $message = 'Requires field are missing.';
                         }
                         else if(!empty($duplicateData) && !empty($emptyData) && !empty($wrongData)){                                
                             $status = false;
@@ -313,7 +313,7 @@ class UploadCSVController extends Controller
                     if($accessory === null){
                          return response()->json([
                             'status' => false, 
-                            'message' =>  'Releted firearms does not exist.',                    
+                            'message' =>  'Related firearms does not exist.',                    
                         ]);                            
                     }
                     if ($accessory['status'] === false) {
@@ -344,7 +344,7 @@ class UploadCSVController extends Controller
             ]);               
           
         }else{
-            return respnse()->json([
+            return response()->json([
                 'status' => false, 
                 'message' => 'Please add a XLSX file.'
             ]);           
@@ -454,28 +454,11 @@ class UploadCSVController extends Controller
         if ($validate->fails()) {
             return ['status' => false, 'data' => $validate->messages()];
         } else {
-            //  dd($data);
+           
             // Process firearm data and save to database
             $condition = Condition::where('condition_title',$data['condition'])->first();
-            // if(!$condition){
-            //     if($data['condition']!='' && $data['condition'] != null){
-            //      $conditions = new DropdownOption();
-            //      $conditions->parameter_id = (integer)6;
-            //      $conditions->option = $request->condition_title;
-            //      $conditions->save(); 
-                 
-            //      $condition_option = new AccessoriesDropdownOption();
-            //      $condition_option->accessories_parameters_id = (integer)6;
-            //      $condition_option->accessory_opiton = $request->condition_title;
-            //      $condition_option->save(); 
-            //      downloadTemplate();
-            //      downloadAccessoryTemplate();
-            //     }
-            // }
-            $manufacturer = Menufracturer::where('manufacturer_name',$data['manufacturer_name'])->select('id')->first();
-
-            // echo "<pre>====";
-            // print_r($manufacturer->toArray());
+           
+            $manufacturer = Menufracturer::where('manufacturer_name',$data['manufacturer_name'])->select('id')->first();          
 
             
             if(!$manufacturer){
@@ -525,13 +508,12 @@ class UploadCSVController extends Controller
                 if($firearm_upload->save()){
                     $newDataInsrt[] = $key + 1;
                     $user =User::where('status',1)->where('deleted_at',0)->where('id',$user_id)->first();
-                    // print_r($user);
+                 
                     if($user->firearm_count != 0){
                         $user->firearm_count = $user->firearm_count -1;
                     }                   
                     $user->save();
-                    // echo  "<firearmcount less>";
-                    // print_r($user->firearm_count);                       
+                                           
                     return ['status' => true];
                 } 
 
@@ -552,9 +534,7 @@ class UploadCSVController extends Controller
        
         $data['accessory_name']  = strtolower(trim($data['accessory_name']));
         $data['manufacturer_name'] = strtolower(trim($data['manufacturer_name']));
-        $data['serial_number'] = strtolower(trim($data['serial_number']));
-        // $data['accessory_condition'] = strtolower(trim($data['accessory_condition']));
-        // dd($data['accessory_condition']);
+        $data['serial_number'] = strtolower(trim($data['serial_number']));      
         
        
         $validate = Validator::make($data, [

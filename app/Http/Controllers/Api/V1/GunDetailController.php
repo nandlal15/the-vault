@@ -156,7 +156,7 @@ class GunDetailController extends Controller
                         $gun_details = new GunDetail();
                         $gun_details->user_id = $userId;
                     }
-                    elseif($user->firearm_count <= 25 && $user->firearm_count > 0 && $user->subscription_plan_id == 'upgradevaultplanapp' && $user->is_premium == 1){
+                    elseif($user->firearm_count <= 25 && $user->firearm_count > 0 && ($user->subscription_plan_id == 'upgradevaultplanapp' || $user->subscription_plan_id == 'upgradedmonthlyplan') && $user->is_premium == 1){
                         // firearm create reduce in user table 
                         $user->firearm_count = $user->firearm_count - 1;
                         $user->save();
@@ -166,7 +166,7 @@ class GunDetailController extends Controller
                         $gun_details->user_id = $userId;
 
                     }
-                    elseif($user->firearm_count <= 75 && $user->firearm_count > 0 &&    $user->subscription_plan_id == 'largevaultplanapp' && $user->is_premium == 1) {
+                    elseif($user->firearm_count <= 75 && $user->firearm_count > 0 &&    ($user->subscription_plan_id == 'largevaultplanapp' || $user->subscription_plan_id == 'largevaultmonthlyplan') && $user->is_premium == 1) {
                         // firearm create reduce in user table 
                         $user->firearm_count = $user->firearm_count - 1;
                         $user->save();
@@ -175,7 +175,7 @@ class GunDetailController extends Controller
                         $gun_details = new GunDetail();
                         $gun_details->user_id = $userId;
                     }
-                    elseif($user->subscription_plan_id == 'unlimitedvaultplanapp' && $user->is_premium == 1 ){
+                    elseif(($user->subscription_plan_id == 'unlimitedvaultplanapp' || $user->subscription_plan_id == 'unlimitedvaultmonthlyplan') && $user->is_premium == 1 ){
 
                         //create firearm
                         $gun_details = new GunDetail();

@@ -44,7 +44,8 @@ Route::get('/', function () {
     
 
 Route::any('/subscription-status-cron', [CronController::class, 'subscriptionStatusCron']);
-//Auth::routes();
+Route::any('/free-subscription-status-cron', [CronController::class, 'subscriptionStatusCron']);
+
 Route::get('page/{slug}', [CustomPageViewController::class,'showPages'])->name('show-custom-page');
 
 /*****************************Support Page Management****************************/

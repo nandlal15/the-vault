@@ -982,7 +982,7 @@ class GunDetailController extends Controller
                     $transferData = $this->transferFirearm( $firearmStatus);
                     
                     $accepterName = User::where('id',$user_id)->first();
-                    $user = User::where('id',$transferData->user_id)->pluck('id');
+                    $user = User::where('id',$firearmStatus->user_id)->pluck('id');
                     $message = 'Firearm transfer accepted by' . ' ' . $accepterName->user_name;                        
                    
                  

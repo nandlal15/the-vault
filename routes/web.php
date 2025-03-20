@@ -44,7 +44,7 @@ Route::get('/', function () {
     
 
 Route::any('/subscription-status-cron', [CronController::class, 'subscriptionStatusCron']);
-Route::any('/free-subscription-status-cron', [CronController::class, 'subscriptionStatusCron']);
+Route::any('/free-subscription-status-cron', [CronController::class, 'checkFreeTrialExpiry']);
 
 Route::get('page/{slug}', [CustomPageViewController::class,'showPages'])->name('show-custom-page');
 
@@ -153,13 +153,13 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
     Route::any('/condition/delete/{id}', [ConditionController::class, 'destroy']); 
 
 
-    /*************************Subscription Mangement****************************/
+    /*************************Subscription Management****************************/
     Route::any('subscription-plan',[SubscriptionController::class,'index'])->name('subscription.plan'); 
     Route::any('subscription/edit/{id?}',[SubscriptionController::class,'editSubscriptionPlan'])->name('admin.edit'); 
     Route::any('subscription-update',[SubscriptionController::class,'updateSubscriptionPlan'])->name('update-subscription');
     Route::any('/subscription/status', [SubscriptionController::class, 'status'])->name('admin.subscription.status');
 
-    /**************************Delete Request Mangement**************************/
+    /**************************Delete Request Management**************************/
     Route::any('/delete-request-list', [UserController::class, 'deleteRequestslist'])->name('deleteRequests');
     Route::any('/delete-user-account', [UserController::class, 'deleteUserAccount'])->name('deleteUserAccount');
 

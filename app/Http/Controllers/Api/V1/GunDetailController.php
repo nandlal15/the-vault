@@ -981,8 +981,38 @@ class GunDetailController extends Controller
                     }              
                     $transferData = $this->transferFirearm( $firearmStatus);
                     
-    
+                    $accepterName = User::where('id',$user_id)->first();
+                    $user = User::where('id',$transferData->user_id)->first();
+                    $message = 'Firearm transfer accepted by' . ' ' . $accepterName->user_name;                        
+                   
+                 
+                  // notification content store  
+                    Notification::create([                    
+                        'user_id'=>$user_id,
+                        'receiver_id' => $transferData->user_id,
+                        'title' => 'Firearm Transfer Accept',                    
+                        'notification_type' => "firearm_transfer_accept",
+                        'description' =>  $message,
+                                             
+                    ]);                      
+                
+                    $userId =$user->pluck('id');
+                    
+                    \Log::error('transfer status update Notification for request sender user======== '.$userId);
+
+                    $value =[
+                        'user_id'=>$user_id,
+                        'receiver_id'=> $userId,   
+                        'notification_type'=>'firearm_transfer_accept',
+                        'title'=>'Firearm Transfer Accept',
+                        'message'=>$message,                            
+                        'gun_id'=>$$request->firearm_id
+                    ];  
+
+                   // send notification
+                    sendPushNotification($value);
                     // dd($transferData['data']);
+                   
                     $firearmStatus->transferData = $transferData;
                     return response()->json([
                         'status'=>true,
@@ -1128,43 +1158,14 @@ class GunDetailController extends Controller
                         $firearm_history->firearm_id = $data->firearm_id ? $data->firearm_id : 0;
                         $firearm_history->transfer_date = Carbon::now('UTC')->format('Y-m-d');
                         $firearm_history->save();         
-                        $firearm->transferer_name = $user;
-
-                        $message = 'Firearm transfer accepted by' . ' ' . $user->user_name;                        
-
+                        $firearm->transferer_name = $user;                      
                         $firearm->transferer_name = $user->user_name;
-                     
-                      // notification content store  
-                        Notification::create([                    
-                            'user_id'=>$data->transfer_user_id,
-                            'receiver_id' => $data->user_id,
-                            'title' => 'Firearm Transfer Accept',                    
-                            'notification_type' => "firearm_transfer_accept",
-                            'description' =>  $message,
-                                                 
-                        ]);                      
-                    
-                        $userId =$user->pluck('id');
-                        \Log::info('transfer status update Notification for request sender user======== '.$userId);
-                        $value =[
-                            'user_id'=>$data->transfer_user_id,
-                            'receiver_id'=> $userId,   
-                            'notification_type'=>'firearm_transfer_accept',
-                            'title'=>'Firearm Transfer Accept',
-                            'message'=>$message,                            
-                            'gun_id'=>$firearm->id
-                        ];  
-
-                       // send notification
-                        sendPushNotification($value);
-
                         $firearm_history->firearm = $firearm;
 
                         return $firearm_history;                       
 
                     }
-                    else{
-                    
+                    else{                  
 
                         return response()->json([
 

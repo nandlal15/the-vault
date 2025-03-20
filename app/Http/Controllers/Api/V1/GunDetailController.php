@@ -1043,8 +1043,12 @@ class GunDetailController extends Controller
     public function transferFirearm($data)
     {
         try {             
+            \Log::info('transfer status update Notification for request data======== '.$data);
             
             $transferUser = User::where('id', $data->transfer_user_id)->where('status', 1)->where('deleted_at', 0)->first();
+
+            \Log::info('transferred  user======== '.$transferUser);
+
             
             if (!$transferUser && $transferUser == null && $transferUser == '') {
                 return response()->json([
@@ -1084,6 +1088,7 @@ class GunDetailController extends Controller
                     }
 
                     $user = User::where('id',$data->user_id)->where('status',1)->where('deleted_at',0)->first();
+                    \Log::info('transfer  user======== '.$user);
 
                     // dd($user);
 

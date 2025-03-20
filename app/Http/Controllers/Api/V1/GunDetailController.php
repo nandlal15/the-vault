@@ -989,7 +989,7 @@ class GunDetailController extends Controller
                   // notification content store  
                     Notification::create([                    
                         'user_id'=>$user_id,
-                        'receiver_id' => $transferData->user_id,
+                        'receiver_id' => $user,
                         'title' => 'Firearm Transfer Accept',                    
                         'notification_type' => "firearm_transfer_accept",
                         'description' =>  $message,
@@ -1002,11 +1002,11 @@ class GunDetailController extends Controller
 
                     $value =[
                         'user_id'=>$user_id,
-                        'receiver_id'=> $userId,   
+                        'receiver_id'=> $user,   
                         'notification_type'=>'firearm_transfer_accept',
                         'title'=>'Firearm Transfer Accept',
                         'message'=>$message,                            
-                        'gun_id'=>$$request->firearm_id
+                        'gun_id'=>$request->firearm_id
                     ];  
 
                    // send notification

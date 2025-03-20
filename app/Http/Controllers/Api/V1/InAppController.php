@@ -469,6 +469,20 @@ class InAppController extends Controller
             $user->save();
         }       
     }
+
+    /** receipt check function start*/
+    public function check_receipt($receipt)
+    {
+        return SubscriptionPayment::where(['receipt' => $receipt])->count();
+    }
+    /** receipt check function end*/
+
+    //check_transaction_id if used already
+    public function check_transaction_id($transaction_id)
+    {
+        return SubscriptionPayment::where(['transaction_id' => $transaction_id])->count();
+    }
+    /** check_transaction_id if used already end */
     
 }
 

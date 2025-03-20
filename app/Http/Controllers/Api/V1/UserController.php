@@ -1066,15 +1066,13 @@ class UserController extends Controller
             foreach($notifications as $notification){
                 
                 if($notification->transfer_type == "pending"){
-                    $firearmStatus = TransferRequest::where('firearm_id',$notification->data->id)->where('transfer_user_id',$user_id)->first();
-                    if($firearmStatus){
-                        $firearmStatus->delete();
-                    }
+                    $firearmStatus = TransferRequest::where('firearm_id',$notification->data->id)->where('transfer_user_id',$user_id)->first();                   
                     
                     $detachAccessory = DetachTransferAccessory::where('firearm_id',$notification->data->id)->first();
                     if($detachAccessory){
                         $detachAccessory->delete();
                     }
+                    $notification->delete();
 
                 }
             }

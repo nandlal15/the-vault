@@ -394,7 +394,7 @@ class InAppController extends Controller
 
                 }
             } elseif ($platform == 'ANDROID') {
-                $pathToServiceAccountJsonFile = public_path() . '/app_android.json';
+                $pathToServiceAccountJsonFile = public_path() . '/inapp_android.json';
 
                 $googleClient = new \Google_Client();
                 $googleClient->setScopes([\Google_Service_AndroidPublisher::ANDROIDPUBLISHER]);

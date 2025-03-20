@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Validator;
 use Tymon\JWTAuth\Facades\JWTAuth;
 use Illuminate\Support\Facades\Config;
 use Tymon\JWTAuth\Exceptions\JWTException;
-use DB;
+use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
 use ReceiptValidator\iTunes\Validator as iTunesValidator;

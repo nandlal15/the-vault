@@ -848,7 +848,7 @@ class GunDetailController extends Controller
     }
     public function firearmTransferRequest(Request $request)
     {
-        // try {
+        try {
             $validator = Validator::make($request->all(), [
                 'transfer_email' => 'required|email',
                 'firearm_id' => 'required',
@@ -944,14 +944,15 @@ class GunDetailController extends Controller
                 ]);
             }
 
-        // } catch (\Exception $e) {
-        //     return response()->json([
+        } catch (\Exception $e) {
+            \Log::info('transfer -request====> '. $e->getMessage());
+            // return response()->json([
 
-        //         'status' => false,
-        //         'message' => $e->getMessage(),
-        //         'data' => []
-        //     ]);
-        // }
+            //     'status' => false,
+            //     'message' => $e->getMessage(),
+            //     'data' => []
+            // ]);
+        }
     }
     /**firearm transfer function end */
 
@@ -998,7 +999,7 @@ class GunDetailController extends Controller
             }
 
         }catch(\Exception $e){
-            \Log::error('Firearm transfer request status update api errors :-' .  $e->getMessage());
+            \Log::error('Firearm transfer request status update api errors :- ' .  $e->getMessage());
             return response()->json([
                 'status'=>false,
                 'message'=>'',
@@ -1139,6 +1140,7 @@ class GunDetailController extends Controller
                         ]);                      
                     
                         $userId =$user->pluck('id');
+                        \Log::info('transfer status update Notification for request sender user======== '.$userId);
                         $value =[
                             'user_id'=>$data->transfer_user_id,
                             'receiver_id'=> $userId,   
@@ -1157,6 +1159,8 @@ class GunDetailController extends Controller
 
                     }
                     else{
+                    
+
                         return response()->json([
 
                             'status' => false,
@@ -1168,6 +1172,7 @@ class GunDetailController extends Controller
 
             }
         } catch (\Exception $e) {
+            \Log::info('transfer -request-status update-transfer data====> '. $e->getMessage());
             return response()->json([
 
                 'status' => false,

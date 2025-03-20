@@ -1075,9 +1075,6 @@ class GunDetailController extends Controller
         try {         
             
             $transferUser = User::where('id', $data->transfer_user_id)->where('status', 1)->where('deleted_at', 0)->first();
-
-            \Log::info('transferred  user======== '.$transferUser);
-
             
             if (!$transferUser && $transferUser == null && $transferUser == '') {
                 return response()->json([

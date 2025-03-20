@@ -982,7 +982,7 @@ class GunDetailController extends Controller
                     $transferData = $this->transferFirearm( $firearmStatus);
                     
                     $accepterName = User::where('id',$user_id)->first();
-                    $user = User::where('id',$transferData->user_id)->first();
+                    $user = User::where('id',$transferData->user_id)->pluck('id');
                     $message = 'Firearm transfer accepted by' . ' ' . $accepterName->user_name;                        
                    
                  
@@ -1072,8 +1072,7 @@ class GunDetailController extends Controller
 
     public function transferFirearm($data)
     {
-        try {             
-            \Log::info('transfer status update Notification for request data======== '.$data);
+        try {         
             
             $transferUser = User::where('id', $data->transfer_user_id)->where('status', 1)->where('deleted_at', 0)->first();
 
@@ -1117,10 +1116,7 @@ class GunDetailController extends Controller
                         ]);
                     }
 
-                    $user = User::where('id',$data->user_id)->where('status',1)->where('deleted_at',0)->first();
-                    \Log::info('transfer  user======== '.$user);
-
-                    // dd($user);
+                    $user = User::where('id',$data->user_id)->where('status',1)->where('deleted_at',0)->first();       
 
 
                     if ($firearm) {

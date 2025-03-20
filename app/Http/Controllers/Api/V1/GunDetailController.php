@@ -964,6 +964,7 @@ class GunDetailController extends Controller
             $firearmStatus = TransferRequest::where('firearm_id',$request->firearm_id)->where('transfer_user_id',$user_id)->first();
 
             $detachAccessory = DetachTransferAccessory::where('firearm_id',$request->firearm_id)->first();
+           
           
 
             Notification::where('id',$request->notification_id)
@@ -996,10 +997,6 @@ class GunDetailController extends Controller
                                              
                     ]);                      
                 
-                    // $userId =$user->pluck('id');
-                    
-                    \Log::error('transfer status update Notification for request sender user======== '.$user);
-
                     $value =[
                         'user_id'=>$user_id,
                         'receiver_id'=> $user,   
@@ -1020,6 +1017,10 @@ class GunDetailController extends Controller
                         'data'=>$firearmStatus
                     ]);
                 }else{
+                    if( $detachAccessory){
+                        $detachAccessory->delete();
+                    }
+
                     return response()->json([
                         'status'=>true,
                         'message'=>'Firearm rejected successful.',

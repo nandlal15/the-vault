@@ -8,14 +8,14 @@ use App\Models\GunDetail;
 use App\Models\Notifications;
 use Illuminate\Http\Request;
 use App\Models\UserDevice;
-use App\Models\SubscriptionPlan;
+use App\Models\TransferRequest;
 use App\Models\UserOtp;
 use App\Models\UserBlock;
 use App\Models\Post;
 use App\Lib\Uploader;
 use App\Models\User;
 use App\Models\Notification;
-use App\Models\ApiLog;
+use App\Models\DetachTransferAccessory;
 use App\Lib\Email;
 use Illuminate\Support\Facades\Mail;
 use Tymon\JWTAuth\Facades\JWTAuth;
@@ -1065,6 +1065,18 @@ class UserController extends Controller
             $notifications = Notification::where('receiver_id',$user_id)->get();
             foreach($notifications as $notification){
                 
+                if($notification->transfer_type == "pending"){
+                    $firearmStatus = TransferRequest::where('firearm_id',$notification->data->id)->where('transfer_user_id',$user_id)->first();
+                    if($firearmStatus){
+                        $firearmStatus->delete();
+                    }
+                    
+                    $detachAccessory = DetachTransferAccessory::where('firearm_id',$notification->data->id)->first();
+                    if($detachAccessory){
+                        $detachAccessory->delete();
+                    }
+
+                }
             }
 
             return response()->json([

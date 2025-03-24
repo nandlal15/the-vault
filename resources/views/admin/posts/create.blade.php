@@ -77,7 +77,7 @@
                         </div>
                         <div class="form-group" style="margin-bottom:5px" id="url">
                             <label for="post_url">Url</label>
-                            <input type="text" class="form-control mt" id="post_url" placeholder="http://www.google.com"
+                            <input type="text" class="form-control mt" id="post_url" placeholder="http://www.example.com"
                                 name="post_url[]">
                             <div style="margin-top: 15px" class="form-group">
                                 <span id="post_url_error" class="text-danger" role="alert"> </span>
@@ -132,6 +132,10 @@ $('#new_url').on("click", function (e) {
 });
 $(document).on("click", "#submit-form", function(e) {
     e.preventDefault();
+    // Disable the submit button
+    $(this).prop('disabled', true);
+    $(this).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Submitting...');
+    
     var formdata = new FormData($('#client_add ')[0]);
     $.ajax({
         type: 'POST',
@@ -141,7 +145,9 @@ $(document).on("click", "#submit-form", function(e) {
         contentType: false,
         processData: false,
         success: function(response) {
-            //console.log(response);
+            // Re-enable the submit button
+            $('#submit-form').prop('disabled', false);
+            $('#submit-form').html('Submit');
 
             if (response.status == true) {
                 swal({
@@ -151,15 +157,9 @@ $(document).on("click", "#submit-form", function(e) {
                 }).then(function() {
                     window.location.href = "{{ url('admin/posts-list') }}";
                 });
-
-                //$('#machine_add ')[0].reset();
-                // $('.pip').remove();
-
             } else {
-            console.log('response>>>>>>',response);
                 $('.alert-danger').html('');
                 for (var key in response.error) {                
-                    
                     console.log('value: ' + response.error[key]);
                     $("#" + key + "_error").html(response.error[key]);
                     if (key.startsWith('post_url')) {
@@ -171,6 +171,11 @@ $(document).on("click", "#submit-form", function(e) {
                     }
                 }
             }
+        },
+        error: function() {
+            // Re-enable the submit button in case of error
+            $('#submit-form').prop('disabled', false);
+            $('#submit-form').html('Submit');
         }
     });
 });

@@ -10,9 +10,9 @@ use App\Models\Notification;
 use App\Models\User;
 use App\Models\Report;
 use App\Lib\Uploader;
-use DataTables;
-use Validator;
-use DB;
+use Yajra\DataTables\Facades\DataTables;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
 
 class PostController extends Controller
 {
@@ -150,9 +150,9 @@ class PostController extends Controller
                 }
                 // $admin_post->url = $url ?? null;
                 $admin_post->save();
-                //    dd($request->post_image);
+               
                 if (isset($request->post_image)) {
-                    // dd($request->post_image);
+                    
 
                     foreach ($request->post_image as $images) {
                         $post_images = new PostImage();
@@ -170,7 +170,7 @@ class PostController extends Controller
 
                 $admin_posts = Post::where('id',$admin_post->id)->with('post_images')->first();
                 
-                // dd($admin_posts);
+              
                 // $admin_post['$post_images'] = PostImage::latest()->get();
 
                 $message = $request->post_type == "news" || $request->post_type == "News" ? "News post created." : "Rebate post created.";
@@ -358,12 +358,19 @@ class PostController extends Controller
            
             if ($request->ajax()) {
                
-                $data = Report::select('posts.*', 'reports.user_id as reporter_user', 'reports.post_id as report_post', 'reports.description as report_description','users.id','users.user_name')
-                ->selectRaw('(SELECT COUNT(*) FROM reports AS subquery WHERE subquery.post_id = reports.post_id) as report_count')
+                $data = Report::select(
+                    'posts.*',
+                    DB::raw('MAX(reports.user_id) as reporter_user'),
+                    'reports.post_id as report_post',
+                    DB::raw('MAX(reports.description) as report_description'),
+                    DB::raw('MAX(users.id) as user_id'),
+                    DB::raw('MAX(users.user_name) as user_name'),
+                    DB::raw('COUNT(*) as report_count')
+                )
                 ->join('posts', 'posts.id', '=', 'reports.post_id')                
                 ->join('users', 'users.id', '=', 'reports.user_id')                
                 ->where('reports.post_id', '!=', 0)
-                ->groupBy('reports.post_id')
+                ->groupBy('reports.post_id', 'posts.id', 'posts.post_title', 'posts.post_type', 'posts.post_description', 'posts.url', 'posts.user_id', 'posts.user_type', 'posts.status', 'posts.created_at', 'posts.updated_at')
                 ->get();     
                
                 $table = DataTables::of($data)

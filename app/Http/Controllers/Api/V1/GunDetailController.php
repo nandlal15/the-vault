@@ -886,7 +886,7 @@ class GunDetailController extends Controller
                 ->where('firearms_detail.id', $request->firearm_id)
                 ->first();
 
-                $firearmRequest = TransferRequest::where('firearm_id',$request->firearm_id)->where('user_id',$user_id)->first();
+                $firearmRequest = TransferRequest::where('firearm_id',$request->firearm_id)->where('user_id',$user_id)->where('transfer_status',"pending")->first();
                 if($firearmRequest){
                     return response()->json([
                         'status' => false,

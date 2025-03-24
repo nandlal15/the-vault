@@ -107,7 +107,7 @@ class PostController extends Controller
                 'post_desc.required'=>'Please enter your post description.',
                 'post_url.required' => 'Please enter a valid URL',
                 'post_url.0.required' => 'Please enter a valid URL',
-                'post_url.0.url' => 'asbac',
+                'post_url.0.url' => 'Please enter a valid URL',
                 'post_image.required' => 'Must select an image.',
                 'post_image.*.mimes' => 'Supported image formats are jpeg, png, jpg, and gif.',
                

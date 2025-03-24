@@ -47,7 +47,7 @@
                                 foreach($posts as $post){
                                     ?>
                                     
-                                    <input type="text" class="form-control mb-2" id="post_url" placeholder="http://www.google.com"
+                                    <input type="text" class="form-control mb-2" id="post_url" placeholder="http://www.example.com"
                                         name="post_url[]" value="{{$post}}"> 
 
                                         <div style="margin-top: 15px" class="form-group">

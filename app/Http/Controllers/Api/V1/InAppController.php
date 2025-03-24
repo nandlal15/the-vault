@@ -461,7 +461,7 @@ class InAppController extends Controller
     // 5. check free trail
     public function checkFreeTrialExpiry(Request $request)
     {
-        $current_date = Carbon::now()->subDays(14)->format('Y-m-d H:i:s');    
+        $current_date = Carbon::now()->subDays(7)->format('Y-m-d H:i:s');    
         $users = User::where(['is_free' => 1])->where('created_at','<=',$current_date)->get();
         foreach($users as $user){       
             $user->is_premium = 0;

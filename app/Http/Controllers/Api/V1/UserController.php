@@ -1072,9 +1072,9 @@ class UserController extends Controller
                     if($detachAccessory){
                         $detachAccessory->delete();
                     }
-                    $notification->delete();
-
+                    
                 }
+                $notification->delete();
             }
 
             return response()->json([

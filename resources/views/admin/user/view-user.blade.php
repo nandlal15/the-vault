@@ -19,7 +19,7 @@
                                     @endif
                                     <tr>
                                         <th>Name</th>
-                                        <td>{{ $user->user_name }}</td>
+                                        <td>{{ $user->user_name??"" }}</td>
                                     </tr>
 
                                     <tr>
@@ -47,12 +47,12 @@
                                         <td>{{ \Carbon\Carbon::parse($user->created_at)->format('m/d/Y') }}</td>
                                     </tr>
 
-                                    @if ($user->profile_idcard)
+                                    <!-- @if ($user->profile_idcard)
                                         <tr>
                                             <th>Document Id </th>
                                             <td><img class="sm-img" src="{{ url($user->profile_idcard) }}"></td>
                                         </tr>
-                                    @endif
+                                    @endif -->
     
                                 </tbody>
                             </table>

@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Validator;
 use App\Models\ApiLog;
 use App\Models\DetachTransferAccessory;
 use App\Models\Notification;
+use Illuminate\Support\Facades\DB;
 
 use Urvin\Export\Facades\Export;
 use Maatwebsite\Excel\Facades\Excel;
@@ -572,7 +573,8 @@ class GunDetailController extends Controller
             }
             $user_id = JWTAuth::parseToken()->authenticate()->id;
 
-            $view_gun = GunDetail::where('firearms_detail.id', $request->firearm_id)->where('firearms_detail.deleted_at', 0)
+            $view_gun = GunDetail::where('firearms_detail.id', $request->firearm_id)
+            ->where('firearms_detail.deleted_at', 0)
             ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
             ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
             ->select(
@@ -580,8 +582,18 @@ class GunDetailController extends Controller
                 'firearm_menufracturers.manufacturer_name',
                 'firearms_detail.*',
             )
-            ->with('firearm_images', 'firearm_accessories', 'firearm_accessories.accessories_menufracturers')->first();
-
+            ->with(['firearm_images', 
+                'firearm_accessories' => function($query) use ($request) {
+                    $query->whereNotExists(function($subquery) use ($request) {
+                        $subquery->select(DB::raw(1))
+                            ->from('detach_transfer_accessories')
+                            ->whereColumn('detach_transfer_accessories.accessories_id', 'firearm_accessories.id')
+                            ->where('detach_transfer_accessories.firearm_id', $request->firearm_id);
+                    });
+                }, 
+                'firearm_accessories.accessories_menufracturers'
+            ])
+            ->first();
 
             if ($view_gun) {
                 return response()->json([
@@ -596,7 +608,6 @@ class GunDetailController extends Controller
                     'data' => []
                 ]);
             }
-
 
         } catch (\Exception $e) {
             return response()->json([

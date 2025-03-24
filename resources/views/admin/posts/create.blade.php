@@ -113,7 +113,7 @@ let count = 2;
 $('#new_url').on("click", function (e) {
     e.preventDefault();
     if(count > 5){
-        alert("Only 5 textboxes allow");
+        alert("Only 5 text boxes allow");
         return false;
     }else{
         console.log(count);
@@ -122,7 +122,7 @@ $('#new_url').on("click", function (e) {
             .attr("type", "text")
             .attr('name','post_url[]')                  
             .attr("class", "form-control")
-            .attr("placeholder", "http://www.google.com")
+            .attr("placeholder", "http://www.example.com")
             .attr("style", "margin-top:10px;")          
             $('#url').append(input);
             count++;

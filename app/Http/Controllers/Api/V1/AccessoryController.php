@@ -166,8 +166,8 @@ class AccessoryController extends Controller
                         ->orWhere('name', 'like', '%' . $searchTerm . '%');                          
                 });
             }            
-                
-            $accessory =$query->orderBy('firearm_accessories.id', 'desc')
+               
+            $accessory =$query->select('firearm_accessories.id','firearm_accessories.accessory_condition','firearm_accessories.name')->with('accessories_menufracturers','accessories_images')->orderBy('firearm_accessories.id', 'desc')
             ->paginate(10);
            
             return response()->json([

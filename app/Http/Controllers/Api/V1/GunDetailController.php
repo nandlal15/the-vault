@@ -222,7 +222,8 @@ class GunDetailController extends Controller
                     }
                     // Handle firearm documents
                     if ($request->hasFile('firearm_document')) {
-                        foreach ($request->file('firearm_document') as $document) {
+                        foreach ($request->firearm_document as $document) {
+                            \Log::info('create firearm document path=====', [$document]);
                             $firearm_documents = new FirearmDocument();
                             $firearm_documents->firearm_id = $gun_details->id;
 

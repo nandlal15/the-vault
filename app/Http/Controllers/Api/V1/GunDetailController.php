@@ -1466,10 +1466,10 @@ class GunDetailController extends Controller
                                 if (!file_exists(public_path($destinationPath))) {
                                     mkdir(public_path($destinationPath), 0777, true);
                                 }
-                                if (!file_exists($firearms_document->document_path)) {
-                                //unlink existing file
-                                unlink($firearms_document->document_path);                         
-                                }
+                                // if (!file_exists($firearms_document->document_path)) {
+                                // //unlink existing file
+                                // unlink($firearms_document->document_path);                         
+                                // }
                                 if (isset($firearm_document)) {
                                     $image = $firearm_document;
                                     $imageName = time() . rand(11,99) . '.' . $image->getClientOriginalExtension();                               

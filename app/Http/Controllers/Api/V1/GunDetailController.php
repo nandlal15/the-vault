@@ -1407,11 +1407,8 @@ class GunDetailController extends Controller
 
             if ($validator->fails()) {
                 return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
-            } else {
-
-                 
+            } else {                 
                 $gun_details =GunDetail::where('firearms_detail.user_id', $userId)->where('firearms_detail.id', $request->firearm_id)->first();
-
 
                 if ($gun_details) {
                     $gun_details->firearm_name = $request->firearm_name;
@@ -1448,10 +1445,22 @@ class GunDetailController extends Controller
                         }
                     }
 
-                    if ($request->hasFile('firearm_document') && $request->firearm_document_id) {
+                    if ($request->hasFile('firearm_document_id')) {
                         foreach($request->firearm_document_id as $firearm_document){
                             $firearms_document = FirearmDocument::where('id',$firearm_document)->where('firearm_id',$request->firearm_id)->first();
+                            if ($firearms_document) {
+                                $firearms_document->delete();
+                            }
+                        }
+                    }
+
+                    if ($request->hasFile('firearm_document')) {
+
+                        foreach($request->firearm_document_id as $firearm_document){
+                          
                             foreach ($request->firearm_document as $firearm_document) {                       
+                                $firearms_document = new FirearmDocument();
+                                $firearms_document->firearm_id = $request->firearm_id;                               
                                 $destinationPath = '/uploads/firearm_documents/';
                                 if (!file_exists(public_path($destinationPath))) {
                                     mkdir(public_path($destinationPath), 0777, true);

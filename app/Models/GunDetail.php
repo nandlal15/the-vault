@@ -29,6 +29,6 @@ class GunDetail extends Model
     }
 
     public function firearm_document(){
-        return $this->hasMany("App\Models\FirearmDocument",'firearm_id','firearms_detail.id');
+        return $this->hasMany("App\Models\FirearmDocument",'firearm_id','id');
     }
 }

@@ -1617,7 +1617,7 @@ class GunDetailController extends Controller
                             $image->move(public_path('/uploads/accessory_documents/'), $imageName);    
                     
                             // Assign the path correctly
-                            $accessories_document->document_path = '/public/uploads/accessory_documents/' . $imageName;
+                            $accessories_document->accessory_path = '/public/uploads/accessory_documents/' . $imageName;
                             $accessories_document->save();
                         }
                     }

@@ -1491,7 +1491,9 @@ class GunDetailController extends Controller
                         'firearm_menufracturers.manufacturer_name',
                         'firearms_detail.*',
                     )
-                    ->with('firearm_images')->first();                   
+                    ->with('firearm_images')->first();
+                    
+                    $gun_details->load('firearm_document');
           
                     return response()->json([
                         'status' => true,

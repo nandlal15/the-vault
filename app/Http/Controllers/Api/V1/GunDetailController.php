@@ -1457,7 +1457,7 @@ class GunDetailController extends Controller
 
                     if ($request->hasFile('firearm_document')) {
 
-                        foreach($request->firearm_document_id as $firearm_document){
+                        // foreach($request->firearm_document_id as $firearm_document){
                           
                             foreach ($request->firearm_document as $firearm_document) {                       
                                 $firearms_document = new FirearmDocument();
@@ -1480,7 +1480,7 @@ class GunDetailController extends Controller
                                 $firearm_document->save();
                                 // dd($firearm_image);
                             }
-                        }
+                        // }
                     }
                 
                     $gun_details = GunDetail::where('firearms_detail.user_id', $userId)
@@ -1528,7 +1528,7 @@ class GunDetailController extends Controller
                 'cost' => 'nullable',
                 'images' => 'nullable',
                 'accessory_id' => 'required',
-                'accessory_document_id' => 'nullable',
+                'accessory_document_id' => 'nullable|array',
                 'accessory_document' => 'nullable',
                
             ]);

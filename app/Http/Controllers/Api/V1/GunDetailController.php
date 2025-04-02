@@ -1446,7 +1446,7 @@ class GunDetailController extends Controller
                         }
                     }
 
-                    if ($request->hasFile('firearm_document_id')) {
+                    if ($request->has('firearm_document_id')) {
                         foreach($request->firearm_document_id as $firearm_document){
                             $firearms_document = FirearmDocument::where('id',$firearm_document)->where('firearm_id',$request->firearm_id)->first();
                             if ($firearms_document) {

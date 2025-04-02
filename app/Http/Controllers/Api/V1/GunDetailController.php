@@ -359,7 +359,7 @@ class GunDetailController extends Controller
                         $documentName = time() . rand(11, 99) . '.' . $document->getClientOriginalExtension();
                         $document->move($destinationPath, $documentName);
 
-                        $firearm_documents->accessory_path = "public/uploads/accessory_documents/" . $documentName;
+                        $firearm_documents->accessory_path = "/public/uploads/accessory_documents/" . $documentName;
                         $firearm_documents->save();
                     }   
                 }    
@@ -1572,10 +1572,19 @@ class GunDetailController extends Controller
                         }
 
                     }
-                    if ($request->hasFile('accessory_document_id') && $request->hasFile('accessory_document')) {
-
+                    if($request->hasFile('accessory_document_id') ){
                         foreach($request->accessory_document_id as $accessories_document){
                             $accessory_document = AccessoryDocument::where('id',$accessories_document)->where('accessory_id',$request->accessory_id)->first();
+                            if ($accessory_document) {
+                                $accessory_document->delete();
+                            }
+                        }
+                    }
+                    if ($request->hasFile('accessory_document')) {
+
+                        foreach($request->accessory_document_id as $accessories_document){
+                            $accessory_document = new AccessoryDocument();
+                            $accessory_document->accessory_id = $request->accessory_id;
                             foreach ($request->accessory_document as $firearm_document) {                       
                                 $destinationPath = '/uploads/accessory_documents/';
                                 if (!file_exists(public_path($destinationPath))) {

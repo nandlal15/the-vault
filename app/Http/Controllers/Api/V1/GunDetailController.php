@@ -235,7 +235,7 @@ class GunDetailController extends Controller
                             $documentName = time() . rand(11, 99) . '.' . $document->getClientOriginalExtension();
                             $document->move($destinationPath, $documentName);
 
-                            $firearm_documents->document_path = '/uploads/firearm_documents/' . $documentName;
+                            $firearm_documents->document_path = '/public/uploads/firearm_documents/' . $documentName;
                             $firearm_documents->save();
                         }
                     }

@@ -26,12 +26,13 @@ class AccessoryController extends Controller
                 'data'=>(object)[]
             ]);
         }
-        Log::info('accessory attach firearm request', $request->all());
+
+        Log::error('accessory attach firearm request', $request->all());
         $user_id = JWTAuth::parseToken()->authenticate()->id;
         $firearm_accessory = FirearmAccessory::where('user_id',$user_id)->where('id',$request->accessory_id)->first();
         $firearm_accessory->firearm_id = $request->firearm_id;
         $firearm_accessory->save();       
-        Log::info('accessory attach firearm response', $firearm_accessory);
+        Log::error('accessory attach firearm response', $firearm_accessory);
         $firearm = GunDetail::where('id',$request->firearm_id)->with('firearm_accessories')->where('user_id',$user_id)->first();
         return response()->json([
             'status'=>true,

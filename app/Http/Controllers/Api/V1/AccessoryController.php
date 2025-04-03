@@ -26,7 +26,6 @@ class AccessoryController extends Controller
                 'data'=>(object)[]
             ]);
         }
-
         
         $user_id = JWTAuth::parseToken()->authenticate()->id;
         $firearm_accessory = FirearmAccessory::where('user_id',$user_id)->where('id',$request->accessory_id)->first();

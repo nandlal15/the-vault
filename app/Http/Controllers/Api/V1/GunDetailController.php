@@ -355,11 +355,10 @@ class GunDetailController extends Controller
                         if (!file_exists($destinationPath)) {
                             mkdir($destinationPath, 0777, true);
                         }
-
                         $documentName = time() . rand(11, 99) . '.' . $document->getClientOriginalExtension();
                         $document->move($destinationPath, $documentName);
 
-                        $firearm_documents->accessory_path = "/public/uploads/accessory_documents/" . $documentName;
+                        $firearm_documents->document_path = "/public/uploads/accessory_documents/" . $documentName;
                         $firearm_documents->save();
                     }   
                 }    
@@ -1617,7 +1616,7 @@ class GunDetailController extends Controller
                             $image->move(public_path('/uploads/accessory_documents/'), $imageName);    
                     
                             // Assign the path correctly
-                            $accessories_document->accessory_path = '/public/uploads/accessory_documents/' . $imageName;
+                            $accessories_document->document_path = '/public/uploads/accessory_documents/' . $imageName;
                             $accessories_document->save();
                         }
                     }

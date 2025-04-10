@@ -54,7 +54,7 @@ class User extends Authenticatable implements JWTSubject
 
 
     protected $appends = [       
-        'setup_profile'
+        'setup_profile','expiry_date'
     ];
 
 
@@ -97,6 +97,21 @@ class User extends Authenticatable implements JWTSubject
             }
         }else{
             return 0;
+        }
+     }
+
+     public function getExpiryDateAttribute()
+     {
+        $userId = auth()->id()?auth()->id():0;
+        if($userId > 0){
+            $user_profile = SubscriptionPayment::where('user_id', $userId)->select('end_date')->orderByDesc('id')->first();
+            if($user_profile){
+                return $user_profile->end_date;
+            }else{
+                return null;
+            }  
+        }else{
+            return null;
         }
      }
 

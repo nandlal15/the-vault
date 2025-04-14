@@ -1676,7 +1676,11 @@ class GunDetailController extends Controller
             if ($accessory_delete != null && $accessory_delete != '') {
                     // dd('hello');
                 $accessory_delete->deleted_at = 1;
-                $accessory_delete->delete_date = date('Y-m-d');
+                if($request->has('delete_date')){
+                    $accessory_delete->delete_date = $request->delete_date;
+                }else{                            
+                    $accessory_delete->delete_date = Carbon::now('UTC')->format('Y-m-d');
+                }
                 $accessory_delete->save();
 
                     // $accessory_delete['accessory_images'] = firearmImage::where('user_id',$user_id)->where('accessory_id',$request->accessory_id)->get();               

@@ -508,23 +508,29 @@ class GunDetailController extends Controller
             if(!$gun_delete){ 
                 return response()->json([
                     'status'=>false,
-                    'message'=>"This firearm doesnot exist."]);
+                    'message'=>"This firearm doesn't exist."]);
             }
 
             $gun_delete->deleted_at = 1;
-            $gun_delete->delete_date = date('Y-m-d');
+            if($request->has('delete_date')){
+                $gun_delete->delete_date = $request->delete_date;
+            }else{
+                $gun_delete->delete_date = Carbon::now('UTC')->format('Y-m-d');
+            }
             if($gun_delete->save()){
 
                 $accessories = FirearmAccessory::where('user_id', $user_id)->where('deleted_at', 0)->where('firearm_id', $request->firearm_id)->get();
                 if(!empty($accessories)){
                     foreach($accessories as $accessory){
                         $accessory->deleted_at = 1;
-                        $accessory->delete_date = date('Y-m-d');
+                        if($request->has('delete_date')){
+                            $accessory->delete_date = $request->delete_date;
+                        }else{                            
+                            $accessory->delete_date = Carbon::now('UTC')->format('Y-m-d');
+                        }
                         $accessory->save();
-
                     }
                 }
-
         
                 //count update after transfer firearm 
                 $user = User::where('id',$user_id)->where('status',1)->where('deleted_at',0)->first();

@@ -113,7 +113,8 @@ class GunDetailController extends Controller
                 'accessory_id' => 'nullable',
                 'images' => 'nullable',
                 'manufacturer' => 'nullable',
-                'firearm_document'=>'nullable|array'
+                'firearm_document'=>'nullable|array',
+                'id'=>'nullable'
 
 
             ]);
@@ -277,7 +278,8 @@ class GunDetailController extends Controller
 
 
                 $gun_details['firearm_accessories'] = FirearmAccessory::where('user_id', $userId)->where('firearm_id', $gun_details->id)->with('accessories_menufracturers','accessories_images','accessory_document')->get();
-
+                $gun_details['id'] = $request->id;
+              
                 return response()->json([
                     'status' => true,
                     'message' => 'Firearms created successfully.',
@@ -311,6 +313,7 @@ class GunDetailController extends Controller
                 'firearm_id' => 'nullable',
                 'manufacturer'=>'nullable',
                 'accessory_document'=>'nullable|array',
+                'id'=>'nullable'
 
             ]);
 
@@ -387,6 +390,7 @@ class GunDetailController extends Controller
                 $accessory_details = FirearmAccessory::with('accessories_menufracturers','accessory_document')->where('user_id', $userId)->latest()->first();
 
                 $accessory_details['accessories_images'] = FirearmImage::where('user_id', $userId)->where('accessory_id', $accessory_details->id)->select('id', 'image', 'firearm_id', 'user_id')->get();
+                $accessory_details['id'] = $request->id;
 
                 return response()->json([
                     'status' => true,
@@ -1682,8 +1686,7 @@ class GunDetailController extends Controller
                     $accessory_delete->delete_date = Carbon::now('UTC')->format('Y-m-d');
                 }
                 $accessory_delete->save();
-
-                    // $accessory_delete['accessory_images'] = firearmImage::where('user_id',$user_id)->where('accessory_id',$request->accessory_id)->get();               
+                // $accessory_delete['accessory_images'] = firearmImage::where('user_id',$user_id)->where('accessory_id',$request->accessory_id)->get();               
 
                 return response()->json([
                     'status' => true,

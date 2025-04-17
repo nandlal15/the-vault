@@ -131,9 +131,12 @@ class InAppController extends Controller
                 $payment->save();
 
                 $count = '';
+                    if($request->plan_id == 'smallstashmonthly' || $request->plan_id == 'smallstashmonthly'){
+                        $count = 10;
+                    }
                     if($request->plan_id == 'upgradevaultplanapp' || $request->plan_id == 'upgradedmonthlyplan'){
                         $count = 25;
-                    }
+                    }                    
                     if($request->plan_id == 'largevaultplanapp' || $request->plan_id == 'largevaultmonthlyplan'){
                         $count = 75;                    
                     }
@@ -244,15 +247,19 @@ class InAppController extends Controller
             }
             $payment->save();
             $count = '';
+            if($request->plan_id == 'smallstashmonthly' || $request->plan_id == 'smallstashmonthly'){
+                $count = 10;
+            }
             if($request->plan_id == 'upgradevaultplanapp' || $request->plan_id == 'upgradedmonthlyplan'){
                 $count = 25;
-            }
+            }                    
             if($request->plan_id == 'largevaultplanapp' || $request->plan_id == 'largevaultmonthlyplan'){
                 $count = 75;                    
             }
             if($request->plan_id == 'unlimitedvaultplanapp' || $request->plan_id == 'unlimitedvaultmonthlyplan'){
                 $count = 100000;                    
-            } 
+            }     
+
                     
             $user = User::whereId($user_id)->first();
             $user->is_premium = 1;

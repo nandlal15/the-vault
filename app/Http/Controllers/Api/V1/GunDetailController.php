@@ -278,7 +278,7 @@ class GunDetailController extends Controller
 
 
                 $gun_details['firearm_accessories'] = FirearmAccessory::where('user_id', $userId)->where('firearm_id', $gun_details->id)->with('accessories_menufracturers','accessories_images','accessory_document')->get();
-                $gun_details['id'] = $request->id;
+                $gun_details['firearm_id'] = $request->id;
               
                 return response()->json([
                     'status' => true,
@@ -390,7 +390,7 @@ class GunDetailController extends Controller
                 $accessory_details = FirearmAccessory::with('accessories_menufracturers','accessory_document')->where('user_id', $userId)->latest()->first();
 
                 $accessory_details['accessories_images'] = FirearmImage::where('user_id', $userId)->where('accessory_id', $accessory_details->id)->select('id', 'image', 'firearm_id', 'user_id')->get();
-                $accessory_details['id'] = $request->id;
+                $accessory_details['accessory_id'] = $request->id;
 
                 return response()->json([
                     'status' => true,

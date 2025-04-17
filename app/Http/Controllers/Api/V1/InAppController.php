@@ -203,7 +203,7 @@ class InAppController extends Controller
         $isAlreadySubscribed = SubscriptionPayment::where('receipt', str_replace("%2B", "+", $request->receipt))->count();
 
         if($isAlreadySubscribed > 0){
-            return response()->json(['status' => false, 'message' => 'No active subscription found.', 'data' => (object) []]);
+            return response()->json(['status' => false, 'message' => 'No active subscription found.', 'data' => (object)[]]);
         }
 
         $res = $this->checkPlanStatus($request->platform, $receipt, 'restore');
@@ -277,7 +277,7 @@ class InAppController extends Controller
             $plan_status = ['status' => false, 'data' => []];
             if ($platform == 'IOS') {
 
-                $sharedSecret = Config::get('constants.IOS_SHARED_SECRET'); // Generated in iTunes Connect's In-App Purchase menu
+                $sharedSecret = Config::get('constants.ios_secret_key'); // Generated in iTunes Connect's In-App Purchase menu
                 $data = [
                     'receipt-data' => $receipt_data,
                     'password'     => $sharedSecret,
@@ -298,6 +298,7 @@ class InAppController extends Controller
                 $applestatus1 = $decodeResponse['status'];
 
                 if ($applestatus1 == 21007) {
+
                     $ch = curl_init();
                     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
                     curl_setopt($ch, CURLOPT_URL, $sandbox_url);

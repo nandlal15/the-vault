@@ -1760,7 +1760,7 @@ class GunDetailController extends Controller
     public function manufacturerCreate(Request $request){
         try{
             $validator = Validator::make($request->all(), [
-                'manufacturer_name'=> 'required|max:50',
+                'manufacturer'=> 'required|max:50',
             ]);
             if ($validator->fails()) {  
                 return response()->json([
@@ -1769,13 +1769,20 @@ class GunDetailController extends Controller
                     'data'=> (object)[]
                
                 ]);
-            }   
-
-
+            }
             $user_id = JWTAuth::parseToken()->authenticate()->id;
+            $manufacturers = Menufracturer::where('manufacturer_name',$request->manufacturer)->where('deleted_at',0)->first();
+            if($manufacturers){
+                return response()->json([
+                    'status'=>false,
+                    'message'=>'This manufacturer is already in our database. You can select it from the dropdown menu options of manufacturers.',
+                    'data'=>(object)[]
+                ]);
+            }
+
             $manufacturer = new Menufracturer();
-            $manufacturer->user_id = $user_id;
-            $manufacturer->manufacturer_name = $request->input('manufacturer_name');
+            // $manufacturer->user_id = $user_id;
+            $manufacturer->manufacturer_name = $request->input('manufacturer');
             $manufacturer->save();
             return response()->json([
                 'status'=> true,

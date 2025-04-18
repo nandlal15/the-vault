@@ -112,7 +112,7 @@ class PostController extends Controller
                 'post_image.*.mimes' => 'Supported image formats are jpeg, png, jpg, and gif.',
                
             ];     
-            $validator = Validator::make($request->all(), [
+                $validator = Validator::make($request->all(), [
                
                 'post_title' => 'required',
                 'post_type' => 'required|in:news,rebate,News,Rebate',

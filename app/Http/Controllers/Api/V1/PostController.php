@@ -42,9 +42,9 @@ class PostController extends Controller
             if(isset($request->post_search)){
                 $post_search = Post::where('post_title', 'like','%'.$request->post_search.'%')
                 // ->where('user_id','!=',$user_id)
-                ->whereNotIn('posts.user_id',$report_id)
-                ->whereNotIn('posts.id',$post_id)
-                ->whereNotIn('user_id',$user_block)
+                // ->whereNotIn('posts.user_id',$report_id)
+                // ->whereNotIn('posts.id',$post_id)
+                // ->whereNotIn('user_id',$user_block)
                 ->where('status', 1)
                 ->with('user', 'post_images')
                 ->where('deleted_at', 0)
@@ -61,7 +61,7 @@ class PostController extends Controller
                 $query = Post::where('status', 1)
                 ->where('post_type', $request->post_type)
                 ->with('user','post_images')
-                ->whereNotIn('user_id',$user_block)
+                // ->whereNotIn('user_id',$user_block)
                 ->where('deleted_at', 0);
                 // ->where('user_id','!=',$user_id);
                 if($report_user){

@@ -1089,7 +1089,6 @@ class GunDetailController extends Controller
     }
     /** accessory detach from firearm function */
 
-
     public function transferFirearm($data)
     {
         try {         

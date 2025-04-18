@@ -344,9 +344,7 @@ class PostController extends Controller
         return response()->json(['success' => 'Post deleted successfully.']);
         // return redirect()->back()->with('success_msg', "post deleted successfully.");
     }
-    /** gun category delete function end*/  
-
-
+    /** gun category delete function end*/
 
     /** report list function start*/
     public function reportList(Request $request){

@@ -59,7 +59,7 @@ class InAppController extends Controller
     } 
 
     // 2. Purchase Plan 
-    public function purchasePlan(Request $request)
+    public function purchasePlan1(Request $request)
     {
         $rules = [
             'receipt'    => 'required',
@@ -82,7 +82,6 @@ class InAppController extends Controller
         $res = $this->checkPlanStatus($request->platform, $receipt, 'purchase', $request->plan_id);
 
         if ($res['status']) {
-
             $start_date = $res['data']['start_date'];
             $end_date = $res['data']['end_date'];
 
@@ -144,6 +143,84 @@ class InAppController extends Controller
             return response()->json($res);
         }
     }
+
+    public function purchasePlan(Request $request)
+    {
+        $rules = [
+            'receipt'    => 'required',
+            'platform'   => 'required|string|in:ANDROID,IOS',
+            'plan_id'    => 'required',
+            'amount'     => 'required'
+        ];
+
+        $validator = Validator::make($request->all(), $rules);
+        if ($validator->fails()) {
+            $this->response['message'] = $validator->errors()->first();
+            return response()->json($this->response, $this->status_code);
+        }
+
+        $user_id  = JWTAuth::parseToken()->authenticate()->id;
+        $userData = User::find($user_id);
+        $receipt = $request->receipt;
+
+        $res = $this->checkPlanStatus($request->platform, $receipt, 'purchase', $request->plan_id);
+
+        if ($res->status) {
+            $start_date = $res->data->start_date;
+            $end_date = $res->data->end_date;
+
+            // deactivate all the current active subscriptions
+            SubscriptionPayment::where('user_id', $user_id)->update(['status' => 0]);
+
+            $plan = SubscriptionPlan::where('plan_id', $request->plan_id)->first();
+
+            $payment = new SubscriptionPayment;
+            $payment->user_id = $user_id;
+            $payment->transaction_id = $request->transaction_id;
+            $payment->platform = $request->platform;
+            $payment->start_date = $start_date;
+            $payment->end_date = $end_date;
+            $payment->plan_id = $plan->plan_id;
+            $payment->amount = $request->amount;
+            $payment->status = 1;
+
+            $payment->receipt = $request->platform == 'IOS'
+                ? str_replace("%2B", "+", $request->receipt)
+                : $request->receipt;
+
+            $payment->save();
+           
+            $count = '';
+            if($request->plan_id == 'smallstashmonthly' || $request->plan_id == 'smallstashmonthly'){
+                $count = 10;
+            }
+            if($request->plan_id == 'upgradevaultplanapp' || $request->plan_id == 'upgradedmonthlyplan'){
+                $count = 25;
+            }                    
+            if($request->plan_id == 'largevaultplanapp' || $request->plan_id == 'largevaultmonthlyplan'){
+                $count = 75;                    
+            }
+            if($request->plan_id == 'unlimitedvaultplanapp' || $request->plan_id == 'unlimitedvaultmonthlyplan'){
+                $count = 100000;                    
+            }  
+
+            $user = User::find($user_id);
+            $user->is_premium = 1;
+            $user->is_free = 0;
+            $user->subscription_plan_id = $plan->plan_id;
+            $user->firearm_count = $count;
+            $user->save();
+
+            return response()->json([
+                'status' => true,
+                'message'=> "Plan successfully purchased",
+                'data'=> $user,
+            ]);
+        } else {
+            return response()->json((array) $res); // casting to array for response
+        }
+    }
+
 
     // 3. Check if user is subscribed
    

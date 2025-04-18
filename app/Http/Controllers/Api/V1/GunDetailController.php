@@ -967,12 +967,12 @@ class GunDetailController extends Controller
 
         } catch (\Exception $e) {
             \Log::info('transfer -request====> '. $e->getMessage());
-            // return response()->json([
+            return response()->json([
 
-            //     'status' => false,
-            //     'message' => $e->getMessage(),
-            //     'data' => []
-            // ]);
+                'status' => false,
+                'message' => $e->getMessage(),
+                'data' => []
+            ]);
         }
     }
     /**firearm transfer function end */

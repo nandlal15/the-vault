@@ -264,7 +264,7 @@ class InAppController extends Controller
       public function checkPlanStatus($platform, $receipt_data, $plan_type, $plan_id = "")
     {
         try {
-            $plan_status = ['status' => false, 'data' => []];
+            $plan_status = ['status' => false, 'data' => (object)[]];
             if ($platform == 'IOS') {
 
                 $sharedSecret = Config::get('constants.ios_secret_key'); // Generated in iTunes Connect's In-App Purchase menu
@@ -304,14 +304,14 @@ class InAppController extends Controller
 
                 if ($applestatus1 == 21002 || $applestatus1 == 21003) {
                     // throw new \Exception('Invalid receipt code 21002');
-                    return  $data = ['status' => false, 'message' => Config::get('message-constants.RECEIPT_NOT_VALID'), 'data' => []];
+                    return  $data = ['status' => false, 'message' => Config::get('message-constants.RECEIPT_NOT_VALID'), 'data' => (object)[]];
                 } else if ($applestatus1 == 21007) {
 
-                    return $data = ['status' => false, 'message' => Config::get('message-constants.PASSED_SANDBOX_RECEIPT'), 'data' => []];
+                    return $data = ['status' => false, 'message' => Config::get('message-constants.PASSED_SANDBOX_RECEIPT'), 'data' => (object)[]];
 
                 } else if ($applestatus1 == 21008) {
 
-                    return $data = ['status' => false, 'message' => Config::get('message-constants.PASSED_PRODUCTION_RECEIPT'), 'data' => []];
+                    return $data = ['status' => false, 'message' => Config::get('message-constants.PASSED_PRODUCTION_RECEIPT'), 'data' => (object)[]];
 
                 } else {
                     $plan_status['status'] = true;
@@ -373,7 +373,7 @@ class InAppController extends Controller
                              $message = $plan_type == 'cron'
                                  ? "Target subscription ($plan_id) not found in receipt data"
                                  : 'No active subscription found in receipt data';
-                             return ['status' => false, 'message' => $message, 'data' => []];
+                             return ['status' => false, 'message' => $message, 'data' => (object)[]];
                          }
 
                     }
@@ -384,7 +384,7 @@ class InAppController extends Controller
 
                 }
             } elseif ($platform == 'ANDROID') {
-                $pathToServiceAccountJsonFile = public_path() . '/app_android.json';
+                $pathToServiceAccountJsonFile = public_path() . '/inapp_android.json';
 
                 $googleClient = new \Google_Client();
                 $googleClient->setScopes([\Google_Service_AndroidPublisher::ANDROIDPUBLISHER]);
@@ -438,13 +438,13 @@ class InAppController extends Controller
 
                 } catch (\Exception $e) {
                     // var_dump($e->getMessage());
-                    return  $data = ['status' => false, 'message' => $e->getMessage(), 'data' => []];
+                    return  $data = ['status' => false, 'message' => $e->getMessage(), 'data' => (object)[]];
                     // example message: Error calling GET ....: (404) Product not found for this application.
                 }
             }
             return $plan_status;
         } catch (\Exception $e) {
-            return ['status' => false, 'message' => 'An error occurred: ' . $e->getMessage(), 'data' => []];
+            return ['status' => false, 'message' => 'An error occurred: ' . $e->getMessage(), 'data' => (object)[]];
         }
     }
 

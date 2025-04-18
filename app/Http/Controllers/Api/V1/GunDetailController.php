@@ -867,6 +867,8 @@ class GunDetailController extends Controller
             ]);
         }
     }
+
+
     public function firearmTransferRequest(Request $request)
     {
         try {
@@ -882,7 +884,7 @@ class GunDetailController extends Controller
             
             $transferUser = User::where('email', $request->transfer_email)->where('status', 1)->where('deleted_at', 0)->first();
             
-            \Log::info('transfer -request====> '. $transferUser);
+           
             if (!$transferUser && $transferUser == null && $transferUser == '') {
                 return response()->json([
                     'status' => false,
@@ -907,9 +909,7 @@ class GunDetailController extends Controller
                 ->where('firearms_detail.id', $request->firearm_id)
                 ->first();
 
-                $firearmRequest = TransferRequest::where('firearm_id',$request->firearm_id)->where('user_id',$user_id)->where('transfer_status',"pending")->first();
-
-                \Log::info('firearm Request -request====> '. $firearmRequest);
+                $firearmRequest = TransferRequest::where('firearm_id',$request->firearm_id)->where('user_id',$user_id)->where('transfer_status',"pending")->first();               
 
                 if($firearmRequest){
                     return response()->json([
@@ -936,6 +936,7 @@ class GunDetailController extends Controller
                 $message = `Firearm transfer request has sent by ` . $user->user_name;      
                 $title = "Firearm transfer request";
                 $type = "firearm_request";
+                
                 // notification content store  
                 Notification::create([                    
                     'user_id'=>$user->id,
@@ -947,8 +948,7 @@ class GunDetailController extends Controller
                     'data'=> json_encode($firearm),                            
                 ]);                
                
-                //   dd($transfer);
-
+          
                 $value =[
                     'user_id'=>$user->id,
                     'receiver_id'=>$transferUser->id,   
@@ -971,7 +971,6 @@ class GunDetailController extends Controller
         } catch (\Exception $e) {
             \Log::info('transfer -request====> '. $e->getMessage());
             return response()->json([
-
                 'status' => false,
                 'message' => $e->getMessage(),
                 'data' => []

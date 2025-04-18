@@ -873,8 +873,7 @@ class GunDetailController extends Controller
             $validator = Validator::make($request->all(), [
                 'transfer_email' => 'required|email',
                 'firearm_id' => 'required',
-                'accessories_id'=>'nullable',
-               
+                'accessories_id'=>'nullable',               
             ]);
 
             if ($validator->fails()) {
@@ -883,6 +882,7 @@ class GunDetailController extends Controller
             
             $transferUser = User::where('email', $request->transfer_email)->where('status', 1)->where('deleted_at', 0)->first();
             
+            \Log::info('transfer -request====> '. $transferUser);
             if (!$transferUser && $transferUser == null && $transferUser == '') {
                 return response()->json([
                     'status' => false,
@@ -908,10 +908,13 @@ class GunDetailController extends Controller
                 ->first();
 
                 $firearmRequest = TransferRequest::where('firearm_id',$request->firearm_id)->where('user_id',$user_id)->where('transfer_status',"pending")->first();
+
+                \Log::info('firearm Request -request====> '. $firearmRequest);
+
                 if($firearmRequest){
                     return response()->json([
                         'status' => false,
-                        'message' =>  'This firearm transfer is in progress.  You have already sent a request for this firearm. Wait for a response or try again if the request is denied.',
+                        'message' =>  'This firearm transfer is in progress. You have already sent a request for this firearm. Wait for a response or try again if the request is denied.',
                         'data' => (object)[]
                     ]); 
                 }

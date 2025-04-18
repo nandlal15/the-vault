@@ -1,10 +1,12 @@
 <?php
 
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Crypt;
 use App\Models\Setting;
 use App\Models\UserDevice;
 use App\Models\User;
+
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Crypt;
+
 use App\Models\Parameter;
 use App\Models\AccessoriesParameters;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -13,6 +15,7 @@ use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 
 use Kreait\Firebase\Factory;
 use Kreait\Firebase\Messaging\CloudMessage;
+
 
 
 
@@ -223,10 +226,11 @@ function sendPushNotification($data)
 }
 
 
-/** update dropdown data  */
+/** update dropdown data download template  */
 function downloadTemplate()
-{   
+{    
     $parameters = Parameter::with('dropdownOptions')->get();
+
     $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
     $sheet = $spreadsheet->getActiveSheet();
 
@@ -242,10 +246,10 @@ function downloadTemplate()
         if ($parameter->type === 'dropdown') {
             $options = $parameter->dropdownOptions->pluck('option')->toArray();
             $col = array_search($parameter->name, $headers) + 1;
-
+            // print_r(implode(',', $options));
              // Ensure options do not exceed Excel's formula length limit
-            //  if (strlen(implode(',', $options)) > 1000) {
-            //     $sheet->setCellValueByColumnAndRow($col, 2, 'Error: Options too long');
+            //  if (strlen(implode(',', $options)) > 1000000) {
+            //     $sheet->setCellValueByColumnAndRow($col, 2, "Error:Options to long");
             //     continue;
             // }
 
@@ -314,8 +318,10 @@ function downloadAccessoryTemplate()
             $options = $parameter->dropdownOptions->pluck('accessory_option')->toArray();
             $col = array_search($parameter->name, $headers) + 1;
 
+            // print_r(implode(',',$options));
+
             // Ensure options do not exceed Excel's formula length limit
-            // if (strlen(implode(',', $options)) > 1000) {
+            // if (strlen(implode(',', $options)) > 100) {
             //     $sheet->setCellValueByColumnAndRow($col, 2, 'Error: Options too long');
             //     continue;
             // }

@@ -49,8 +49,8 @@ class FirearmDetailsSheet implements FromCollection,WithTitle,WithHeadings
            
             $datas = [
                 // 'id' => $firearm_export->id,
-                'id' => $i,
-                'User Id' => $firearm_export->user->user_name,
+                // 'id' => $i,
+                // 'User Id' => $firearm_export->user->user_name,
                 'Firearm Name' => $firearm_export->firearm_name,
                 'Category Name' => $firearm_export->category_name,
                 'Model' => $firearm_export->model_name,
@@ -59,11 +59,11 @@ class FirearmDetailsSheet implements FromCollection,WithTitle,WithHeadings
                 'Condition' => $firearm_export->firearm_condition,
                 'Market Value' => $firearm_export->firearm_market_value,
                 'Cost' => $firearm_export->firearm_cost,
-                'firearm_images' => $image,
+                // 'firearm_images' => $image,
                
             ];
     
-            // $firearmExports->push($datas);
+            
             $firearmExports->push($datas);
                    
             // dd($firearmExports);
@@ -76,17 +76,17 @@ class FirearmDetailsSheet implements FromCollection,WithTitle,WithHeadings
     public function headings(): array
     {
         return [
-            'S.No.',
-            'User Name',
-            'Firearm Name',
-            'Category Name',
-            'Model',
-            'Serial Number',
-            'Manufacturer Name',
-            'Condition',
-            'Market Value',
-            'Cost',
-            'Firearm Images',
+            // 'S.No.',
+            // 'User Name',
+            'caliber',
+            'category_name',
+            'model_name',
+            'serial_number',
+            'manufacturer_name',
+            'condition',
+            'market_value',
+            'cost',
+            // 'Firearm Images',
           
         ];
     }

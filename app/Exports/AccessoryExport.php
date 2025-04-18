@@ -54,17 +54,14 @@ class AccessoryExport implements FromCollection, WithHeadings, WithTitle
             }
 
             $datas = [
-                'id' => $i,
-                'firearm_id' => $firearm_accessory_export->firearm_id,
-                'User Id' => $firearm_accessory_export->user->user_name,
-                'Firearm Name' => $firearm_accessory_export->firearm->firearm_name,
-                'Accessory Name' => $firearm_accessory_export->name,
-                'Manufacturer Name' => $firearm_accessory_export->accessories_menufracturers->manufacturer_name,
-                'Model' => $firearm_accessory_export->model_name,
-                'Condition' => $firearm_accessory_export->accessory_condition,
-                'Market Value' => $firearm_accessory_export->market_value,
-                'Cost' => $firearm_accessory_export->cost,
-                'Images' => $image,
+                'serial_number' => $firearm_accessory_export->firearm->serial_number,
+                'caliber' => $firearm_accessory_export->firearm->firearm_name,
+                'accessory_name' => $firearm_accessory_export->name,
+                'manufacturer_name' => $firearm_accessory_export->accessories_menufracturers->manufacturer_name,
+                'accessory_model' => $firearm_accessory_export->model_name,            
+                'accessory_condition' => $firearm_accessory_export->accessory_condition,
+                'accessory_market_value' => $firearm_accessory_export->market_value,
+                'accessory_cost' => $firearm_accessory_export->cost,
             ];
 
             $firearm_accessory_exports[] = $datas;
@@ -78,17 +75,14 @@ class AccessoryExport implements FromCollection, WithHeadings, WithTitle
     public function headings(): array
     {
         return [
-            'S.No.',
-            'Firearm Id',
-            'User Name',
-            'Firearm Name',
-            'Accessory Name',
-            'Manufacturer Name',
-            'Model',            
-            'Condition',
-            'Market Value',
-            'Cost',          
-            'Images'           
+            'serial_number',
+            'caliber',
+            'accessory_name',
+            'manufacturer_name',
+            'accessory_model',            
+            'accessory_condition',
+            'accessory_market_value',
+            'accessory_cost',            
         ];
     }
 

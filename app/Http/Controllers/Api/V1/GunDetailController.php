@@ -1755,7 +1755,43 @@ class GunDetailController extends Controller
             ]);
         }
     }
-    /** firearm export data function end */   
+    /** firearm export data function end */  
+    
+    public function manufacturerCreate(Request $request){
+        try{
+            $validator = Validator::make($request->all(), [
+                'manufacturer_name'=> 'required|max:50',
+            ]);
+            if ($validator->fails()) {  
+                return response()->json([
+                    'status'=> false,
+                    'message'=> $validator->errors()->first(),
+                    'data'=> (object)[]
+               
+                ]);
+            }   
+
+
+            $user_id = JWTAuth::parseToken()->authenticate()->id;
+            $manufacturer = new Menufracturer();
+            $manufacturer->user_id = $user_id;
+            $manufacturer->manufacturer_name = $request->input('manufacturer_name');
+            $manufacturer->save();
+            return response()->json([
+                'status'=> true,
+                'message'=> 'Manufacturer created successfully.',
+                'data'=> $manufacturer
+                ]);
+
+        }
+        catch(\Exception $e){
+            \Log::error('Manufacturer error ====='. $e->getMessage());
+            return response()->json([
+                'status'=> false,
+                'message'=> $e->getMessage(),
+                ]);
+        }
+    }
 
 
      

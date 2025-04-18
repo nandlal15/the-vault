@@ -109,7 +109,8 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
     Route::post('export-multifirearm',[GunDetailController::class,'exportDatas']);
     Route::post('export-firearm',[GunDetailController::class,'exportData']);
     Route::post('export-accessory',[GunDetailController::class,'accessoryExportData']);
-
+    Route::post('manufacturer-create',[GunDetailController::class,'manufacturerCreate']);
+    
     Route::any('lookup-value',[GunDetailController::class,'lookupValue']);  
     
     /*** subscription plan route */

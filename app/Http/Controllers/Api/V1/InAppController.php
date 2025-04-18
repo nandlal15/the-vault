@@ -91,6 +91,7 @@ class InAppController extends Controller
             SubscriptionPayment::where('user_id', $user_id)->update(['status' => 0]);
 
             $plan = SubscriptionPlan::where('plan_id', $request->plan_id)->first();
+
             // $start_date = date('Y/m/d h:i:s', $start_date);
 
             $payment = new SubscriptionPayment;
@@ -261,7 +262,7 @@ class InAppController extends Controller
 
 
     // 5. Check Plan Status Function
-      public function checkPlanStatus($platform, $receipt_data, $plan_type, $plan_id = "")
+    public function checkPlanStatus1($platform, $receipt_data, $plan_type, $plan_id = "")
     {
         try {
             $plan_status = ['status' => false, 'data' => (object)[]];
@@ -447,6 +448,170 @@ class InAppController extends Controller
             return ['status' => false, 'message' => 'An error occurred: ' . $e->getMessage(), 'data' => (object)[]];
         }
     }
+
+    public function checkPlanStatus($platform, $receipt_data, $plan_type, $plan_id = "")
+{
+    try {
+        $plan_status = ['status' => false, 'data' => (object)[]];
+
+        if ($platform == 'IOS') {
+
+            $sharedSecret = Config::get('constants.ios_secret_key');
+            $data = [
+                'receipt-data' => $receipt_data,
+                'password'     => $sharedSecret,
+            ];
+
+            $sandbox_url = "https://sandbox.itunes.apple.com/verifyReceipt";
+            $live_url = "https://buy.itunes.apple.com/verifyReceipt";
+
+            $ch = curl_init();
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($ch, CURLOPT_URL, $live_url);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
+            $encodedResponse = curl_exec($ch);
+            curl_close($ch);
+
+            $decodeResponse = json_decode($encodedResponse, true); // Keep this as associative array
+            $applestatus1 = $decodeResponse['status'];
+
+            if ($applestatus1 == 21007) {
+                $ch = curl_init();
+                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+                curl_setopt($ch, CURLOPT_URL, $sandbox_url);
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch, CURLOPT_POST, true);
+                curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
+                $encodedResponse = curl_exec($ch);
+                curl_close($ch);
+
+                $decodeResponse = json_decode($encodedResponse, true);
+                $applestatus1 = $decodeResponse['status'];
+            }
+
+            if ($applestatus1 == 21002 || $applestatus1 == 21003) {
+                return ['status' => false, 'message' => Config::get('message-constants.RECEIPT_NOT_VALID'), 'data' => (object)[]];
+            } else if ($applestatus1 == 21007) {
+                return ['status' => false, 'message' => Config::get('message-constants.PASSED_SANDBOX_RECEIPT'), 'data' => (object)[]];
+            } else if ($applestatus1 == 21008) {
+                return ['status' => false, 'message' => Config::get('message-constants.PASSED_PRODUCTION_RECEIPT'), 'data' => (object)[]];
+            } else {
+                $plan_status['status'] = true;
+
+                if ($plan_type == 'purchase') {
+                    foreach ($decodeResponse['receipt']['in_app'] as $purchase) {
+                        $transaction_id = $purchase['transaction_id'];
+                        $product_id = $purchase['product_id'];
+                        $start_date = date("Y-m-d", $purchase['purchase_date_ms'] / 1000);
+                        if (isset($purchase['expires_date_ms'])) {
+                            $end_date = date("Y-m-d", $purchase['expires_date_ms'] / 1000);
+                            $plan_status['data']->end_date = $end_date;
+                        }
+                    }
+                } else {
+                    $transaction_id = null;
+                    $product_id = null;
+                    $start_date = null;
+                    $end_date = null;
+
+                    if ($plan_type == 'restore') {
+                        foreach ($decodeResponse['latest_receipt_info'] as $receipt) {
+                            if (isset($receipt['expires_date_ms'])) {
+                                $transaction_id = $receipt['transaction_id'];
+                                $product_id = $receipt['product_id'];
+                                $start_date = date("Y-m-d", $receipt['purchase_date_ms'] / 1000);
+                                $end_date = date("Y-m-d", $receipt['expires_date_ms'] / 1000);
+                                $plan_status['data']->end_date = $end_date;
+                                break;
+                            }
+                        }
+                    } else if ($plan_type == 'cron' && $plan_id) {
+                        foreach ($decodeResponse['latest_receipt_info'] as $receipt) {
+                            if (isset($receipt['expires_date_ms']) && $receipt['product_id'] == $plan_id) {
+                                $transaction_id = $receipt['transaction_id'];
+                                $product_id = $receipt['product_id'];
+                                $start_date = date("Y-m-d", $receipt['purchase_date_ms'] / 1000);
+                                $end_date = date("Y-m-d", $receipt['expires_date_ms'] / 1000);
+                                $plan_status['data']->end_date = $end_date;
+                                break;
+                            }
+                        }
+                    }
+
+                    if ($end_date === null) {
+                        $message = $plan_type == 'cron'
+                            ? "Target subscription ($plan_id) not found in receipt data"
+                            : 'No active subscription found in receipt data';
+                        return ['status' => false, 'message' => $message, 'data' => (object)[]];
+                    }
+                }
+
+                $plan_status['data']->start_date = $start_date;
+                $plan_status['data']->transaction_id = $transaction_id;
+                $plan_status['data']->product_id = $product_id;
+            }
+        } elseif ($platform == 'ANDROID') {
+
+            $pathToServiceAccountJsonFile = public_path() . '/inapp_android.json';
+
+            $googleClient = new \Google_Client();
+            $googleClient->setScopes([\Google_Service_AndroidPublisher::ANDROIDPUBLISHER]);
+            $googleClient->setApplicationName(env('APP_NAME'));
+            $googleClient->setAuthConfig($pathToServiceAccountJsonFile);
+
+            $googleAndroidPublisher = new \Google_Service_AndroidPublisher($googleClient);
+            $validator = new \ReceiptValidator\GooglePlay\Validator($googleAndroidPublisher);
+
+            $receipt = json_decode($receipt_data); // stdClass object
+
+            try {
+                if ($plan_type == 'product') {
+                    $response = $validator->setPackageName($receipt->packageName)
+                        ->setProductId($receipt->productId)
+                        ->setPurchaseToken($receipt->purchaseToken)
+                        ->validatePurchase();
+
+                    foreach ((array) $response as $value) {
+                        foreach ((array) $value as $key_inner => $value_inner) {
+                            if ($key_inner == "purchaseTimeMillis") {
+                                $plan_status['data']->start_date = date("Y-m-d", $value_inner / 1000);
+                            }
+                        }
+                    }
+                } else {
+                    $response = $validator->setPackageName($receipt->packageName)
+                        ->setProductId($receipt->productId)
+                        ->setPurchaseToken($receipt->purchaseToken)
+                        ->validateSubscription();
+
+                    foreach ((array) $response as $value) {
+                        foreach ((array) $value as $key_inner => $value_inner) {
+                            if ($key_inner == "startTimeMillis") {
+                                $plan_status['data']->start_date = date("Y-m-d", $value_inner / 1000);
+                            }
+                            if ($key_inner == "expiryTimeMillis") {
+                                $plan_status['data']->end_date = date("Y-m-d", $value_inner / 1000);
+                            }
+                        }
+                    }
+                }
+
+                $plan_status['status'] = true;
+                $plan_status['data']->product_id = $receipt->productId;
+
+            } catch (\Exception $e) {
+                return ['status' => false, 'message' => $e->getMessage(), 'data' => (object)[]];
+            }
+        }
+
+        return $plan_status;
+
+    } catch (\Exception $e) {
+        return ['status' => false, 'message' => 'An error occurred: ' . $e->getMessage(), 'data' => (object)[]];
+    }
+}
 
 
     // 5. check free trail

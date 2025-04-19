@@ -142,7 +142,7 @@ class InAppController extends Controller
                 $payment->save();
 
                 $count = '';
-                    if($request->plan_id == 'smallstashmonthly' || $request->plan_id == 'smallstashmonthly'){
+                    if($request->plan_id == 'smallstash' || $request->plan_id == 'smallstashyearly'){
                         $count = 10;
                     }
                     if($request->plan_id == 'upgradevaultplanapp' || $request->plan_id == 'upgradedmonthlyplan'){

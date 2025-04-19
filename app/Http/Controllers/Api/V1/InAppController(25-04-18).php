@@ -17,7 +17,7 @@ use Carbon\Carbon;
 use ReceiptValidator\iTunes\Validator as iTunesValidator;
 use ReceiptValidator\GooglePlay\Validator as PlayValidator;
 
-class InAppController extends Controller
+class InAppController_old extends Controller
 {
 
     public $response = ['status' => false, 'message' => "", 'data' => []];

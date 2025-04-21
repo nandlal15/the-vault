@@ -127,7 +127,6 @@ class PostController extends Controller
             } else {              
 
                 $url = json_encode($request->post_url);
-
                 $admin_post = new Post();
                 $admin_post->user_id = 0;
                 $admin_post->user_type = 'admin';
@@ -180,7 +179,7 @@ class PostController extends Controller
                 $type = $request->post_type == "news" ? 'news_post' : "rebate_post";
                 $users = User::where('status',1)->where('deleted_at',0);
                 if($request->post_type == "Rebate" || $request->post_type == "rebate"){
-                    $users->where('is_premium',1);
+                    $users->where('is_free',1)->orWhere('is_premium',1);
                 }
                 elseif($request->post_type == "News" || $request->post_type == "news"){
                     $users->where('is_free',1)->orWhere('is_premium',1);

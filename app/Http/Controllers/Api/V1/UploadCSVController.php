@@ -146,8 +146,16 @@ class UploadCSVController extends Controller
                     if (empty($data['accessory_name']) || empty($data['manufacturer_name'])) {                       
                         $emptyData[] = $key + 1;
                     } 
+
+                    $api_log = new ApiLog();
+                    $api_log->user_id = $user_id;
+                    $api_log->uri = "Accessory upload issue ";
+                    $api_log->request  = (json_encode($data));
+                    $api_log->save();
+
                     // Handle accessory data                      
                     $accessory = $this->processAccessoryData($data, $key, $user_id, $wrongData);
+                   
                     $api_log = new ApiLog();
                     $api_log->user_id = $user_id;
                     $api_log->uri = "Accessory upload issue ";

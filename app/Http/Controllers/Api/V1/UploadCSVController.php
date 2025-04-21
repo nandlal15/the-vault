@@ -148,12 +148,12 @@ class UploadCSVController extends Controller
                     } 
                     // Handle accessory data                      
                     $accessory = $this->processAccessoryData($data, $key, $user_id, $wrongData);
-                    if($accessory === null){
-                         return response()->json([
-                            'status' => false, 
-                            'message' =>  'Related firearms does not exist.',                    
-                        ]);                            
-                    }
+                    // if($accessory === null){
+                    //      return response()->json([
+                    //         'status' => false, 
+                    //         'message' =>  'Related firearms does not exist.',                    
+                    //     ]);                            
+                    // }
                     if ($accessory['status'] === false) {
                         if(!empty($wrongData) && !empty($emptyData)){
                             $status = true;

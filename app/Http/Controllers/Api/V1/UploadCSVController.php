@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use PhpOffice\PhpSpreadsheet\IOFactory;
-use JWTAuth;
+use Tymon\JWTAuth\Facades\JWTAuth;
 use App\Models\GunDetail;
 use App\Models\GunCategory;
 use App\Models\Condition;
@@ -141,7 +141,7 @@ class UploadCSVController extends Controller
                          }
 
                     }
-                } elseif (isset($data['accessory_name']) && isset($data['serial_number'])) {
+                } elseif (isset($data['accessory_name']) && isset($data['manufacturer_name'])) {
                                          
                     if (empty($data['accessory_name']) || empty($data['manufacturer_name'])) {                       
                         $emptyData[] = $key + 1;
@@ -151,7 +151,7 @@ class UploadCSVController extends Controller
                     if($accessory === null){
                          return response()->json([
                             'status' => false, 
-                            'message' =>  'Releted firearms does not exist.',                    
+                            'message' =>  'Related firearms does not exist.',                    
                         ]);                            
                     }
                     if ($accessory['status'] === false) {
@@ -365,13 +365,12 @@ class UploadCSVController extends Controller
         $data['manufacturer_name'] = strtolower(trim($data['manufacturer_name']));
         $data['serial_number'] = strtolower(trim($data['serial_number']));
         // $data['accessory_condition'] = strtolower(trim($data['accessory_condition']));
-        // dd($data['accessory_condition']);
-        
+        // dd($data['accessory_condition']);       
        
         $validate = Validator::make($data, [
             'accessory_name' => 'required',
             'manufacturer_name' => 'required',            
-            'serial_number' => 'required',            
+            'serial_number' => 'nullable',            
         ]);
     
         if ($validate->fails()) {
@@ -389,10 +388,22 @@ class UploadCSVController extends Controller
             }
             
             $firearm = GunDetail::where('serial_number',$data['serial_number'])->where('deleted_at',0)->select('id')->where('user_id',$user_id)->first();
-            if(!$firearm){
-                $wrongData[] = $key + 1;
-            }
-            else{
+            // if(!$firearm){
+            //     $accessory_upload = new FirearmAccessory;
+            //     $accessory_upload->user_id =$user_id;
+            //     $accessory_upload->name = $data['accessory_name'];                                                     
+            //     $accessory_upload->manufacturer_id = !empty($manufacturer->id) ? $manufacturer->id :null;
+            //     $accessory_upload->model_name = $data['accessory_model'] ?? null;                           
+            //     $accessory_upload->accessory_condition = !empty($condition->condition_title) ?  strtolower(trim($condition->condition_title)):null;                          
+            //     $accessory_upload->market_value = (float)$data['accessory_market_value'];           
+            //     $accessory_upload->cost = (float)$data['accessory_cost'];                             
+            //     $accessory_upload->save();  
+            //     if($accessory_upload->save()){ 
+            //         return ['status' => true];
+            //     }                        
+            //     return ['status' => false];   
+            // }
+            // else{
                 $accessory_upload = new FirearmAccessory;
                 $accessory_upload->user_id =$user_id;
                 $accessory_upload->name = $data['accessory_name'];
@@ -408,7 +419,7 @@ class UploadCSVController extends Controller
                 }                        
                 return ['status' => false];           
           
-            }
+            // }
              
               
         }

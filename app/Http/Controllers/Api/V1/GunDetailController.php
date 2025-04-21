@@ -1759,7 +1759,7 @@ class GunDetailController extends Controller
      /** accessory export data function start */
      public function accessoryExportData(Request $request)
      {
-         try {     
+        //  try {     
  
              $accessoryId = (int) $request->id;
              $export = new FirearmAccessoryExport($accessoryId);
@@ -1776,12 +1776,12 @@ class GunDetailController extends Controller
                  'data' =>  $download_url ,
              ]);
  
-         } catch (\Exception $e) {
-             return response()->json([
-                 'status' => false,
-                 'message' => $e->getMessage(),
-             ]);
-         }
+        //  } catch (\Exception $e) {
+        //      return response()->json([
+        //          'status' => false,
+        //          'message' => $e->getMessage(),
+        //      ]);
+        //  }
      }
      /** accessory export data function end */
     

@@ -148,6 +148,12 @@ class UploadCSVController extends Controller
                     } 
                     // Handle accessory data                      
                     $accessory = $this->processAccessoryData($data, $key, $user_id, $wrongData);
+                    $api_log = new ApiLog();
+                    $api_log->user_id = $user_id;
+                    $api_log->uri = "Accessory upload issue ";
+                    $api_log->request  = (json_encode($accessory));
+                    $api_log->save();
+
                     // if($accessory === null){
                     //      return response()->json([
                     //         'status' => false, 

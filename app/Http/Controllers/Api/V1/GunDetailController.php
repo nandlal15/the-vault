@@ -316,9 +316,7 @@ class GunDetailController extends Controller
                 'id'=>'nullable'
 
             ]);
-
-
-           
+            
 
             if ($validator->fails()) {
                 return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
@@ -335,13 +333,6 @@ class GunDetailController extends Controller
                 }
 
                 $userId = JWTAuth::parseToken()->authenticate()->id;
-
-                // $api_log = new ApiLog();
-                // $api_log->user_id = $userId;
-                // $api_log->uri = "transfer response";
-                // $api_log->request  = json_encode($request->all());
-                // $api_log->save();
-
 
                 $accessory_details = new FirearmAccessory();
                 if (isset($request->firearm_id)) {
@@ -785,6 +776,9 @@ class GunDetailController extends Controller
                     ->first();
 
 
+                    
+
+
                     if($firearm->user_id == $transferUser->id){
                         return response()->json([
                             'status'=>false,
@@ -1119,9 +1113,9 @@ class GunDetailController extends Controller
     {
         try {         
             
-            $transferUser = User::where('id', $data->transfer_user_id)->where('status', 1)->where('deleted_at', 0)->first();
+            $transferUser = User::where('id', $data->transfer_user_id)->where('status', 1)->where('deleted_at', 0)->first();       
 
-               
+            
             if (!$transferUser && $transferUser == null && $transferUser == '') {
                 return response()->json([
                     'status' => false,
@@ -1151,12 +1145,12 @@ class GunDetailController extends Controller
                     ->where('firearms_detail.id', $data->firearm_id)
                     ->first();
 
-
                     $api_log = new ApiLog();
-                    $api_log->user_id = $data->user_id;
+                    $api_log->user_id = $data->transfer_user_id;
                     $api_log->uri = "transfer response";
                     $api_log->request  = json_encode($firearm);
                     $api_log->save();
+
 
                     if($firearm->user_id == $transferUser->id){
                         return response()->json([
@@ -1171,7 +1165,7 @@ class GunDetailController extends Controller
 
                     if ($firearm) {
                         // firearm transfer
-                        $firearm->user_id = $data->transfer_user_id;
+                        $firearm->user_id = $transferUser->id;
                         $firearm->is_transfer = 1;
                         
                         if($firearm->save()){ 

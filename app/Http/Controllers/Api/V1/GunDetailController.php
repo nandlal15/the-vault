@@ -150,7 +150,7 @@ class GunDetailController extends Controller
                 if (!$gun_details && $gun_details == null && $gun_details == '') {
 
 
-                    if($user->firearm_count <= 5 && $user->firearm_count > 0 && $user->subscription_plan_id == null){
+                    if($user->firearm_count <= 10 && $user->firearm_count > 0 && $user->subscription_plan_id == null){
                         // firearm create reduce in user table 
                         $user->firearm_count = $user->firearm_count - 1;
                         $user->save();                      

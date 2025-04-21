@@ -112,6 +112,8 @@ Route::group(['namespace' => 'Api', 'middleware' => ['tokenExpiry:api', 'verifyA
     Route::post('manufacturer-create',[GunDetailController::class,'manufacturerCreate']);
     
     Route::any('lookup-value',[GunDetailController::class,'lookupValue']);  
+
+    Route::any('transfer-data',[GunDetailController::class,'transferData']);
     
     /*** subscription plan route */
     Route::post('purchase-plan',[InAppController::class,'purchasePlan']);

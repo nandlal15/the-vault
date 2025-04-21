@@ -1090,11 +1090,13 @@ class GunDetailController extends Controller
 
             foreach($ids as $accessory_id){
                 $firearm_accessory = FirearmAccessory::where('firearm_id',$data->firearm_id)->where('id',$accessory_id)->first();
+
                 $api_log = new ApiLog();
                 $api_log->user_id = $user_id;
                 $api_log->uri = "detach accessory";
                 $api_log->request  = (json_encode($firearm_accessory));
                 $api_log->save();
+
                 $firearm_accessory->firearm_id = null;
                 $firearm_accessory->save();
             }            
@@ -1868,6 +1870,30 @@ class GunDetailController extends Controller
                 'message'=> $e->getMessage(),
                 ]);
         }
+    }
+
+    public function transferData(Request $request){
+        try{
+            $user_id = JWTAuth::parseToken()->authenticate()->id;
+            $firearm_history = transferRequest::where('user_id',$user_id)
+            // ->orWhere('transfer_user_id',$user_id)
+            ->where('transfer_status','accepted')
+            ->get();
+            return response()->json([
+                'status'=> true,
+                'message'=> 'Success',
+                'data'=>$firearm_history
+            ]);
+
+        }catch(\Exception $e){
+            \Log::error(''. $e->getMessage());
+            return response()->json([
+                'status'=> false,
+                'message'=> $e->getMessage(),
+                'data'=>(object)[]
+            ]);
+        }        
+
     }
 
 

@@ -409,7 +409,7 @@ class UploadCSVController extends Controller
                 $accessory_upload = new FirearmAccessory;
                 $accessory_upload->user_id =$user_id;
                 $accessory_upload->name = $data['accessory_name'];
-                $accessory_upload->firearm_id = $firearm->id;                                         
+                $accessory_upload->firearm_id = $firearm->id ?? null;                                         
                 $accessory_upload->manufacturer_id = !empty($manufacturer->id) ? $manufacturer->id :null;
                 $accessory_upload->model_name = $data['accessory_model'] ?? null;                           
                 $accessory_upload->accessory_condition = !empty($condition->condition_title) ?  strtolower(trim($condition->condition_title)):null;                          

@@ -1007,7 +1007,11 @@ class GunDetailController extends Controller
             $firearmStatus = TransferRequest::where('firearm_id',$request->firearm_id)->where('transfer_user_id',$user_id)->first();
 
             $detachAccessory = DetachTransferAccessory::where('firearm_id',$request->firearm_id)->first();         
-
+             $api_log = new ApiLog();
+            $api_log->user_id = $user_id;
+            $api_log->uri = "detach accessory";
+            $api_log->request  = (json_encode($detachAccessory));
+            $api_log->save();
             Notification::where('id',$request->notification_id)
             ->update(['transfer_request' => $request->transfer_status]);
             // dd($firearmStatus);
@@ -1718,11 +1722,11 @@ class GunDetailController extends Controller
                 }
                 $accessory_delete->save();
 
-                    $api_log = new ApiLog();
-                    $api_log->user_id = $user_id;
-                    $api_log->uri = "accessory delete response";
-                    $api_log->request  = json_encode($accessory_delete);
-                    $api_log->save();
+                    // $api_log = new ApiLog();
+                    // $api_log->user_id = $user_id;
+                    // $api_log->uri = "accessory delete response";
+                    // $api_log->request  = json_encode($accessory_delete);
+                    // $api_log->save();
 
                 // $accessory_delete['accessory_images'] = firearmImage::where('user_id',$user_id)->where('accessory_id',$request->accessory_id)->get();               
 

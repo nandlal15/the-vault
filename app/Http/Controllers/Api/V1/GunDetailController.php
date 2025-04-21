@@ -1002,17 +1002,13 @@ class GunDetailController extends Controller
    
     /**firearm transfer status updated */
     public function firearmTransferStatus(Request $request){
-        try{
+        // try{
             $user_id = JWTAuth::parseToken()->authenticate()->id;
             $firearmStatus = TransferRequest::where('firearm_id',$request->firearm_id)->where('transfer_user_id',$user_id)->first();
 
             $detachAccessory = DetachTransferAccessory::where('firearm_id',$request->firearm_id)->first();  
 
-             $api_log = new ApiLog();
-            $api_log->user_id = $user_id;
-            $api_log->uri = "detach accessory";
-            $api_log->request  = (json_encode($detachAccessory));
-            $api_log->save();
+           
 
             Notification::where('id',$request->notification_id)
             ->update(['transfer_request' => $request->transfer_status]);
@@ -1074,15 +1070,15 @@ class GunDetailController extends Controller
                 }
             }
 
-        }catch(\Exception $e){
-            \Log::error('Firearm transfer request status update api errors :- ' .  $e->getMessage());
-            return response()->json([
-                'status'=>false,
-                'message'=>'',
-                'data'=>(object)[]
+        // }catch(\Exception $e){
+        //     \Log::error('Firearm transfer request status update api errors :- ' .  $e->getMessage());
+        //     return response()->json([
+        //         'status'=>false,
+        //         'message'=>'',
+        //         'data'=>(object)[]
 
-            ]);
-        }
+        //     ]);
+        // }
     }
 
 
@@ -1094,6 +1090,11 @@ class GunDetailController extends Controller
 
             foreach($ids as $accessory_id){
                 $firearm_accessory = FirearmAccessory::where('firearm_id',$data->firearm_id)->where('id',$accessory_id)->first();
+                $api_log = new ApiLog();
+                $api_log->user_id = $user_id;
+                $api_log->uri = "detach accessory";
+                $api_log->request  = (json_encode($firearm_accessory));
+                $api_log->save();
                 $firearm_accessory->firearm_id = null;
                 $firearm_accessory->save();
             }            

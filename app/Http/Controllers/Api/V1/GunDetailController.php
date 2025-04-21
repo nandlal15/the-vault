@@ -1127,11 +1127,7 @@ class GunDetailController extends Controller
             $api_log->request  = json_encode($transferUser);
             $api_log->save();
 
-            $api_log = new ApiLog();
-            $api_log->user_id = $data->user_id;
-            $api_log->uri = "transfer response";
-            $api_log->request  = json_encode($data);
-            $api_log->save();
+           
 
             
             if (!$transferUser && $transferUser == null && $transferUser == '') {
@@ -1163,6 +1159,13 @@ class GunDetailController extends Controller
                     ->where('firearms_detail.id', $data->firearm_id)
                     ->first();
 
+
+                    $api_log = new ApiLog();
+                    $api_log->user_id = $data->user_id;
+                    $api_log->uri = "transfer response";
+                    $api_log->request  = json_encode($firearm);
+                    $api_log->save();
+
                     if($firearm->user_id == $transferUser->id){
                         return response()->json([
                             'status'=>false,
@@ -1176,7 +1179,7 @@ class GunDetailController extends Controller
 
                     if ($firearm) {
                         // firearm transfer
-                        $firearm->user_id = $transferUser->id;
+                        $firearm->user_id = $data->transfer_user_id;
                         $firearm->is_transfer = 1;
                         
                         if($firearm->save()){ 

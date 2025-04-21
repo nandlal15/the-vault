@@ -1717,6 +1717,13 @@ class GunDetailController extends Controller
                     $accessory_delete->delete_date = Carbon::now('UTC')->format('Y-m-d');
                 }
                 $accessory_delete->save();
+
+                    $api_log = new ApiLog();
+                    $api_log->user_id = $user_id;
+                    $api_log->uri = "accessory delete response";
+                    $api_log->request  = json_encode($accessory_delete);
+                    $api_log->save();
+
                 // $accessory_delete['accessory_images'] = firearmImage::where('user_id',$user_id)->where('accessory_id',$request->accessory_id)->get();               
 
                 return response()->json([

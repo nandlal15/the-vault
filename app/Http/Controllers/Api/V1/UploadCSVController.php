@@ -50,7 +50,7 @@ class UploadCSVController extends Controller
             $emptyData    = [];
             $duplicateData = [];
             $wrongData = []; 
-            $newDataInsrt=[];
+            $newDataInsert=[];
                
             if(empty($user_arr)){
                 $status = false;
@@ -72,21 +72,21 @@ class UploadCSVController extends Controller
                     } 
                    
                     if($user->firearm_count <= 5 && $user->firearm_count > 0 && $user->is_premium == 0){
-                        // dd('dsdfsd');
-                        $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData,$wrongData ,$newDataInsrt);                  
+                       
+                        $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData,$wrongData ,$newDataInsert);                  
                     }
                     elseif($user->firearm_count <= 25 && $user->firearm_count > 0 ){                        
 
-                        $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData ,$wrongData,$newDataInsrt);    
+                        $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData ,$wrongData,$newDataInsert);    
                     }
                    elseif($user->firearm_count <= 75 && $user->firearm_count > 0 ){                       
 
-                        $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData ,$wrongData,$newDataInsrt);
+                        $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData ,$wrongData,$newDataInsert);
                     }
                     elseif($user->subscription_plan_id == 'unlimitedvaultplanapp' && $user->is_premium == 1 ){
                        
 
-                        $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData,$wrongData,$newDataInsrt);                            
+                        $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData,$wrongData,$newDataInsert);                            
                                      
                     }else{
                         return response()->json([
@@ -97,7 +97,7 @@ class UploadCSVController extends Controller
                     }  
                              
                     // dd($firearm['status']);
-                    if ($firearm['status'] === false && empty($newDataInsrt)) {                          
+                    if ($firearm['status'] === false && empty($newDataInsert)) {                          
                       
                         if(!empty($wrongData) && empty($duplicateData) && empty($emptyData)){
                             $status = false;
@@ -109,7 +109,7 @@ class UploadCSVController extends Controller
                         }
                         else if(empty($duplicateData) && empty($wrongData) && !empty($emptyData) ){                                
                             $status = false;
-                            $message = 'Requireds field are missing.';
+                            $message = 'Requires field are missing.';
                         }
                         else if(!empty($duplicateData) && !empty($emptyData) && !empty($wrongData)){                                
                             $status = false;
@@ -126,11 +126,11 @@ class UploadCSVController extends Controller
                         }                           
                     }
                     else{  
-                        if(!empty($newDataInsrt) && !empty($duplicateData)){
+                        if(!empty($newDataInsert) && !empty($duplicateData)){
                             $status = true;
                             $message = "Firearms uploaded successfully";
                         }
-                        elseif(!empty($newDataInsrt) && !empty($wrongData) || !empty($emptyData)){
+                        elseif(!empty($newDataInsert) && !empty($wrongData) || !empty($emptyData)){
                              $status = false;
                             $message = "Firearms uploaded successfully but few data are incorrect/missing.";
                         }
@@ -276,7 +276,7 @@ class UploadCSVController extends Controller
     }
 
     /** firearms upload function start */
-    private function processFirearmData($data, $key, $user_id, &$duplicateData, &$wrongData , &$newDataInsrt) {   
+    private function processFirearmData($data, $key, $user_id, &$duplicateData, &$wrongData , &$newDataInsert) {   
        
         $data['caliber']  = strtolower(trim($data['caliber']));
         $data['category_name'] = strtolower(trim($data['category_name']));
@@ -344,7 +344,7 @@ class UploadCSVController extends Controller
                 $firearm_upload->firearm_market_value = (float)$data['market_value'];           
                 $firearm_upload->firearm_cost = (float)$data['cost'];          
                 if($firearm_upload->save()){
-                    $newDataInsrt[] = $key + 1;
+                    $newDataInsert[] = $key + 1;
                     $user =User::where('status',1)->where('deleted_at',0)->where('id',$user_id)->first();
                     // print_r($user);
                     if($user->firearm_count != 0){
@@ -403,19 +403,7 @@ class UploadCSVController extends Controller
             
             $firearm = GunDetail::where('serial_number',$data['serial_number'])->where('deleted_at',0)->select('id')->where('user_id',$user_id)->first();
             // if(!$firearm){
-            //     $accessory_upload = new FirearmAccessory;
-            //     $accessory_upload->user_id =$user_id;
-            //     $accessory_upload->name = $data['accessory_name'];                                                     
-            //     $accessory_upload->manufacturer_id = !empty($manufacturer->id) ? $manufacturer->id :null;
-            //     $accessory_upload->model_name = $data['accessory_model'] ?? null;                           
-            //     $accessory_upload->accessory_condition = !empty($condition->condition_title) ?  strtolower(trim($condition->condition_title)):null;                          
-            //     $accessory_upload->market_value = (float)$data['accessory_market_value'];           
-            //     $accessory_upload->cost = (float)$data['accessory_cost'];                             
-            //     $accessory_upload->save();  
-            //     if($accessory_upload->save()){ 
-            //         return ['status' => true];
-            //     }                        
-            //     return ['status' => false];   
+                // $wrongData[] = $key + 1;
             // }
             // else{
                 $accessory_upload = new FirearmAccessory;
@@ -427,7 +415,7 @@ class UploadCSVController extends Controller
                 $accessory_upload->accessory_condition = !empty($condition->condition_title) ?  strtolower(trim($condition->condition_title)):null;                          
                 $accessory_upload->market_value = (float)$data['accessory_market_value'];           
                 $accessory_upload->cost = (float)$data['accessory_cost'];                             
-                $accessory_upload->save();  
+                // $accessory_upload->save();  
                 if($accessory_upload->save()){ 
                     return ['status' => true];
                 }                        

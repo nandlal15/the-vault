@@ -898,12 +898,13 @@ class GunDetailController extends Controller
                 $user = User::where('id',$user_id)->where('status',1)->where('deleted_at',0)->first();     
                 
                 
-                $api_log = new ApiLog();
-                $api_log->user_id = $user_id;
-                $api_log->uri = "transfer request";
-                $api_log->request  = json_encode($request->all());
-                $api_log->save();
-                DB::enableQueryLog();
+                // $api_log = new ApiLog();
+                // $api_log->user_id = $user_id;
+                // $api_log->uri = "transfer request";
+                // $api_log->request  = json_encode($request->all());
+                // $api_log->save();
+
+                // DB::enableQueryLog();
                 $firearm = GunDetail::where('firearms_detail.user_id', $user_id)
                 ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
                 ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
@@ -918,11 +919,11 @@ class GunDetailController extends Controller
                 ->where('firearms_detail.id', $request->firearm_id)
                 ->first();
                 // dd(DB::getQueryLog());
-                $api_log = new ApiLog();
-                $api_log->user_id = $user_id;
-                $api_log->uri = "transfer response";
-                $api_log->request  = json_encode(DB::getQueryLog());
-                $api_log->save();
+                // $api_log = new ApiLog();
+                // $api_log->user_id = $user_id;
+                // $api_log->uri = "transfer response";
+                // $api_log->request  = json_encode(DB::getQueryLog());
+                // $api_log->save();
 
                 $firearmRequest = TransferRequest::where('firearm_id',$request->firearm_id)->where('user_id',$user_id)->where('transfer_status',"pending")->first();               
 
@@ -1109,6 +1110,13 @@ class GunDetailController extends Controller
         try {         
             
             $transferUser = User::where('id', $data->transfer_user_id)->where('status', 1)->where('deleted_at', 0)->first();
+
+                $api_log = new ApiLog();
+                $api_log->user_id = $data->transfer_user_id;
+                $api_log->uri = "transfer response";
+                $api_log->request  = json_encode($transferUser);
+                $api_log->save();
+
             
             if (!$transferUser && $transferUser == null && $transferUser == '') {
                 return response()->json([

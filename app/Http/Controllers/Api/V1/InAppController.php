@@ -102,11 +102,11 @@ class InAppController extends Controller
         }else{
             $res = $this->checkPlanStatus($request->platform, $request->receipt, 'purchase', $request->plan_id);
 
-            $api_log = new ApiLog();
-            $api_log->user_id = 123;
-            $api_log->uri = "purchasePlan";
-            $api_log->request  = (json_encode($res));
-            $api_log->save();
+            // $api_log = new ApiLog();
+            // $api_log->user_id = 123;
+            // $api_log->uri = "purchasePlan";
+            // $api_log->request  = (json_encode($res));
+            // $api_log->save();
 
 
             if ($res['status']) {
@@ -356,11 +356,11 @@ class InAppController extends Controller
                                 $end_date = date("Y-m-d", $purchase['expires_date_ms'] / 1000);
                                 $plan_status['data']['end_date'] = $end_date;
 
-                                $api_log = new ApiLog();
-                                $api_log->user_id = 123;
-                                $api_log->uri = "enddate";
-                                $api_log->request  = (json_encode($end_date));
-                                $api_log->save();
+                                // $api_log = new ApiLog();
+                                // $api_log->user_id = 123;
+                                // $api_log->uri = "enddate";
+                                // $api_log->request  = (json_encode($end_date));
+                                // $api_log->save();
 
                             }
                         }

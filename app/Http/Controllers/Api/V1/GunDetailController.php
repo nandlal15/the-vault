@@ -317,6 +317,9 @@ class GunDetailController extends Controller
 
             ]);
 
+
+           
+
             if ($validator->fails()) {
                 return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
             } else {
@@ -332,6 +335,13 @@ class GunDetailController extends Controller
                 }
 
                 $userId = JWTAuth::parseToken()->authenticate()->id;
+
+                // $api_log = new ApiLog();
+                // $api_log->user_id = $userId;
+                // $api_log->uri = "transfer response";
+                // $api_log->request  = json_encode($request->all());
+                // $api_log->save();
+
 
                 $accessory_details = new FirearmAccessory();
                 if (isset($request->firearm_id)) {
@@ -1111,11 +1121,17 @@ class GunDetailController extends Controller
             
             $transferUser = User::where('id', $data->transfer_user_id)->where('status', 1)->where('deleted_at', 0)->first();
 
-                $api_log = new ApiLog();
-                $api_log->user_id = $data->transfer_user_id;
-                $api_log->uri = "transfer response";
-                $api_log->request  = json_encode($transferUser);
-                $api_log->save();
+            $api_log = new ApiLog();
+            $api_log->user_id = $data->transfer_user_id;
+            $api_log->uri = "transfer user data ";
+            $api_log->request  = json_encode($transferUser);
+            $api_log->save();
+
+            $api_log = new ApiLog();
+            $api_log->user_id = $data->user_id;
+            $api_log->uri = "transfer response";
+            $api_log->request  = json_encode($data);
+            $api_log->save();
 
             
             if (!$transferUser && $transferUser == null && $transferUser == '') {

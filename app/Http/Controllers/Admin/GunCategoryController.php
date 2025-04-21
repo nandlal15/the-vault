@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\FirearmAccessory;
+use App\Models\GunDetail;
 use Illuminate\Http\Request;
 use App\Models\GunCategory;
 use App\Models\DropdownOption;
@@ -117,6 +119,10 @@ class GunCategoryController extends Controller
     {
         $id = $request->id;
         $row = GunCategory::whereId($id)->first();
+        $firearm = GunDetail::where('firearm_category_id',$id)->first();
+        if($firearm->count() > 0){
+            return redirect()->back()->with('error_msg', "Category status can't be changed because it's already used.");
+        }
         $row->status = $row->status == 1 ? 0 : 1;
         $row->save();
 
@@ -147,8 +153,8 @@ class GunCategoryController extends Controller
     {
         try {
             $validator = Validator::make($request->all(), [               
-                            'category_name' => 'required|max:100|min:5',                           
-                        ]);
+                'category_name' => 'required|max:100|min:5',                           
+            ]);
             if ($validator->fails()) {
                 foreach ($validator->messages()->getMessages() as $field_name => $messages) {
                     if (!isset($firstError))
@@ -192,6 +198,10 @@ class GunCategoryController extends Controller
         try{
 
             $gun_category = GunCategory::find($id);
+            $firearm = GunDetail::where('firearm_category_id',$id)->first();
+            if($firearm->count() > 0){
+                return redirect()->back()->with('error_msg', "Category can't be deleted because it's already used.");
+            }
             $categoryOption = DropdownOption::where('option',$gun_category->category_name)->first();
             
             $gun_category->deleted_at =1; 
@@ -211,8 +221,6 @@ class GunCategoryController extends Controller
         }
     }
     /** gun category delete function end*/
-
-
 
     
 }

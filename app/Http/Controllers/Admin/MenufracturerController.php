@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 
 use App\Http\Controllers\Controller;
+use App\Models\FirearmAccessory;
 use Illuminate\Http\Request;
 use App\Models\GunCategory;
+use App\Models\GunDetail;
 use App\Models\Menufracturer;
 use App\Models\DropdownOption;
 use App\Models\AccessoriesDropdownOption;
@@ -127,6 +129,11 @@ class MenufracturerController extends Controller
         $id = $request->id;
         // dd($id);
         $row = Menufracturer::whereId($id)->first();
+        $firearm = GunDetail::where('manufacturer_id',$id)->first();
+        $accessory = FirearmAccessory::where('manufacturer_id',$id)->first();
+        if($firearm->count() > 0 || $accessory->count() > 0) {
+            return redirect()->back()->with('error_msg', "Manufacturer status can't be changed because it's already used.");
+        }
         // dd($row);
         $row->status = $row->status == 1 ? 0 : 1;
         $row->save();
@@ -231,6 +238,12 @@ class MenufracturerController extends Controller
     /** gun category delete function start*/
     public function destroy(Request $request, $id){
        $gun_category = Menufracturer::find($id);
+        $firearm = GunDetail::where('manufacturer_id',$id)->first();
+        $accessory = FirearmAccessory::where('manufacturer_id',$id)->first();
+        if($firearm->count() > 0 || $accessory->count() > 0) {
+            return redirect()->back()->with('error_msg', "Manufacturer can't be deleted because it's already used.");
+        }
+
         $manufacturer = DropdownOption::where('option',$gun_category->manufacturer_name)->first();
         $manufacturer_option = AccessoriesDropdownOption::where('accessory_option',$gun_category->manufacturer_name)->first();
 

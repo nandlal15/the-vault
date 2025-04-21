@@ -903,7 +903,7 @@ class GunDetailController extends Controller
                 $api_log->uri = "transfer request";
                 $api_log->request  = json_encode($request->all());
                 $api_log->save();
-                
+                DB::enableQueryLog();
                 $firearm = GunDetail::where('firearms_detail.user_id', $user_id)
                 ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
                 ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
@@ -917,11 +917,11 @@ class GunDetailController extends Controller
                 ->with('firearm_accessories','firearm_accessories.accessories_menufracturers','firearm_images','firearm_accessories.accessories_images')
                 ->where('firearms_detail.id', $request->firearm_id)
                 ->first();
-
+                // dd(DB::getQueryLog());
                 $api_log = new ApiLog();
                 $api_log->user_id = $user_id;
                 $api_log->uri = "transfer response";
-                $api_log->request  = json_encode($firearm);
+                $api_log->request  = json_encode(DB::getQueryLog());
                 $api_log->save();
 
                 $firearmRequest = TransferRequest::where('firearm_id',$request->firearm_id)->where('user_id',$user_id)->where('transfer_status',"pending")->first();               

@@ -892,10 +892,19 @@ class GunDetailController extends Controller
                 ]);
             } else {
 
+
+
                 $user_id = JWTAuth::parseToken()->authenticate()->id;
-                $user = User::where('id',$user_id)->where('status',1)->where('deleted_at',0)->first();             
+                $user = User::where('id',$user_id)->where('status',1)->where('deleted_at',0)->first();     
                 
-                $firearm = GunDetail::where('firearms_detail.user_id', $user->id)
+                
+                $api_log = new ApiLog();
+                $api_log->user_id = $user_id;
+                $api_log->uri = "transfer request";
+                $api_log->request  = json_encode($request->all());
+                $api_log->save();
+                
+                $firearm = GunDetail::where('firearms_detail.user_id', $user_id)
                 ->leftJoin('firearm_categories', 'firearm_categories.id', '=', 'firearms_detail.firearm_category_id')
                 ->leftJoin('firearm_menufracturers', 'firearm_menufracturers.id', '=', 'firearms_detail.manufacturer_id')
                 ->leftJoin('transfer_requests', 'transfer_requests.firearm_id', '=', 'firearms_detail.id')
@@ -908,6 +917,12 @@ class GunDetailController extends Controller
                 ->with('firearm_accessories','firearm_accessories.accessories_menufracturers','firearm_images','firearm_accessories.accessories_images')
                 ->where('firearms_detail.id', $request->firearm_id)
                 ->first();
+
+                $api_log = new ApiLog();
+                $api_log->user_id = $user_id;
+                $api_log->uri = "transfer response";
+                $api_log->request  = json_encode($firearm);
+                $api_log->save();
 
                 $firearmRequest = TransferRequest::where('firearm_id',$request->firearm_id)->where('user_id',$user_id)->where('transfer_status',"pending")->first();               
 

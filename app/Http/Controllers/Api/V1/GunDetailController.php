@@ -1006,12 +1006,14 @@ class GunDetailController extends Controller
             $user_id = JWTAuth::parseToken()->authenticate()->id;
             $firearmStatus = TransferRequest::where('firearm_id',$request->firearm_id)->where('transfer_user_id',$user_id)->first();
 
-            $detachAccessory = DetachTransferAccessory::where('firearm_id',$request->firearm_id)->first();         
+            $detachAccessory = DetachTransferAccessory::where('firearm_id',$request->firearm_id)->first();  
+
              $api_log = new ApiLog();
             $api_log->user_id = $user_id;
             $api_log->uri = "detach accessory";
             $api_log->request  = (json_encode($detachAccessory));
             $api_log->save();
+
             Notification::where('id',$request->notification_id)
             ->update(['transfer_request' => $request->transfer_status]);
             // dd($firearmStatus);
@@ -1086,7 +1088,7 @@ class GunDetailController extends Controller
 
     /** accessory detach from firearm function */
     public function accessoryDetachFirearm($data){
-        try{            
+        // try{            
             $user_id = JWTAuth::parseToken()->authenticate()->id;
             $ids = explode(',',$data->accessories_id);
 
@@ -1102,14 +1104,14 @@ class GunDetailController extends Controller
                 'data'=>(object)[]
             ]);
 
-        }catch(\Exception $e){
-            return response()->json([
-                'status'=>false,
-                'message'=>$e->getMessage(),
-                'data'=>(object)[]
-            ]);
+        // }catch(\Exception $e){
+        //     return response()->json([
+        //         'status'=>false,
+        //         'message'=>$e->getMessage(),
+        //         'data'=>(object)[]
+        //     ]);
 
-        }
+        // }
     }
     /** accessory detach from firearm function */
 

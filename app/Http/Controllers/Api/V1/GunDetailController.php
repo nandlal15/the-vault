@@ -1755,6 +1755,35 @@ class GunDetailController extends Controller
         }
     }
     /** firearm export data function end */  
+
+     /** accessory export data function start */
+     public function accessoryExportData(Request $request)
+     {
+         try {     
+ 
+             $accessoryId = (int) $request->id;
+             $export = new FirearmAccessoryExport($accessoryId);
+ 
+                 // Generate and store the export file
+             $fileName = 'accessory_' . time() . '-' . $accessoryId . '.xlsx';
+             Excel::store($export, 'uploads/excel-data/' . $fileName, 'real_public');            
+ 
+             $download_url = asset('uploads/excel-data/'.$fileName) ; 
+ 
+             return response()->json([
+                 'status' => true,
+                 'message' => '',
+                 'data' =>  $download_url ,
+             ]);
+ 
+         } catch (\Exception $e) {
+             return response()->json([
+                 'status' => false,
+                 'message' => $e->getMessage(),
+             ]);
+         }
+     }
+     /** accessory export data function end */
     
     public function manufacturerCreate(Request $request){
         try{

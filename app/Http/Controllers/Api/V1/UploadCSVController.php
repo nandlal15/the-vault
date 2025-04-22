@@ -71,20 +71,19 @@ class UploadCSVController extends Controller
                         
                     } 
                    
-                    if($user->firearm_count <= 5 && $user->firearm_count > 0 && $user->is_premium == 0){
+                    if($user->firearm_count <= 10 && $user->firearm_count > 0 && $user->is_premium == 0){
                        
                         $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData,$wrongData ,$newDataInsert);                  
                     }
-                    elseif($user->firearm_count <= 25 && $user->firearm_count > 0 ){                        
+                    elseif($user->firearm_count > 0 ){                        
 
                         $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData ,$wrongData,$newDataInsert);    
                     }
-                   elseif($user->firearm_count <= 75 && $user->firearm_count > 0 ){                       
+                //    elseif($user->firearm_count > 0 ){                       
 
-                        $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData ,$wrongData,$newDataInsert);
-                    }
-                    elseif($user->subscription_plan_id == 'unlimitedvaultplanapp' && $user->is_premium == 1 ){
-                       
+                //         $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData ,$wrongData,$newDataInsert);
+                //     }
+                    elseif($user->subscription_plan_id == 'unlimitedvaultplanapp' && $user->is_premium == 1 ){                       
 
                         $firearm = $this->processFirearmData($data ,$key, $user_id, $duplicateData,$wrongData,$newDataInsert);                            
                                      

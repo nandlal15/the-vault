@@ -56,12 +56,10 @@ class UploadCSVController extends Controller
                 $status = false;
                 $message ="CSV/XLSX file is empty.";
             }    
-            
            
             foreach ($user_arr as $key => $data) {  
 
-                $user =User::where('status',1)->where('deleted_at',0)->where('id',$user_id)->first(); 
-                             
+                $user =User::where('status',1)->where('deleted_at',0)->where('id',$user_id)->first();                        
                   
                 if ($data['caliber'] && $data['serial_number'] && $data['category_name']) {
 
@@ -430,8 +428,8 @@ class UploadCSVController extends Controller
     /** download firearm template function start*/
     public function firearmTemplateDownload(){
         try{
-             $firearm_template = "https://vaultguard.app/public/firearm-template/firearms.xlsx";
-             $accessories_template = "https://vaultguard.app/public/firearm-template/accessories.xlsx";
+             $firearm_template = "https://demo.dev9server.com/the-vault/public/firearm-template/firearms.xlsx";
+             $accessories_template = "https://demo.dev9server.com/the-vault/public/firearm-template/accessories.xlsx";
              return response()->json([
                 'status'=>true,              
                 'firearm_template'=>$firearm_template,

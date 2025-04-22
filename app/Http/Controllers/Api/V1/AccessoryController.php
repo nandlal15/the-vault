@@ -46,7 +46,7 @@ class AccessoryController extends Controller
         try{
             $validator = Validator::make($request->all(),[
                 'accessories_id'=>'required',
-                'firearm_id'=>'required'
+                'firearm_id'=>'nullable'
             ]);
             if($validator->fails()){
                 return response()->json([
@@ -57,7 +57,7 @@ class AccessoryController extends Controller
             }
             $user_id = JWTAuth::parseToken()->authenticate()->id;
            
-            $firearm_accessory = FirearmAccessory::where('firearm_id',$request->firearm_id)->where('id',$request->accessories_id)->first();
+            $firearm_accessory = FirearmAccessory::where('id',$request->accessories_id)->first();
             $firearm_accessory->firearm_id = null;
             $firearm_accessory->save();
         

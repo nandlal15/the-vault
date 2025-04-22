@@ -45,7 +45,7 @@ class AccessoryController extends Controller
     public function accessoryDetachFirearm(Request $request){
         try{
             $validator = Validator::make($request->all(),[
-                'accessories_id'=>'required|array',
+                'accessories_id'=>'required',
                 'firearm_id'=>'required'
             ]);
             if($validator->fails()){
@@ -56,11 +56,11 @@ class AccessoryController extends Controller
                 ]);
             }
             $user_id = JWTAuth::parseToken()->authenticate()->id;
-            foreach($request->accessories_id as $accessory_id){
-                $firearm_accessory = FirearmAccessory::where('firearm_id',$request->firearm_id)->where('id',$accessory_id)->first();
-                $firearm_accessory->firearm_id = null;
-                $firearm_accessory->save();
-            }
+           
+            $firearm_accessory = FirearmAccessory::where('firearm_id',$request->firearm_id)->where('id',$request->accessories_id)->first();
+            $firearm_accessory->firearm_id = null;
+            $firearm_accessory->save();
+        
             
             $firearm = GunDetail::where('id',$request->firearm_id)->with('firearm_accessories')->where('user_id',$user_id)->first();
             return response()->json([

@@ -1588,6 +1588,7 @@ class GunDetailController extends Controller
                 'cost' => 'nullable',
                 'images' => 'nullable',
                 'accessory_id' => 'required',
+                'firearm_id' => 'nullable',
                 // 'accessory_document_id' => 'nullable|array',
                 'accessory_document' => 'nullable',
                
@@ -1600,6 +1601,9 @@ class GunDetailController extends Controller
                 $accessory_details = FirearmAccessory::where('user_id', $userId)->where('id', $request->accessory_id)->with('accessories_menufracturers')->first();
 
                 if ($accessory_details) {
+                    if($request->firearm_id){
+                        $accessory_details->firearm_id = $request->firearm_id;
+                    }
                     $accessory_details->name = $request->name;
                     $accessory_details->manufacturer_id = (integer) $request->menufacturer_id;
                     $accessory_details->model_name = $request->model_name;

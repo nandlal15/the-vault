@@ -31,8 +31,8 @@ class FirearmAccessoryExport implements FromCollection, WithHeadings
 
         $datas = [
             // 'id'=>$firearm_accessory_export->id,
-            'serial_number' => $firearm_accessory_export->firearm->serial_number,
-            'caliber' => $firearm_accessory_export->firearm->firearm_name,
+            'serial_number' => $firearm_accessory_export->firearm->serial_number ?? '',
+            'caliber' => $firearm_accessory_export->firearm->firearm_name ?? '',
             'accessory_name' => $firearm_accessory_export->name,
             'manufacturer_name' => $firearm_accessory_export->accessories_menufracturers->manufacturer_name,
             'accessory_model' => $firearm_accessory_export->model_name,            

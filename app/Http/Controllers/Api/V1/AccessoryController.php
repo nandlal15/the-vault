@@ -187,6 +187,9 @@ class AccessoryController extends Controller
     /**accessory list for selection in add firearm */
 
 
+    
+
+
 
 
 }

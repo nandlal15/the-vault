@@ -27,6 +27,7 @@ use App\Http\Controllers\Api\V1\AccessoryController;
 Route::group(['namespace' => 'Api'], function () {
     Route::post('get-auth-token', [HomeController::class, 'getAuthToken']);
     Route::any('free-trail',[InAppController::class,'checkFreeTrialExpiry']);  
+    Route::post('error-log',[HomeController::class,'errorLogCheck']);
 
 
     Route::group(['middleware' => ['verifyAuthToken']], function () {

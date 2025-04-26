@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Setting;
 use App\Models\AppSetting;
+use Illuminate\Support\Facades\DB;
+
+
 
 
 use Validator;
@@ -46,5 +49,30 @@ class HomeController extends Controller
         } catch (\Exception $e) {
             return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => []]);
         }
+    }
+
+    //front end only error log checking other wise not need
+    public function errorLogCheck(Request $request){
+       
+            $data = $request->all();
+            $validator = Validator::make($data, [
+                'error_msg' => 'nullable',
+            ]);
+
+            if ($validator->fails()) {
+                $error = $validator->errors()->first();
+                return response()->json(['status' => false, 'message' => $error]);
+            }else{
+                $error_msg = $request->error_msg;
+                if($error_msg != null && $error_msg != ''){                      
+                   DB::table('app_error_logs')->insert([
+                    'error_msg' => $error_msg,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                   ]);
+                }
+                return response()->json(true);
+            }
+       
     }
 }

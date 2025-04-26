@@ -66,9 +66,7 @@ class HomeController extends Controller
                 $error_msg = $request->error_msg;
                 if($error_msg != null && $error_msg != ''){                      
                    DB::table('app_error_logs')->insert([
-                    'error_msg' => $error_msg,
-                    'created_at' => now(),
-                    'updated_at' => now(),
+                    'error_msg' => $error_msg                   
                    ]);
                 }
                 return response()->json(true);

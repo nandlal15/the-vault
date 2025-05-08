@@ -604,7 +604,9 @@ class GunDetailController extends Controller
                             ->where('detach_transfer_accessories.firearm_id', $request->firearm_id);
                     });
                 }, 
-                'firearm_accessories.accessories_menufracturers'
+                'firearm_accessories.accessories_menufracturers',
+                'firearm_accessories.accessories_images',
+                'firearm_accessories.accessory_document'
             ])
             ->first();
 
@@ -954,8 +956,8 @@ class GunDetailController extends Controller
                     $detach_accessory->accessories_id = $request->accessories_id;
                     $detach_accessory->save();  
                 }
-
-                $message = `Firearm transfer request has sent by ` . $user->user_name;      
+                
+                $message = $user->user_name . ' sent you a transfer request. Click to view and accept or reject this transfer';      
                 $title = "Firearm transfer request";
                 $type = "firearm_request";
                 

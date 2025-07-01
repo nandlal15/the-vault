@@ -14,6 +14,7 @@ use Tymon\JWTAuth\Exceptions\JWTException;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use App\Models\ApiLog;
+use Log;
 
 use ReceiptValidator\iTunes\Validator as iTunesValidator;
 use ReceiptValidator\GooglePlay\Validator as PlayValidator;
@@ -141,7 +142,7 @@ class InAppController extends Controller
                 }
                 $payment->save();
 
-                $count = 0;
+                $count = 5;
                     if($request->plan_id == 'smallstash' || $request->plan_id == 'smallstashyearly'){
                         $count = 10;
                     }
@@ -257,7 +258,7 @@ class InAppController extends Controller
                 $payment->receipt = $request->receipt;
             }
             $payment->save();
-            $count = 0;
+            $count = 5;
             if($request->plan_id == 'smallstashmonthly' || $request->plan_id == 'smallstashmonthly'){
                 $count = 10;
             }
@@ -346,6 +347,8 @@ class InAppController extends Controller
                     $plan_status['status'] = true;
 
                     if($plan_type == 'purchase'){
+                            \Log::info($decodeResponse);
+
                         foreach ($decodeResponse['receipt']['in_app'] as $purchase) {
                             $transaction_id = $purchase['transaction_id'];
                             $product_id = $purchase['product_id'];
@@ -454,6 +457,7 @@ class InAppController extends Controller
                             ->setProductId($receipt->productId)
                             ->setPurchaseToken($receipt->purchaseToken)
                             ->validateSubscription();
+                            \Log::info($response);
 
                         foreach ((array) $response as $key => $value) {
                             foreach ((array) $value as $key_inner => $value_inner) {

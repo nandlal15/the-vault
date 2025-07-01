@@ -349,6 +349,13 @@ class InAppController extends Controller
                     if($plan_type == 'purchase'){
                             \Log::info($decodeResponse);
 
+                            $api_log = new ApiLog();
+                            $api_log->user_id = 123;
+                            $api_log->uri = "purchasePlan res------";
+                            $api_log->request  = (json_encode($decodeResponse));
+                            $api_log->save();
+
+
                         foreach ($decodeResponse['receipt']['in_app'] as $purchase) {
                             $transaction_id = $purchase['transaction_id'];
                             $product_id = $purchase['product_id'];
@@ -458,6 +465,12 @@ class InAppController extends Controller
                             ->setPurchaseToken($receipt->purchaseToken)
                             ->validateSubscription();
                             \Log::info($response);
+
+                            $api_log = new ApiLog();
+                            $api_log->user_id = 123;
+                            $api_log->uri = "purchase Plan response========";
+                            $api_log->request  = (json_encode($response));
+                            $api_log->save();
 
                         foreach ((array) $response as $key => $value) {
                             foreach ((array) $value as $key_inner => $value_inner) {

@@ -141,7 +141,7 @@ class InAppController extends Controller
                 }
                 $payment->save();
 
-                $count = '';
+                $count = 0;
                     if($request->plan_id == 'smallstash' || $request->plan_id == 'smallstashyearly'){
                         $count = 10;
                     }
@@ -257,7 +257,7 @@ class InAppController extends Controller
                 $payment->receipt = $request->receipt;
             }
             $payment->save();
-            $count = '';
+            $count = 0;
             if($request->plan_id == 'smallstashmonthly' || $request->plan_id == 'smallstashmonthly'){
                 $count = 10;
             }

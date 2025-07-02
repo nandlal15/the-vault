@@ -4,7 +4,7 @@ namespace App\Http\Middleware;
 use App\Providers\RouteServiceProvider;
 
 use Closure;
-use JWTAuth;
+use Tymon\JWTAuth\Facades\JWTAuth;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 class UserActiveMiddleware

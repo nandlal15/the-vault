@@ -6,7 +6,7 @@ use Closure;
 use Tymon\JWTAuth\Middleware\GetUserFromToken;
 use Tymon\JWTAuth\Exceptions\JWTException;
 use Tymon\JWTAuth\Exceptions\TokenExpiredException;
-use JWTAuth;
+use Tymon\JWTAuth\Facades\JWTAuth;
 use Illuminate\Support\Facades\Auth;
 
 class TokenExpiryMiddleware
@@ -43,7 +43,7 @@ class TokenExpiryMiddleware
 
         if (!$user) {
             $response['message'] = 'User not found!';
-            return response()->json($response, 201);
+            return response()->json($response, 401);
         }
 
         return $next($request);

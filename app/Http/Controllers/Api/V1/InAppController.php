@@ -14,7 +14,7 @@ use Tymon\JWTAuth\Exceptions\JWTException;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use App\Models\ApiLog;
-use Log;
+
 
 use ReceiptValidator\iTunes\Validator as iTunesValidator;
 use ReceiptValidator\GooglePlay\Validator as PlayValidator;

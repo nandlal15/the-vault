@@ -472,7 +472,7 @@ class InAppController extends Controller
                                     $api_log = new ApiLog();
                                     $api_log->user_id = 123;
                                     $api_log->uri = "purchase Plan inner value response ========";
-                                    $api_log->request  = (json_encode($value_inner));
+                                    $api_log->request  = (json_encode($key_inner));
                                     $api_log->save();
 
 

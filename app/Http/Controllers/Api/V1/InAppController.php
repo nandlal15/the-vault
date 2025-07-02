@@ -347,7 +347,7 @@ class InAppController extends Controller
                     $plan_status['status'] = true;
 
                     if($plan_type == 'purchase'){
-                            \Log::info($decodeResponse);
+                          
 
                             $api_log = new ApiLog();
                             $api_log->user_id = 123;
@@ -464,7 +464,7 @@ class InAppController extends Controller
                             ->setProductId($receipt->productId)
                             ->setPurchaseToken($receipt->purchaseToken)
                             ->validateSubscription();
-                            \Log::info($response);
+                           
 
                             $api_log = new ApiLog();
                             $api_log->user_id = 123;

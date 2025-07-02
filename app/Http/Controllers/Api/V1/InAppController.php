@@ -465,14 +465,25 @@ class InAppController extends Controller
                             ->setPurchaseToken($receipt->purchaseToken)
                             ->validateSubscription();                          
 
-                            
+                                    $api_log = new ApiLog();
+                                    $api_log->user_id = 123;
+                                    $api_log->uri = "purchase Plan inner value response ========";
+                                    $api_log->request  = (json_encode($response));
+                                    $api_log->save();
+
                             foreach ((array) $response as $key => $value) {
                                 foreach ((array) $value as $key_inner => $value_inner) {
 
                                     $api_log = new ApiLog();
                                     $api_log->user_id = 123;
-                                    $api_log->uri = "purchase Plan inner value response ========";
+                                    $api_log->uri = "purchase Plan inner key response ========";
                                     $api_log->request  = (json_encode($key_inner));
+                                    $api_log->save();
+
+                                    $api_log = new ApiLog();
+                                    $api_log->user_id = 123;
+                                    $api_log->uri = "purchase Plan inner value response ========";
+                                    $api_log->request  = (json_encode($value_inner));
                                     $api_log->save();
 
 

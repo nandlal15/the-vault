@@ -468,11 +468,14 @@ class InAppController extends Controller
                             
                             foreach ((array) $response as $key => $value) {
                                 foreach ((array) $value as $key_inner => $value_inner) {
-                                $api_log = new ApiLog();
-                                $api_log->user_id = 123;
-                                $api_log->uri = "purchase Plan response========";
-                                $api_log->request  = (json_encode($value_inner));
-                                $api_log->save();
+
+                                    $api_log = new ApiLog();
+                                    $api_log->user_id = 123;
+                                    $api_log->uri = "purchase Plan inner value response ========";
+                                    $api_log->request  = (json_encode($value_inner));
+                                    $api_log->save();
+
+
                                 if ($key_inner == "startTimeMillis") {
                                     $plan_status['data']['start_date'] = date("Y-m-d", $value_inner / 1000);
                                 }
@@ -481,7 +484,6 @@ class InAppController extends Controller
                                 }
                             }
                         }
-
                     }
 
 

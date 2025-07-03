@@ -24,7 +24,7 @@
 
                                     <tr>
                                         <th>Promo Code</th>
-                                        <td>{{ $user->promo_code ?? "Does not use any promo code" }}</td>
+                                        <td>{{ $user->promo_code ?? "Currently does not use any promo code." }}</td>
                                     </tr>
 
 

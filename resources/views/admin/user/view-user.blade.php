@@ -23,6 +23,12 @@
                                     </tr>
 
                                     <tr>
+                                        <th>Promo Code</th>
+                                        <td>{{ $user->promo_code ?? "Does not use any promo code" }}</td>
+                                    </tr>
+
+
+                                    <tr>
                                         <th>Email</th>
                                         <td>{{ $user->email }}</td>
                                     </tr>

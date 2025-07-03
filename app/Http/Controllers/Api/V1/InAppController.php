@@ -69,7 +69,8 @@ class InAppController extends Controller
             'platform' => 'required|String|in:ANDROID,IOS',
             'plan_id' => 'required',
             'transaction_id'=>'required',           
-            'amount' => 'required'
+            'amount' => 'required',
+            'promo_code'=>'nullable'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -133,6 +134,7 @@ class InAppController extends Controller
                 $payment->end_date = $end_date;
                 $payment->plan_id = $plan->plan_id;
                 $payment->amount = $request->amount ;
+                $payment->promo_code = $request->promo_code;
                 $payment->status = 1;
 
                 if ($request->platform == 'IOS') {
@@ -161,6 +163,7 @@ class InAppController extends Controller
                     $user->is_free = 0;
                     $user->subscription_plan_id = $plan->plan_id;
                     $user->firearm_count= $count;
+                    $user->promo_code = $request->promo_code;
                     $user->save();
                     
                     return response()->json([
@@ -203,7 +206,8 @@ class InAppController extends Controller
             'platform' => 'required|String|in:ANDROID,IOS',
             // 'plan_id' => 'required',
             // 'start_date' => 'required',
-            'amount' => 'required'
+            'amount' => 'required',
+            'promo_code'=>'nullable'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -250,6 +254,7 @@ class InAppController extends Controller
             $payment->start_date = $start_date;
             $payment->end_date = $end_date;
             $payment->plan_id = $plan->id;
+            $payment->promo_code = $request->promo_code;
             $payment->status = 1;
 
             if ($request->platform == 'IOS') {
@@ -278,6 +283,7 @@ class InAppController extends Controller
             $user->is_free = 0;
             $user->subscription_plan_id = $plan->plan_id;
             $user->firearm_count=$count;
+            $user->promo_code =$request->promo_code;
             $user->save();
             return response()->json([
                 'status' => true,

@@ -55,6 +55,8 @@
                 {
                     data: 'promo_code',
                     name: 'promo_code',
+                    orderable:true,
+                    searchable:true,
                     render:function(data){
                         return data?.data ?? "N/A";
                     }

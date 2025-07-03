@@ -20,6 +20,7 @@
                                 <thead>
                                     <tr>
                                         <th>#</th>
+                                        <th>Promo Code</th>
                                         <th>Name</th>
                                         <th>Email</th>                                      
                                         <th>Status</th>
@@ -46,30 +47,17 @@
             processing: true,
             serverSide: false,
             ajax: "{{ route('admin.users-list') }}",
-            /*dom: 'Blfrtip',
-              buttons: [
-                   {
-                       extend: 'pdf',
-                       exportOptions: {
-                           columns: [1,2,3] // Column index which needs to export
-                       }
-                   },
-                   {
-                       extend: 'csv',
-                       exportOptions: {
-                           columns: [1,2,3] // Column index which needs to export
-                       }
-                   },
-                   {
-                       extend: 'excel',
-                       exportOptions: {
-                           columns: [1,2,3] // Column index which needs
-                   }, to export
-                       }
-              ],*/
+        
             columns: [{
                     data: 'DT_RowIndex',
                     searchable: false
+                },
+                {
+                    data: 'promo_code',
+                    name: 'promo_code',
+                    render:function(data){
+                        return data?.data ?? "N/A";
+                    }
                 },
                 {
                     data: 'user_name'

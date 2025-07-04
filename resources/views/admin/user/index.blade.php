@@ -73,7 +73,7 @@
                 showConfirmButton: false
             });
         }
-       
+            
         var table = $('#userTable').DataTable({
             processing: true,
             serverSide: false,            
@@ -81,7 +81,7 @@
                 url: "{{ route('admin.users-list') }}",
                 error: handleAjaxError,
                 data: function (d) {
-                    d.promo_code = $('#promoCode').val();                  
+                    d.promo_code = $('#promoCode :selected').text();                  
                 }
             },  
         

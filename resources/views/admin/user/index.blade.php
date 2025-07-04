@@ -83,6 +83,7 @@
             error: handleAjaxError,
             data: function (d) {
                 d.promo_code = $('#promoCode').val(); // get selected promo code
+                 console.log('Sending promo_code:', d.promo_code);
             }
         },
         columns: [
@@ -95,8 +96,7 @@
     });
 
     // Filter on promo code change
-    $('#promoCode').change(function () {
-        console.log('Promo code selected:', $('#promoCode').val());
+    $('#promoCode').change(function () {      
         table.draw();
     });
 

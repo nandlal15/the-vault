@@ -108,7 +108,7 @@
             ],
         });
         $('#promo_code').change(function(){
-            alert('promo code selected',$('#promo_code').val());
+            alert('promo code selected---===',$('#promo_code').val());
             table.draw();
         });       
 

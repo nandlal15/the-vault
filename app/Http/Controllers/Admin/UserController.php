@@ -27,15 +27,14 @@ class UserController extends Controller
         if ($request->ajax()) {
             
             $userStatus = $request->promo_code;    
+            dd($userStatus);
             $query = User::latest();                
             if($userStatus){
                 $query->whereHas('promoCode',function($q) use($userStatus){
                     $q->where('promo_code',$userStatus);
                 });                          
-            }
-          
+            }          
             $data = $query->get();
-            dd($userStatus,$data);
             
             $table = DataTables::of($data)
 

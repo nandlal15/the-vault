@@ -73,9 +73,8 @@
                 showConfirmButton: false
             });
         }
-        console.log('promo code value print------',$('#promo_code').val());
-
-        $('#userTable').DataTable({
+        
+        var table = $('#userTable').DataTable({
             processing: true,
             serverSide: false,            
             ajax: {

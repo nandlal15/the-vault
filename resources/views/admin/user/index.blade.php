@@ -22,7 +22,7 @@
                                         <select id='promo_code' class="form-control" style="width: 200px">
                                             <option value="">Select</option>
                                             @foreach ($promoCodes as $promo_code)
-                                                <option value="{{ $promo_code }}">{!! $promo_code !!}</option>
+                                                <option value="{{ $promo_code->promo_code }}">{!! $promo_code->promo_code !!}</option>
                                             @endforeach                                                            
                                            
                                         </select>

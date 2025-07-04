@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\Notifications;
 use App\Models\DeleteRequest;
 use App\Models\PromoCode;
+use App\Models\ApiLog;
 use Yajra\DataTables\Facades\DataTables;
 use Validator;
 use hash;
@@ -25,7 +26,13 @@ class UserController extends Controller
 
         if ($request->ajax()) {
             $promoCode = $request->promo_code;
-
+           
+            $api_log = new ApiLog();
+            $api_log->user_id = 123;
+            $api_log->uri = "user list request";
+            $api_log->request  = (json_encode($promoCode));
+            $api_log->save();
+            DB::enableQueryLog();
             $query = User::with('promoCode')->latest();
 
             if (!empty($promoCode)) {
@@ -33,6 +40,12 @@ class UserController extends Controller
                     $q->where('promo_code', $promoCode);
                 });
             }
+            $dblog = DB::getQueryLog();
+            $api_log = new ApiLog();
+            $api_log->user_id = 123;
+            $api_log->uri = "user list request";
+            $api_log->request  = (json_encode($$dblog ));
+            $api_log->save();
 
             return DataTables::of($query)
                 ->addIndexColumn()

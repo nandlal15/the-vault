@@ -73,7 +73,7 @@
                 showConfirmButton: false
             });
         }
-
+        console.log('promo code value print------',$('#promo_code').val());
 
         $('#userTable').DataTable({
             processing: true,
@@ -120,6 +120,7 @@
         });
 
         $('#promo_code').change(function(){
+
             table.draw();
         });       
 

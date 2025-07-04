@@ -19,7 +19,7 @@
                             <form id="filter_form">
                                 <div class="row mb-3">                                    
                                     <div class="col-md-3">
-                                        <select id='promo_code' class="form-control" style="width: 200px">
+                                        <select id='promo_code' class="form-control" style="width: auto">
                                             <option value="">Select</option>
                                             @foreach ($promoCodes as $promo_code)
                                                 <option value="{{ $promo_code->promo_code }}">{!! $promo_code->promo_code !!}</option>

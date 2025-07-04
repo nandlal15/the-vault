@@ -64,7 +64,7 @@
 
         function handleAjaxError(xhr, textStatus, error) {
             console.error('DataTable Error:', error);
-            Swal.fire({
+            swal({
                 toast: true,
                 position: 'top-end',
                 title: 'Failed to load data. Please try again.',
@@ -73,7 +73,7 @@
                 showConfirmButton: false
             });
         }
-        
+        console.log('promo code selected',$('#promo_code').val());
         var table = $('#userTable').DataTable({
             processing: true,
             serverSide: false,            

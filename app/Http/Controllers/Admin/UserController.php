@@ -41,7 +41,7 @@ class UserController extends Controller
             // Filter based on status
             if ($request->has('promo_code') && $request->promo_code != NULL) {
                 $query->whereHas('promoCode', function ($q) use ($request) {
-                    $q->whereIn('promo_code', $request->promo_code);
+                    $q->where('promo_code', $request->promo_code);
                 });
             }         
 

@@ -77,7 +77,7 @@
 
     var table = $('#userTable').DataTable({
         processing: true,
-        serverSide: false,
+        serverSide: true,
         ajax: {
             url: "{{ route('admin.users-list') }}",
             error: handleAjaxError,

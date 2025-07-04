@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\FirearmImage;
 use App\Models\GunDetail;
-use App\Models\Notifications;
+use App\Models\PromoCode;
 use Illuminate\Http\Request;
 use App\Models\UserDevice;
 use App\Models\TransferRequest;
@@ -969,7 +969,8 @@ class UserController extends Controller
                 GunDetail::where('user_id', $user->id)->delete();
                 // FirearmAccessory::where('user_id',$user->id)->delete();
                 FirearmImage::where('user_id', $user->id)->delete();
-                Post::where('user_id', $user->id)->delete();                
+                Post::where('user_id', $user->id)->delete();   
+                PromoCode::where('user_id', $user->id)->delete();   
                 Notification::where('user_id', $user->id)->orWhere('receiver_id', $user->id)->delete();
                 $user->delete();
                 return response()->json([

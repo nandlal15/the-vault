@@ -25,30 +25,27 @@ class UserController extends Controller
         ];
 
         if ($request->ajax()) {
-            $promoCode = $request->promo_code;
 
-            dd($promoCode);
-           
-            $api_log = new ApiLog();
-            $api_log->user_id = 123;
-            $api_log->uri = "user list request";
-            $api_log->request  =$promoCode;
-            $api_log->save();
+            // $promoCode = $request->promo_code;                
+            // $query = User::with('promoCode')->latest();
 
-            DB::enableQueryLog();
-            $query = User::with('promoCode')->latest();
+            // if (!empty($promoCode)) {
+            //     $query->whereHas('promoCode', function ($q) use ($promoCode) {
+            //         $q->where('promo_code', $promoCode);
+            //     });
+            // }         
 
-            if (!empty($promoCode)) {
-                $query->whereHas('promoCode', function ($q) use ($promoCode) {
-                    $q->where('promo_code', $promoCode);
+
+            $query = User::latest();
+
+            // Filter based on status
+            if ($request->has('promo_code') && $request->promo_code != NULL) {
+                $query->whereHas('promoCode', function ($q) use ($request) {
+                    $q->where('promo_code', $request->promo_code);
                 });
-            }
-           
-            $api_log = new ApiLog();
-            $api_log->user_id = 123;
-            $api_log->uri = "user list request";
-            $api_log->request  = json_encode(DB::getQueryLog() );
-            $api_log->save();
+            }         
+
+            $data = $query->get();
 
             return DataTables::of($query)
                 ->addIndexColumn()

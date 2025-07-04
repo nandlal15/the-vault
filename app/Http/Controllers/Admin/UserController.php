@@ -18,57 +18,64 @@ class UserController extends Controller
 {
     public function userList(Request $request)
     {
-
         $title = "User List";
         $breadcrumbs = [
             ['name' => $title, 'relation' => 'Current', 'url' => '']
         ];
-        //dd($request);
+
         if ($request->ajax()) {
-            
-            $userStatus = $request->promo_code;    
-            
-            $query = User::latest();                
-            if($userStatus){
-                $query->whereHas('promoCode',function($q) use($userStatus){
-                    $q->where('promo_code',$userStatus);
-                });                          
-            }          
-            $data = $query->get();
+            $promoCode = $request->promo_code;
 
-           
-           
-            
-            $table = DataTables::of($data)
+            $query = User::with('promoCode')->latest();
 
+            if (!empty($promoCode)) {
+                $query->whereHas('promoCode', function ($q) use ($promoCode) {
+                    $q->where('promo_code', $promoCode);
+                });
+            }
+
+            return DataTables::of($query)
                 ->addIndexColumn()
                 ->addColumn('action', function ($row) {
-                    $btn = '<div class="action-width"><a href="' . url('admin/users/view/' . $row->id) . '" ><button class="btn btn-primary btn-sm updateData"><i class="icon-eye" aria-hidden="true"></i></button></a><a href="' . url('admin/users/edit/' . $row->id) . '" ><button class="btn btn-primary btn-sm updateData ml-2"><i class="icon-open" aria-hidden="true"></i></button></a></div>';
-                    return $btn;
+                    $viewUrl = url('admin/users/view/' . $row->id);
+                    $editUrl = url('admin/users/edit/' . $row->id);
+
+                    return '
+                        <div class="action-width">
+                            <a href="' . $viewUrl . '">
+                                <button class="btn btn-primary btn-sm updateData"><i class="icon-eye" aria-hidden="true"></i></button>
+                            </a>
+                            <a href="' . $editUrl . '">
+                                <button class="btn btn-primary btn-sm updateData ml-2"><i class="icon-open" aria-hidden="true"></i></button>
+                            </a>
+                        </div>';
                 })
                 ->editColumn('status', function ($row) {
-                    $status = ($row->status == 1) ? 'checked="checked"' : '';
-                    return '<label class="switch"><input type="checkbox" ' . $status . ' class="togbtn" data-id=' . $row->id . ' id="togBtn"><div class="slider round"> <span class="on">Active</span>  <span class="off">Inactive</span></div></label>';
+                    $checked = $row->status == 1 ? 'checked="checked"' : '';
+                    return '
+                        <label class="switch">
+                            <input type="checkbox" class="togbtn" data-id="' . $row->id . '" id="togBtn" ' . $checked . '>
+                            <div class="slider round">
+                                <span class="on">Active</span>
+                                <span class="off">Inactive</span>
+                            </div>
+                        </label>';
                 })
                 ->editColumn('created_at', function ($row) {
-                    return '<td>' . $row->created_at->format('m/d/Y') . '</td>';
+                    return $row->created_at->format('m/d/Y');
                 })
-
-                ->rawColumns(['action', 'status', 'created_at'])
+                ->rawColumns(['action', 'status'])
                 ->make(true);
-
-            return $table;
         }
+
         $promoCodes = PromoCode::where('status', 1)
-        ->select(
-            DB::raw('MAX(id) as id'),
-            'promo_code',
-            DB::raw('MAX(user_id) as user_id')
-        )
-        ->groupBy('promo_code')
-        ->get();
-        return view('admin/user/index', compact('title', 'breadcrumbs','promoCodes'));
+            ->select(DB::raw('MAX(id) as id'), 'promo_code', DB::raw('MAX(user_id) as user_id'))
+            ->groupBy('promo_code')
+            ->get();
+
+        return view('admin.user.index', compact('title', 'breadcrumbs', 'promoCodes'));
     }
+
 
 
     public function status(Request $request)

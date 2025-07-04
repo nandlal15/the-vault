@@ -283,7 +283,7 @@ class InAppController extends Controller
             $user->is_free = 0;
             $user->subscription_plan_id = $plan->plan_id;
             $user->firearm_count=$count;
-            $user->promo_code =$request->promo_code;
+            $user->promo_code = $request->promo_code;
             $user->save();
             return response()->json([
                 'status' => true,

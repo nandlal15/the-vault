@@ -47,7 +47,7 @@ class UserController extends Controller
 
             $data = $query->get();
 
-            return DataTables::of($query)
+            return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('action', function ($row) {
                     $viewUrl = url('admin/users/view/' . $row->id);

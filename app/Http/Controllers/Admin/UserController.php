@@ -36,8 +36,8 @@ class UserController extends Controller
             }          
             $data = $query->get();
 
-            print_r($userStatus);
-            exit();
+            dd($userStatus,$data->toArray());
+           
             
             $table = DataTables::of($data)
 

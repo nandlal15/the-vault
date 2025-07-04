@@ -40,6 +40,7 @@ class UserController extends Controller
                     $q->where('promo_code', $promoCode);
                 });
             }
+            $data = $query->get();
             $dblog = DB::getQueryLog();
             $api_log = new ApiLog();
             $api_log->user_id = 123;
@@ -47,7 +48,7 @@ class UserController extends Controller
             $api_log->request  = (json_encode($$dblog ));
             $api_log->save();
 
-            return DataTables::of($query)
+            return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('action', function ($row) {
                     $viewUrl = url('admin/users/view/' . $row->id);

@@ -45,6 +45,8 @@ class UserController extends Controller
 
             return $table;
         }
+        $promoCode = User::where('promo_code','!=',null)->get();
+        dd($promoCode);
         return view('admin/user/index', compact('title', 'breadcrumbs'));
     }
 

@@ -26,12 +26,15 @@ class UserController extends Controller
 
         if ($request->ajax()) {
             $promoCode = $request->promo_code;
+
+            dd($promoCode);
            
             $api_log = new ApiLog();
             $api_log->user_id = 123;
             $api_log->uri = "user list request";
-            $api_log->request  = (json_encode($promoCode));
+            $api_log->request  =$promoCode;
             $api_log->save();
+
             DB::enableQueryLog();
             $query = User::with('promoCode')->latest();
 

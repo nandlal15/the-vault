@@ -73,7 +73,7 @@
                 showConfirmButton: false
             });
         }
-        console.log('promo code selected',$('#promo_code').val());
+        alert('promo code selected',$('#promo_code').val());
         var table = $('#userTable').DataTable({
             processing: true,
             serverSide: false,            
@@ -107,8 +107,8 @@
                 }
             ],
         });
-
         $('#promo_code').change(function(){
+            alert('promo code selected',$('#promo_code').val());
             table.draw();
         });       
 

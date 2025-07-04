@@ -81,7 +81,7 @@
                 url: "{{ route('admin.users-list') }}",
                 error: handleAjaxError,
                 data: function (d) {
-                    d.promo_code = $('#promoCode :selected').text();                  
+                    d.promo_code = $('#promoCode :selected').val();                  
                 }
             },  
         

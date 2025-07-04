@@ -27,7 +27,7 @@ class UserController extends Controller
         if ($request->ajax()) {
             
             $userStatus = $request->promo_code;    
-            dd($userStatus);
+            
             $query = User::latest();                
             if($userStatus){
                 $query->whereHas('promoCode',function($q) use($userStatus){

@@ -35,7 +35,7 @@ class UserController extends Controller
                 });                          
             }
           
-            $data = $query->where('profile_setup','1')->get();
+            $data = $query->get();
             
             $table = DataTables::of($data)
 

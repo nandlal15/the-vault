@@ -12,6 +12,7 @@ use App\Models\PromoCode;
 use Yajra\DataTables\Facades\DataTables;
 use Validator;
 use hash;
+use Illuminate\Support\Facades\DB;
 
 class UserController extends Controller
 {
@@ -56,8 +57,14 @@ class UserController extends Controller
 
             return $table;
         }
-        $promoCodes = PromoCode::where('status',1)->groupBy('promo_code')->get();
-       
+        $promoCodes = PromoCode::where('status', 1)
+        ->select(
+            DB::raw('MAX(id) as id'),
+            'promo_code',
+            DB::raw('MAX(user_id) as user_id')
+        )
+        ->groupBy('promo_code')
+        ->get();
         return view('admin/user/index', compact('title', 'breadcrumbs','promoCodes'));
     }
 

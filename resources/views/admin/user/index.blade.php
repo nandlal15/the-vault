@@ -19,7 +19,7 @@
                             <form id="filter_form">
                                 <div class="row mb-3">                                    
                                     <div class="col-md-3">
-                                        <select id='promo_code' class="form-control" style="width: auto">
+                                        <select id='promoCode' class="form-control" style="width: auto">
                                             <option value="">Select</option>
                                             @foreach ($promoCodes as $promo_code)
                                                 <option value="{{ $promo_code->promo_code }}">{!! $promo_code->promo_code !!}</option>
@@ -73,7 +73,7 @@
                 showConfirmButton: false
             });
         }
-        alert('promo code selected',$('#promo_code').val());
+       
         var table = $('#userTable').DataTable({
             processing: true,
             serverSide: false,            
@@ -81,7 +81,7 @@
                 url: "{{ route('admin.users-list') }}",
                 error: handleAjaxError,
                 data: function (d) {
-                    d.promo_code = $('#promo_code').val();                  
+                    d.promo_code = $('#promoCode').val();                  
                 }
             },  
         
@@ -107,8 +107,8 @@
                 }
             ],
         });
-        $('#promo_code').change(function(){
-            alert('promo code selected---===',$('#promo_code').val());
+        $('#promoCode').change(function(){
+            alert('promo code selected---===',$('#promoCode').val());
             table.draw();
         });       
 

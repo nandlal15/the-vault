@@ -166,12 +166,13 @@ class InAppController extends Controller
                     $user->firearm_count= $count;                    
                     $user->save();
 
-                    $promoCode = new PromoCode();
-                    $promoCode->user_id = $user_id;
-                    $promoCode->promo_code = $request->promo_code;
-                    $promoCode->save();
-
-                   
+                    if($request->promo_code){
+                        $promoCode = new PromoCode();
+                        $promoCode->user_id = $user_id;
+                        $promoCode->promo_code = $request->promo_code;
+                        $promoCode->save();
+                    }
+                                       
                     return response()->json([
                         'status' => true,
                         'message'=> "Plan successfully purchased",
@@ -289,11 +290,12 @@ class InAppController extends Controller
             $user->subscription_plan_id = $plan->plan_id;
             $user->firearm_count=$count;          
             $user->save();
-
-            $promoCode = new PromoCode();
-            $promoCode->user_id = $user_id;
-            $promoCode->promo_code = $request->promo_code;
-            $promoCode->save();
+            if($request->promo_code){
+                $promoCode = new PromoCode();
+                $promoCode->user_id = $user_id;
+                $promoCode->promo_code = $request->promo_code;
+                $promoCode->save();
+            }
 
             return response()->json([
                 'status' => true,

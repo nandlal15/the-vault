@@ -14,6 +14,7 @@ use Tymon\JWTAuth\Exceptions\JWTException;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use App\Models\ApiLog;
+use App\Models\PromoCode;
 
 
 use ReceiptValidator\iTunes\Validator as iTunesValidator;
@@ -162,10 +163,15 @@ class InAppController extends Controller
                     $user->is_premium = 1;
                     $user->is_free = 0;
                     $user->subscription_plan_id = $plan->plan_id;
-                    $user->firearm_count= $count;
-                    $user->promo_code = $request->promo_code;
+                    $user->firearm_count= $count;                    
                     $user->save();
-                    
+
+                    $promoCode = new PromoCode();
+                    $promoCode->user_id = $user_id;
+                    $promoCode->promo_code = $request->promo_code;
+                    $promoCode->save();
+
+                   
                     return response()->json([
                         'status' => true,
                         'message'=> "Plan successfully purchased",
@@ -248,7 +254,6 @@ class InAppController extends Controller
                 $payment = new SubscriptionPayment;
                 $payment->user_id = $user_id;
             }
-
             
             $payment->platform = $request->platform;
             $payment->start_date = $start_date;
@@ -282,9 +287,14 @@ class InAppController extends Controller
             $user->is_premium = 1;
             $user->is_free = 0;
             $user->subscription_plan_id = $plan->plan_id;
-            $user->firearm_count=$count;
-            $user->promo_code = $request->promo_code;
+            $user->firearm_count=$count;          
             $user->save();
+
+            $promoCode = new PromoCode();
+            $promoCode->user_id = $user_id;
+            $promoCode->promo_code = $request->promo_code;
+            $promoCode->save();
+
             return response()->json([
                 'status' => true,
                 'message'=> "Plan successfully restored",

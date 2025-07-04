@@ -115,6 +115,10 @@ class User extends Authenticatable implements JWTSubject
         }
      }
 
+     public function promoCode(){
+        return $this->hasMany("App\Models\PromoCode",'user_id','id');
+     }
+
 
 
 

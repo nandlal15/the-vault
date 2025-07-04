@@ -8,7 +8,8 @@ use App\Lib\Uploader;
 use App\Models\User;
 use App\Models\Notifications;
 use App\Models\DeleteRequest;
-use DataTables;
+use App\Models\PromoCode;
+use Yajra\DataTables\Facades\DataTables;
 use Validator;
 use hash;
 
@@ -23,7 +24,17 @@ class UserController extends Controller
         ];
         //dd($request);
         if ($request->ajax()) {
-            $data = User::latest()->get();
+            
+            $userStatus = $request->promo_code;    
+            $query = User::with('promoCode')->latest();
+            // dd($request->get('user_status'));          
+            if($userStatus){
+                $query->whereHas('promoCode',function($q) use($userStatus){
+                    $q->where('promo_code',$userStatus);
+                });                          
+            }
+          
+            $data = $query->where('profile_setup','1')->get();
             
             $table = DataTables::of($data)
 
@@ -45,9 +56,9 @@ class UserController extends Controller
 
             return $table;
         }
-        $promoCode = User::where('promo_code','!=',null)->get();
-        dd($promoCode);
-        return view('admin/user/index', compact('title', 'breadcrumbs'));
+        $promoCodes = PromoCode::where('status',1)->groupBy('promo_code')->get();
+       
+        return view('admin/user/index', compact('title', 'breadcrumbs','promoCodes'));
     }
 
 
@@ -68,7 +79,7 @@ class UserController extends Controller
             ['name' => $title, 'relation' => 'Current', 'url' => '']
         ];
 
-        $user = User::where('id',$id)->with('plans')->first();
+        $user = User::where('id',$id)->with('plans','promoCode')->first();
         // dd($user);
         if ($user) {
             return view('admin/user/view-user', compact('title', 'breadcrumbs', 'user'));

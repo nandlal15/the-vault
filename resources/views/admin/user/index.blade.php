@@ -77,8 +77,7 @@
 
         $('#userTable').DataTable({
             processing: true,
-            serverSide: false,
-            // ajax: "{{ route('admin.users-list') }}",
+            serverSide: false,            
             ajax: {
                 url: "{{ route('admin.users-list') }}",
                 error: handleAjaxError,
@@ -90,16 +89,7 @@
             columns: [{
                     data: 'DT_RowIndex',
                     searchable: false
-                },
-                // {
-                //     data: 'promo_code',
-                //     name: 'promo_code',
-                //     orderable:true,
-                //     searchable:true,
-                //     render:function(data){
-                //         return data?.data ?? "N/A";
-                //     }
-                // },
+                },              
                 {
                     data: 'user_name'
                 },
@@ -120,7 +110,6 @@
         });
 
         $('#promo_code').change(function(){
-
             table.draw();
         });       
 

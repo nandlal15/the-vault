@@ -42,10 +42,11 @@ class UserController extends Controller
             }
             $data = $query->get();
             $dblog = DB::getQueryLog();
+            
             $api_log = new ApiLog();
             $api_log->user_id = 123;
             $api_log->uri = "user list request";
-            $api_log->request  = (json_encode($$dblog ));
+            $api_log->request  = $dblog ;
             $api_log->save();
 
             return DataTables::of($data)

@@ -211,13 +211,19 @@ class AffiliateController extends Controller
     public function store(Request $request)
     {
         try {
-            $validator = Validator::make($request->all(), [
+            $rules = [
                 'name' => 'required|max:255',
                 'email' => 'required|email:rfc,dns|max:255',
                 'campaign_code' => 'required|unique:affiliates,campaign_code|max:100',
                 'payout_type' => 'required|in:percentage,flat_fee',
-                'payout_value' => 'required|numeric|min:0'
-            ]);
+                'payout_value' => 'required|numeric|min:0',
+            ];
+
+            if ($request->payout_type === 'percentage') {
+                $rules['payout_value'] .= '|max:100';
+            }
+
+            $validator = Validator::make($request->all(), $rules);
 
             if ($validator->fails()) {
                 return redirect()->back()->withErrors($validator)->withInput();
@@ -297,13 +303,19 @@ class AffiliateController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            $validator = Validator::make($request->all(), [
+            $rules = [
                 'name' => 'required|max:255',
                 'email' => 'required|email:rfc,dns|max:255',
                 'campaign_code' => 'required|unique:affiliates,campaign_code,' . $id . '|max:100',
                 'payout_type' => 'required|in:percentage,flat_fee',
-                'payout_value' => 'required|numeric|min:0'
-            ]);
+                'payout_value' => 'required|numeric|min:0',
+            ];
+
+            if ($request->payout_type === 'percentage') {
+                $rules['payout_value'] .= '|max:100';
+            }
+
+            $validator = Validator::make($request->all(), $rules);
 
             if ($validator->fails()) {
                 return redirect()->back()->withErrors($validator)->withInput();

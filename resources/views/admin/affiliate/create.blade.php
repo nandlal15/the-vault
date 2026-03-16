@@ -6,8 +6,8 @@
         <div class="tile">
             <div class="card">
                 <div class="card-body">
-                    <h4 class="card-title">{{ $title }}</h4>
-                    @include('admin.layouts.breadcrumb', ['breadcrumbs' => $breadcrumbs])
+                    <!-- <h4 class="card-title">{{ $title }}</h4> -->
+                    <!-- @include('admin.layouts.breadcrumb', ['breadcrumbs' => $breadcrumbs]) -->
                     
                     <form action="{{ route('admin.affiliates.store') }}" method="POST">
                         @csrf
@@ -56,7 +56,10 @@
 
                         <div class="form-group">
                             <label for="payout_value">Payout Value <span class="text-danger">*</span></label>
-                            <input type="number" step="0.01" class="form-control @error('payout_value') is-invalid @enderror" id="payout_value" name="payout_value" value="{{ old('payout_value') }}" required>
+                            <input type="number" step="0.01" min="0" class="form-control @error('payout_value') is-invalid @enderror" id="payout_value" name="payout_value" value="{{ old('payout_value') }}" required>
+                            <small id="payout_value_help" class="form-text text-muted">
+                                Enter percentage (0 - 100).
+                            </small>
                             @error('payout_value')
                                 <div class="invalid-feedback d-block">
                                     <small class="text-danger">{{ $message }}</small>
@@ -72,5 +75,50 @@
         </div>
     </div>
 </div>
+@push('scripts')
+<script>
+    (function () {
+        var payoutTypeEl = document.getElementById('payout_type');
+        var payoutValueEl = document.getElementById('payout_value');
+        var helpEl = document.getElementById('payout_value_help');
+
+        function enforceMaxOnInput() {
+            if (!payoutTypeEl || !payoutValueEl) {
+                return;
+            }
+            if (payoutTypeEl.value === 'percentage') {
+                var val = parseFloat(payoutValueEl.value);
+                if (!isNaN(val) && val > 100) {
+                    payoutValueEl.value = 100;
+                }
+            }
+        }
+
+        function updatePayoutConstraints() {
+            if (!payoutTypeEl || !payoutValueEl || !helpEl) {
+                return;
+            }
+
+            if (payoutTypeEl.value === 'percentage') {
+                payoutValueEl.setAttribute('max', '100');
+                helpEl.textContent = 'Enter percentage (0 - 100).';
+                enforceMaxOnInput();
+            } else {
+                payoutValueEl.removeAttribute('max');
+                helpEl.textContent = 'Enter flat fee amount in $.';
+            }
+        }
+
+        if (payoutTypeEl) {
+            payoutTypeEl.addEventListener('change', updatePayoutConstraints);
+        }
+        if (payoutValueEl) {
+            payoutValueEl.addEventListener('input', enforceMaxOnInput);
+            // Initialize on page load
+            updatePayoutConstraints();
+        }
+    })();
+</script>
+@endpush
 @endsection
 

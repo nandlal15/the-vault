@@ -1,11 +1,12 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<style>
-    .card .card-body {
-        padding: 1.25rem;
+<style>  
+
+    .tile-height {
         height: 125px !important;
     }
+
     div.dt-buttons {
         float: none;
     }
@@ -119,7 +120,7 @@
     <!-- Summary Cards -->
     <div class="col-md-4 mb-4">
         <div class="card summary-card">
-            <div class="card-body">
+            <div class="card-body tile-height">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <h6 class="text-muted mb-2">Total Affiliates</h6>
@@ -134,7 +135,7 @@
     </div>
     <div class="col-md-4 mb-4">
         <div class="card summary-card">
-            <div class="card-body">
+            <div class="card-body tile-height">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <h6 class="text-muted mb-2">Total Active Subscribers</h6>
@@ -150,7 +151,7 @@
     </div>
     <div class="col-md-4 mb-4">
         <div class="card summary-card">
-            <div class="card-body">
+            <div class="card-body tile-height">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <h6 class="text-muted mb-2">Total Monthly Payouts Due</h6>

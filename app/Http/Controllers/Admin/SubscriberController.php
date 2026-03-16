@@ -108,39 +108,40 @@ class SubscriberController extends Controller
                 $today = Carbon::now()->format('Y-m-d');
                 
 
+
                 $query = User::where('is_premium', 1)
-                    ->whereHas('subscriptionPayments', function($q) use ($planStatus, $today) {
-                        if ($planStatus == 'active') {
-                            // Active: status = 1 AND end_date >= today
-                            $q->where('status', 1)
-                              ->where('end_date', '>=', $today);
-                        } elseif ($planStatus == 'expired') {
-                            // Expired: status = 0 OR end_date < today
-                            $q->where(function($subQ) use ($today) {
-                                $subQ->where('status', 0)
-                                     ->orWhere('end_date', '<', $today);
-                            });
-                        }
-                        // All: no additional filter, show all users with subscriptions
-                    })
-                    ->with(['plans', 'subscriptionPayments' => function($q) use ($planStatus, $today) {
-                        if ($planStatus == 'active') {
-                            $q->where('status', 1)
-                              ->where('end_date', '>=', $today)
-                              ->latest()
-                              ->limit(1);
-                        } elseif ($planStatus == 'expired') {
-                            $q->where(function($subQ) use ($today) {
-                                $subQ->where('status', 0)
-                                     ->orWhere('end_date', '<', $today);
-                            })
+                ->whereHas('subscriptionPayments', function($q) use ($planStatus, $today) {
+                    if ($planStatus == 'active') {
+                        // Active: status = 1 AND end_date >= today
+                        $q->where('status', 1)
+                            ->where('end_date', '>=', $today);
+                    } elseif ($planStatus == 'expired') {
+                        // Expired: status = 0 OR end_date < today
+                        $q->where(function($subQ) use ($today) {
+                            $subQ->where('status', 0)
+                                    ->orWhere('end_date', '<', $today);
+                        });
+                    }
+                    // All: no additional filter, show all users with subscriptions
+                })
+                ->with(['plans', 'subscriptionPayments' => function($q) use ($planStatus, $today) {
+                    if ($planStatus == 'active') {
+                        $q->where('status', 1)
+                            ->where('end_date', '>=', $today)
                             ->latest()
                             ->limit(1);
-                        } else {
-                            // All: get latest payment regardless of status
-                            $q->latest()->limit(1);
-                        }
-                    }]);
+                    } elseif ($planStatus == 'expired') {
+                        $q->where(function($subQ) use ($today) {
+                            $subQ->where('status', 0)
+                                    ->orWhere('end_date', '<', $today);
+                        })
+                        ->latest()
+                        ->limit(1);
+                    } else {
+                        // All: get latest payment regardless of status
+                        $q->latest()->limit(1);
+                    }
+                }]);
 
                 // dd($query->get()->toArray());
 
@@ -227,6 +228,8 @@ class SubscriberController extends Controller
                 })
                 ->inRandomOrder()
                 ->first();
+
+            dd($activeSubscribers->toArray());
 
             if ($activeSubscribers) {
                 return response()->json([

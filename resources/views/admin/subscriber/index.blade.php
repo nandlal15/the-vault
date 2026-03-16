@@ -439,16 +439,24 @@
 
 @section('scripts')
 <script>
+    function showSwalOrAlert(options) {
+        if (typeof Swal !== 'undefined' && Swal && typeof Swal.fire === 'function') {
+            return Swal.fire(options);
+        }
+
+        if (options.icon === 'error') {
+            alert(options.title ? options.title + ': ' + (options.text || '') : (options.text || 'An error occurred.'));
+        } else {
+            alert(options.text || options.title || '');
+        }
+    }
+
     function handleAjaxError(xhr, textStatus, error) {
         console.error('DataTable Error:', error);
         console.error('Response:', xhr.responseText);
-        Swal.fire({
-            toast: true,
-            position: 'top-end',
+        showSwalOrAlert({
             title: 'Failed to load data. Please try again.',
-            icon: 'error',
-            timer: 3000,
-            showConfirmButton: false
+            icon: 'error'
         });
     }
 
@@ -493,14 +501,16 @@
     });
 
     $('#randomDrawBtn').click(function() {
-        Swal.fire({
-            title: 'Selecting Winner...',
-            text: 'Please wait while we select a random subscriber.',
-            allowOutsideClick: false,
-            didOpen: () => {
-                Swal.showLoading();
-            }
-        });
+        if (typeof Swal !== 'undefined' && Swal && typeof Swal.fire === 'function') {
+            Swal.fire({
+                title: 'Selecting Winner...',
+                text: 'Please wait while we select a random subscriber.',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+        }
 
         $.ajax({
             method: 'POST',
@@ -509,7 +519,9 @@
                 "_token": "{{ csrf_token() }}"
             },
             success: function(response) {
-                Swal.close();
+                if (typeof Swal !== 'undefined' && Swal && typeof Swal.close === 'function') {
+                    Swal.close();
+                }
                 var box = $('#winnerBox');
                 if (response.status) {
                     $('#winnerUsername').text(response.data.username);
@@ -517,22 +529,22 @@
                     box.addClass('show');
                 } else {
                     box.removeClass('show');
-                    Swal.fire({
+                    showSwalOrAlert({
                         title: 'No Winner',
                         text: response.message,
-                        icon: 'info',
-                        confirmButtonText: 'OK'
+                        icon: 'info'
                     });
                 }
             },
             error: function(xhr) {
-                Swal.close();
+                if (typeof Swal !== 'undefined' && Swal && typeof Swal.close === 'function') {
+                    Swal.close();
+                }
                 $('#winnerBox').removeClass('show');
-                Swal.fire({
+                showSwalOrAlert({
                     title: 'Error',
                     text: 'Failed to select winner. Please try again.',
-                    icon: 'error',
-                    confirmButtonText: 'OK'
+                    icon: 'error'
                 });
             }
         });

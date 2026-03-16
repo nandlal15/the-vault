@@ -177,7 +177,7 @@ class UserController extends Controller
                     $formData['otp_verify'] = 1;
                     $formData['status'] = 1;
                     $formData['is_two_factor'] = (integer)$data['is_two_factor'];
-                    $formData['affiliate_id'] = $data['affiliate_id'];
+                    $formData['affiliate_id'] = $data['affiliate_id'] ? decrypt($data['affiliate_id']) : null;
                     $formData['campaign_code'] = $data['campaign_code'];
 
                     $user = User::create($formData);
@@ -893,7 +893,7 @@ class UserController extends Controller
             $user_data->country_code = $request->country_code ? $request->country_code : $user_data->country_code;
             $user_data->dob = $request->dob ? $request->dob : $user_data->dob;
             $user_data->address = $request->address ? $request->address : $user_data->address;
-            $user_data->affiliate_id = $request->affiliate_id ?? $user_data->affiliate_id;
+            $user_data->affiliate_id = $request->affiliate_id ? decrypt($request->affiliate_id) : $user_data->affiliate_id;
             $user_data->campaign_code = $request->campaign_code ?? $user_data->campaign_code;
             $user_data->save();
 

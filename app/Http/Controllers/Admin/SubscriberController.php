@@ -39,6 +39,8 @@ class SubscriberController extends Controller
             ->groupBy('subscription_plans.name', 'subscription_plans.duration', 'subscription_plans.amount')
             ->get();
 
+            dd($breakdownRaw->toArray());
+
         $byName = [];
         foreach ($breakdownRaw as $row) {
             $name = $row->name;

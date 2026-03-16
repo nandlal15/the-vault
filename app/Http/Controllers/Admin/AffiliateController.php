@@ -77,8 +77,7 @@ class AffiliateController extends Controller
                 ->addColumn('action', function ($row) {
                     $viewUrl = url('admin/affiliates/view/' . $row->id);
                     $editUrl = url('admin/affiliates/edit/' . $row->id);
-                    // $deepLink = 'vaultguard://open?campaign=' . $row->campaign_code;
-
+                   
                     return '
                         <div class="action-width" style="display: flex; gap: 5px; justify-content: center;">
                             <a href="' . $viewUrl . '" title="View" data-toggle="tooltip">
@@ -114,7 +113,7 @@ class AffiliateController extends Controller
                         return '<span class="payout-value">' . $row->payout_value . '%</span>';
                     } else {
                         // return '<span class="payout-badge payout-flatfee">Flat Fee</span> <span class="payout-value">' . number_format($row->payout_value, 2) . ' $</span>';
-                        return '<span class="payout-value">' . number_format($row->payout_value, 2) . ' $</span>';
+                        return '<span class="payout-value">$' . number_format($row->payout_value, 2) .' </span>';
                     }
                 })
                 ->addColumn('active_subscribers', function ($row) {
@@ -184,7 +183,7 @@ class AffiliateController extends Controller
                     }
                 })
                 ->editColumn('name', function ($row) {
-                    return '<strong>' . $row->name . '</strong>';
+                    return '<strong>' . ucfirst($row->name) . '</strong>';
                 })
                 ->rawColumns(['action', 'name', 'payout_setting'])
                 ->make(true);
@@ -253,7 +252,9 @@ class AffiliateController extends Controller
             // Automatically generate deep link campaign when affiliate is created
             $baseUrl = config('app.url');
             $deepLink = 'vaultguard://open?campaign=' . $affiliate->campaign_code;
-            $webLink = rtrim($baseUrl, '/') . '/ref/af_id=' . $affiliate->id . '&campaign=' . $affiliate->campaign_code;
+
+
+            $webLink = rtrim($baseUrl, '/') . '/ref/influencer_id=' . encrypt($affiliate->id) . '&campaign=' . $affiliate->campaign_code;
 
             $campaign = new AffiliateCampaign();
             $campaign->affiliate_id = $affiliate->id;
@@ -263,7 +264,7 @@ class AffiliateController extends Controller
             $campaign->status = 1;
             $campaign->save();
 
-            return redirect()->route('admin.affiliates.index')->with('success_msg', 'Affiliate created successfully. Deep Link: ' . $deepLink . ' | Web Link: ' . $webLink);
+            return redirect()->route('admin.affiliates.index')->with('success_msg', 'Affiliate created successfully.');
         } catch (\Exception $e) {
             return redirect()->back()->with('error_msg', $e->getMessage())->withInput();
         }

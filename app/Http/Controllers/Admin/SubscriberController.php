@@ -142,7 +142,7 @@ class SubscriberController extends Controller
                         }
                     }]);
 
-                dd($query->get()->toArray());
+                // dd($query->get()->toArray());
 
                 return DataTables::of($query)
                     ->addIndexColumn()

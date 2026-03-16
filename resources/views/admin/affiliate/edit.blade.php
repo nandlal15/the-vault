@@ -33,7 +33,7 @@
 
                         <div class="form-group">
                             <label for="campaign_code">Campaign Code <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control @error('campaign_code') is-invalid @enderror" id="campaign_code" name="campaign_code" value="{{ old('campaign_code', $affiliate->campaign_code) }}" required>
+                            <input type="text" class="form-control @error('campaign_code') is-invalid @enderror" id="campaign_code" name="campaign_code" value="{{ old('campaign_code', $affiliate->campaign_code) }}" required readonly>
                             @error('campaign_code')
                                 <div class="invalid-feedback d-block">
                                     <small class="text-danger">{{ $message }}</small>

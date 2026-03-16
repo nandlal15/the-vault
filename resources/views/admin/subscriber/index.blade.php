@@ -310,7 +310,8 @@
                         <h3 class="mb-0">{{ $totalActiveSubscriptions }}</h3>
                     </div>
                     <div class="summary-card-icon" style="background-color: #28a745;">
-                        <i class="fa fa-user-check"></i>
+                        <!-- <i class="fa fa-user-check"></i> -->
+                        <i class="fa-solid fa-hand-holding-dollar"></i>
                     </div>
                 </div>
             </div>

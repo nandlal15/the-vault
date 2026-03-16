@@ -70,12 +70,14 @@ class AffiliateController extends Controller
                     // If relationship fails, continue without count
                 }
 
-                $data = $query->latest()->get();
+                $data = $query->with('campaigns')->latest()->get();
+
 
                 return DataTables::of($data)
                 ->addColumn('action', function ($row) {
                     $viewUrl = url('admin/affiliates/view/' . $row->id);
                     $editUrl = url('admin/affiliates/edit/' . $row->id);
+                    // $deepLink = 'vaultguard://open?campaign=' . $row->campaign_code;
 
                     return '
                         <div class="action-width" style="display: flex; gap: 5px; justify-content: center;">
@@ -89,93 +91,103 @@ class AffiliateController extends Controller
                                     <i class="icon-open" aria-hidden="true"></i>
                                 </button>
                             </a>
+                            <button class="btn btn-primary btn-sm btn-copy-deeplink" 
+                                    type="button"
+                                    data-toggle="tooltip" 
+                                    title="Copy Deep Link"
+                                    data-deep-link="' . e($row->campaigns->deep_link ?? '') . '">
+                                <i class="fa fa-copy" aria-hidden="true"></i>
+                            </button>
                         </div>';
                 })
-                    ->addColumn('active_subscribers', function ($row) {
-                        try {
-                            return $row->active_subscribers_count ?? 0;
-                        } catch (\Exception $e) {
-                            return 0;
-                        }
-                    })
-                    ->addColumn('payout_setting', function ($row) {
-                        if ($row->payout_type == 'percentage') {
-                            return '<span class="payout-badge payout-percentage">Percentage</span> <span class="payout-value">' . $row->payout_value . '%</span>';
-                        } else {
-                            return '<span class="payout-badge payout-flatfee">Flat Fee</span> <span class="payout-value">' . number_format($row->payout_value, 2) . ' $</span>';
-                        }
-                    })
-                    ->addColumn('active_subscribers', function ($row) {
-                        try {
-                            return $row->active_subscribers_count ?? 0;
-                        } catch (\Exception $e) {
-                            return 0;
-                        }
-                    })
-                    ->addColumn('new_subscribers', function ($row) use ($request) {
-                        try {
-                            $startDate = $request->start_date ?? Carbon::now()->startOfMonth()->format('Y-m-d');
-                            $endDate = $request->end_date ?? Carbon::now()->endOfMonth()->format('Y-m-d');
-                            
-                            $count = UserAffiliateAttribution::where('affiliate_id', $row->id)
-                                ->whereBetween('attributed_at', [$startDate, $endDate])
-                                ->count();
-                            
-                            return $count > 0 ? '+' . $count : '0';
-                        } catch (\Exception $e) {
-                            return '0';
-                        }
-                    })
-                    ->addColumn('cancellations', function ($row) use ($request) {
-                        try {
-                            $startDate = $request->start_date ?? Carbon::now()->startOfMonth()->format('Y-m-d');
-                            $endDate = $request->end_date ?? Carbon::now()->endOfMonth()->format('Y-m-d');
-                            
-                            $count = AffiliateRevenueTracking::where('affiliate_id', $row->id)
-                                ->where('event_type', 'cancellation')
-                                ->whereBetween('event_date', [$startDate, $endDate])
-                                ->count();
-                            
-                            return $count > 0 ? '-' . $count : '0';
-                        } catch (\Exception $e) {
-                            return '0';
-                        }
-                    })
-                    ->addColumn('gross_revenue', function ($row) use ($request) {
-                        try {
-                            $startDate = $request->start_date ?? Carbon::now()->startOfMonth()->format('Y-m-d');
-                            $endDate = $request->end_date ?? Carbon::now()->endOfMonth()->format('Y-m-d');
-                            
-                            $revenue = AffiliateRevenueTracking::where('affiliate_id', $row->id)
-                                ->whereBetween('event_date', [$startDate, $endDate])
-                                ->whereIn('event_type', ['initial_purchase', 'renewal'])
-                                ->sum('gross_revenue');
-                            
-                            return '$' . number_format($revenue, 2);
-                        } catch (\Exception $e) {
-                            return '$0.00';
-                        }
-                    })
-                    ->addColumn('payout_due', function ($row) use ($request) {
-                        try {
-                            $startDate = $request->start_date ?? Carbon::now()->startOfMonth()->format('Y-m-d');
-                            $endDate = $request->end_date ?? Carbon::now()->endOfMonth()->format('Y-m-d');
-                            
-                            $payout = AffiliateRevenueTracking::where('affiliate_id', $row->id)
-                                ->whereBetween('event_date', [$startDate, $endDate])
-                                ->whereIn('event_type', ['initial_purchase', 'renewal'])
-                                ->sum('affiliate_payout');
-                            
-                            return '$' . number_format($payout, 2);
-                        } catch (\Exception $e) {
-                            return '$0.00';
-                        }
-                    })
-                    ->editColumn('name', function ($row) {
-                        return '<strong>' . $row->name . '</strong>';
-                    })
-                    ->rawColumns(['action', 'name', 'payout_setting'])
-                    ->make(true);
+                ->addColumn('active_subscribers', function ($row) {
+                    try {
+                        return $row->active_subscribers_count ?? 0;
+                    } catch (\Exception $e) {
+                        return 0;
+                    }
+                })
+                ->addColumn('payout_setting', function ($row) {
+                    if ($row->payout_type == 'percentage') {
+                        // return '<span class="payout-badge payout-percentage">Percentage</span> <span class="payout-value">' . $row->payout_value . '%</span>';
+
+                        return '<span class="payout-value">' . $row->payout_value . '%</span>';
+                    } else {
+                        // return '<span class="payout-badge payout-flatfee">Flat Fee</span> <span class="payout-value">' . number_format($row->payout_value, 2) . ' $</span>';
+                        return '<span class="payout-value">' . number_format($row->payout_value, 2) . ' $</span>';
+                    }
+                })
+                ->addColumn('active_subscribers', function ($row) {
+                    try {
+                        return $row->active_subscribers_count ?? 0;
+                    } catch (\Exception $e) {
+                        return 0;
+                    }
+                })
+                ->addColumn('new_subscribers', function ($row) use ($request) {
+                    try {
+                        $startDate = $request->start_date ?? Carbon::now()->startOfMonth()->format('Y-m-d');
+                        $endDate = $request->end_date ?? Carbon::now()->endOfMonth()->format('Y-m-d');
+                        
+                        $count = UserAffiliateAttribution::where('affiliate_id', $row->id)
+                            ->whereBetween('attributed_at', [$startDate, $endDate])
+                            ->count();
+                        
+                        return $count > 0 ? '+' . $count : '0';
+                    } catch (\Exception $e) {
+                        return '0';
+                    }
+                })
+                ->addColumn('cancellations', function ($row) use ($request) {
+                    try {
+                        $startDate = $request->start_date ?? Carbon::now()->startOfMonth()->format('Y-m-d');
+                        $endDate = $request->end_date ?? Carbon::now()->endOfMonth()->format('Y-m-d');
+                        
+                        $count = AffiliateRevenueTracking::where('affiliate_id', $row->id)
+                            ->where('event_type', 'cancellation')
+                            ->whereBetween('event_date', [$startDate, $endDate])
+                            ->count();
+                        
+                        return $count > 0 ? '-' . $count : '0';
+                    } catch (\Exception $e) {
+                        return '0';
+                    }
+                })
+                ->addColumn('gross_revenue', function ($row) use ($request) {
+                    try {
+                        $startDate = $request->start_date ?? Carbon::now()->startOfMonth()->format('Y-m-d');
+                        $endDate = $request->end_date ?? Carbon::now()->endOfMonth()->format('Y-m-d');
+                        
+                        $revenue = AffiliateRevenueTracking::where('affiliate_id', $row->id)
+                            ->whereBetween('event_date', [$startDate, $endDate])
+                            ->whereIn('event_type', ['initial_purchase', 'renewal'])
+                            ->sum('gross_revenue');
+                        
+                        return '$' . number_format($revenue, 2);
+                    } catch (\Exception $e) {
+                        return '$0.00';
+                    }
+                })
+                ->addColumn('payout_due', function ($row) use ($request) {
+                    try {
+                        $startDate = $request->start_date ?? Carbon::now()->startOfMonth()->format('Y-m-d');
+                        $endDate = $request->end_date ?? Carbon::now()->endOfMonth()->format('Y-m-d');
+                        
+                        $payout = AffiliateRevenueTracking::where('affiliate_id', $row->id)
+                            ->whereBetween('event_date', [$startDate, $endDate])
+                            ->whereIn('event_type', ['initial_purchase', 'renewal'])
+                            ->sum('affiliate_payout');
+                        
+                        return '$' . number_format($payout, 2);
+                    } catch (\Exception $e) {
+                        return '$0.00';
+                    }
+                })
+                ->editColumn('name', function ($row) {
+                    return '<strong>' . $row->name . '</strong>';
+                })
+                ->rawColumns(['action', 'name', 'payout_setting'])
+                ->make(true);
             } catch (\Exception $e) {
                 \Log::error('Affiliate DataTable Error: ' . $e->getMessage());
                 return response()->json([
@@ -241,13 +253,13 @@ class AffiliateController extends Controller
             // Automatically generate deep link campaign when affiliate is created
             $baseUrl = config('app.url');
             $deepLink = 'vaultguard://open?campaign=' . $affiliate->campaign_code;
-            $webLink = rtrim($baseUrl, '/') . '/ref?campaign=' . $affiliate->campaign_code;
+            $webLink = rtrim($baseUrl, '/') . '/ref?af_id=' . $affiliate->id . '&campaign=' . $affiliate->campaign_code;
 
             $campaign = new AffiliateCampaign();
             $campaign->affiliate_id = $affiliate->id;
             $campaign->campaign_name = $affiliate->name . ' - Default Campaign';
             $campaign->campaign_code = $affiliate->campaign_code;
-            $campaign->deep_link = $deepLink;
+            $campaign->deep_link = $webLink;
             $campaign->status = 1;
             $campaign->save();
 
@@ -327,8 +339,7 @@ class AffiliateController extends Controller
             }
 
             $affiliate->name = $request->name;
-            $affiliate->email = $request->email;
-            $affiliate->campaign_code = strtoupper($request->campaign_code);
+            $affiliate->email = $request->email;            
             $affiliate->payout_type = $request->payout_type;
             $affiliate->payout_value = $request->payout_value;
             $affiliate->save();

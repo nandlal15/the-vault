@@ -7,7 +7,7 @@
             <div class="card">
                 <div class="card-body">
                     <h4 class="card-title">{{ $title }}</h4>
-                    @include('admin.layouts.breadcrumb', ['breadcrumbs' => $breadcrumbs])
+                    <!-- @include('admin.layouts.breadcrumb', ['breadcrumbs' => $breadcrumbs]) -->
                     
                     <div class="row mt-4">
                         <div class="col-md-6">

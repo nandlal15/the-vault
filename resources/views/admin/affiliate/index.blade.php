@@ -219,7 +219,7 @@
                                     <tr>
                                         <th>Affiliate Name</th>
                                         <th>Campaign Code</th>
-                                        <th style="min-width: 200px; width: 200px;">Payout Setting</th>
+                                        <th style="min-width: 40px; width: 40px;">Payout Setting</th>
                                         <th>Active Subs</th>
                                         <th>New Subs (Period)</th>
                                         <th>Cancels (Period)</th>
@@ -286,6 +286,28 @@
     // Filter on date/campaign change
     $('#start_date, #end_date, #campaign_filter').change(function () {
         table.draw();
+    });
+
+    // Copy deep link (no alerts, update button title to "Copied")
+    $(document).on('click', '.btn-copy-deeplink', function () {
+        var $btn = $(this);
+        var deepLink = $btn.data('deep-link');
+        if (!deepLink || !(navigator.clipboard && navigator.clipboard.writeText)) {
+            return;
+        }
+
+        navigator.clipboard.writeText(deepLink).then(function () {
+            var originalTitle = $btn.attr('title') || '';
+            $btn.attr('title', 'Copied');
+            $btn.tooltip('hide').attr('data-original-title', 'Copied').tooltip('show');
+
+            setTimeout(function () {
+                $btn.attr('title', originalTitle);
+                $btn.tooltip('hide').attr('data-original-title', originalTitle);
+            }, 2000);
+        }).catch(function (err) {
+            console.error('Clipboard copy failed', err);
+        });
     });
 
     $(document).on('click', '.togbtn', function(event) {

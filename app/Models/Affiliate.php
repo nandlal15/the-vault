@@ -20,7 +20,7 @@ class Affiliate extends Model
 
     public function campaigns()
     {
-        return $this->hasMany(AffiliateCampaign::class);
+        return $this->hasOne(AffiliateCampaign::class);
     }
 
     public function attributions()

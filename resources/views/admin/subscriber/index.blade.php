@@ -540,7 +540,7 @@
                         box.removeClass('show').hide();
                         $('#winnerUsername').text('');
                         $('#winnerEmail').text('');
-                    }, 3000);
+                    }, 5000);
                 } else {
                     // No winner: hide winner box and clear text
                     $('#winnerUsername').text('');
@@ -554,7 +554,7 @@
                         if (noWinnerMsg.length) {
                             noWinnerMsg.text('').hide();
                         }
-                    }, 3000);
+                    }, 5000);
                     if (typeof Swal !== 'undefined' && Swal && typeof Swal.fire === 'function') {
                         Swal.fire({
                             title: 'No Winner',

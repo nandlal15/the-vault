@@ -26,6 +26,7 @@ use Tymon\JWTAuth\Facades\JWTAuth;
 use Illuminate\Support\Facades\Validator;
 use Hash;
 use Carbon\Carbon;
+use App\Models\UserAffiliateAttribution;
 
 class UserController extends Controller
 {
@@ -181,6 +182,15 @@ class UserController extends Controller
                     $formData['campaign_code'] = $data['campaign_code'];
 
                     $user = User::create($formData);
+
+                    if($data['affiliate_id']){
+                        UserAffiliateAttribution::create([
+                            'user_id' => $user->id,
+                            'affiliate_id' => $data['affiliate_id'],
+                            'campaign_code' => $data['campaign_code'],
+                            'attributed_at' => Carbon::now('UTC')->format('Y-m-d H:i:s'),
+                        ]);                        
+                    }
 
 
                     //Inserting data in user device table
@@ -896,6 +906,15 @@ class UserController extends Controller
             $user_data->affiliate_id = $request->affiliate_id ? decrypt($request->affiliate_id) : $user_data->affiliate_id;
             $user_data->campaign_code = $request->campaign_code ?? $user_data->campaign_code;
             $user_data->save();
+
+            if($request->affiliate_id){
+                UserAffiliateAttribution::create([
+                    'user_id' => $user_data->id,
+                    'affiliate_id' => $request->affiliate_id,
+                    'campaign_code' => $request->campaign_code,
+                    'attributed_at' => Carbon::now('UTC')->format('Y-m-d H:i:s'),
+                ]);
+            }
 
             return response()->json([
                 'status' => true,

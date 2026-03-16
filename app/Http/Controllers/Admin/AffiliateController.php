@@ -253,7 +253,7 @@ class AffiliateController extends Controller
             // Automatically generate deep link campaign when affiliate is created
             $baseUrl = config('app.url');
             $deepLink = 'vaultguard://open?campaign=' . $affiliate->campaign_code;
-            $webLink = rtrim($baseUrl, '/') . '/ref?af_id=' . $affiliate->id . '&campaign=' . $affiliate->campaign_code;
+            $webLink = rtrim($baseUrl, '/') . '/ref/af_id=' . $affiliate->id . '&campaign=' . $affiliate->campaign_code;
 
             $campaign = new AffiliateCampaign();
             $campaign->affiliate_id = $affiliate->id;

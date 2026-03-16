@@ -229,8 +229,6 @@ class SubscriberController extends Controller
                 ->inRandomOrder()
                 ->first();
 
-            dd($activeSubscribers->toArray());
-
             if ($activeSubscribers) {
                 return response()->json([
                     'status' => true,

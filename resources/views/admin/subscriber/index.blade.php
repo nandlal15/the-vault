@@ -378,9 +378,10 @@
                         <i class="fa fa-download"></i> Export All Subscribers
                     </a>
                 </div>
-                <div class="winner-box" id="winnerBox">
+                <p id="noWinnerMessage" class="text-muted mt-2" style="display:none;"></p>
+                <div class="winner-box" id="winnerBox" style="display: none;">
                     <div class="winner-label">And the winner is...</div>
-                    <div class="winner-name"><i class="fa fa-star text-warning"></i> <span id="winnerUsername"></span></div>
+                    <div class="winner-name"><span id="winnerUsername"></span></div>
                     <div class="winner-email" id="winnerEmail"></div>
                 </div>
             </div>
@@ -439,25 +440,19 @@
 
 @section('scripts')
 <script>
-    function showSwalOrAlert(options) {
-        if (typeof Swal !== 'undefined' && Swal && typeof Swal.fire === 'function') {
-            return Swal.fire(options);
-        }
-
-        if (options.icon === 'error') {
-            alert(options.title ? options.title + ': ' + (options.text || '') : (options.text || 'An error occurred.'));
-        } else {
-            alert(options.text || options.title || '');
-        }
-    }
-
     function handleAjaxError(xhr, textStatus, error) {
         console.error('DataTable Error:', error);
         console.error('Response:', xhr.responseText);
-        showSwalOrAlert({
-            title: 'Failed to load data. Please try again.',
-            icon: 'error'
-        });
+        if (typeof Swal !== 'undefined' && Swal && typeof Swal.fire === 'function') {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                title: 'Failed to load data. Please try again.',
+                icon: 'error',
+                timer: 3000,
+                showConfirmButton: false
+            });
+        }
     }
 
     var table = $('#subscriberTable').DataTable({
@@ -479,7 +474,7 @@
             { data: 'active_status', orderable: false, searchable: false }
         ],
         order: [[0, 'asc']],
-        pageLength: 25,
+        pageLength: 10,
         initComplete: function() {
             $('#subscriberTable_length').appendTo('#subscriberTable_length_wrap');
             $('#subscriberTable_filter').appendTo('#subscriberTable_filter_wrap');
@@ -499,6 +494,8 @@
         }
         window.location.href = exportUrl;
     });
+
+    var winnerHideTimeout = null;
 
     $('#randomDrawBtn').click(function() {
         if (typeof Swal !== 'undefined' && Swal && typeof Swal.fire === 'function') {
@@ -523,29 +520,85 @@
                     Swal.close();
                 }
                 var box = $('#winnerBox');
-                if (response.status) {
-                    $('#winnerUsername').text(response.data.username);
-                    $('#winnerEmail').text(response.data.email);
-                    box.addClass('show');
+                var noWinnerMsg = $('#noWinnerMessage');
+
+                // Clear any previous hide timeout
+                if (winnerHideTimeout) {
+                    clearTimeout(winnerHideTimeout);
+                    winnerHideTimeout = null;
+                }
+
+                if (response.status && response.data) {
+                    $('#winnerUsername').text(response.data.username || '');
+                    $('#winnerEmail').text(response.data.email || '');
+                    box.addClass('show').show();
+                    if (noWinnerMsg.length) {
+                        noWinnerMsg.text('').hide();
+                    }
+                    // Auto-hide box after 3 seconds
+                    winnerHideTimeout = setTimeout(function () {
+                        box.removeClass('show').hide();
+                        $('#winnerUsername').text('');
+                        $('#winnerEmail').text('');
+                    }, 3000);
                 } else {
-                    box.removeClass('show');
-                    showSwalOrAlert({
-                        title: 'No Winner',
-                        text: response.message,
-                        icon: 'info'
-                    });
+                    // No winner: hide winner box and clear text
+                    $('#winnerUsername').text('');
+                    $('#winnerEmail').text('');
+                    box.removeClass('show').hide();
+                    if (noWinnerMsg.length) {
+                        noWinnerMsg.text(response.message || '').show();
+                    }
+                    // Auto-hide message after 3 seconds
+                    winnerHideTimeout = setTimeout(function () {
+                        if (noWinnerMsg.length) {
+                            noWinnerMsg.text('').hide();
+                        }
+                    }, 3000);
+                    if (typeof Swal !== 'undefined' && Swal && typeof Swal.fire === 'function') {
+                        Swal.fire({
+                            title: 'No Winner',
+                            text: response.message || 'No active subscribers found.',
+                            icon: 'info',
+                            confirmButtonText: 'OK'
+                        });
+                    }
                 }
             },
             error: function(xhr) {
                 if (typeof Swal !== 'undefined' && Swal && typeof Swal.close === 'function') {
                     Swal.close();
                 }
-                $('#winnerBox').removeClass('show');
-                showSwalOrAlert({
-                    title: 'Error',
-                    text: 'Failed to select winner. Please try again.',
-                    icon: 'error'
-                });
+                // Error: hide winner box and show generic error text below buttons
+                $('#winnerUsername').text('');
+                $('#winnerEmail').text('');
+                $('#winnerBox').removeClass('show').hide();
+                var noWinnerMsg = $('#noWinnerMessage');
+                if (noWinnerMsg.length) {
+                    noWinnerMsg.text('Failed to select winner. Please try again.').show();
+                }
+
+                // Auto-hide error message after 3 seconds
+                if (winnerHideTimeout) {
+                    clearTimeout(winnerHideTimeout);
+                }
+                winnerHideTimeout = setTimeout(function () {
+                    if (noWinnerMsg.length) {
+                        noWinnerMsg.text('').hide();
+                    }
+                }, 3000);
+                var noWinnerMsg = $('#noWinnerMessage');
+                if (noWinnerMsg.length) {
+                    noWinnerMsg.text('Failed to select winner. Please try again.').show();
+                }
+                if (typeof Swal !== 'undefined' && Swal && typeof Swal.fire === 'function') {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Failed to select winner. Please try again.',
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    });
+                }
             }
         });
     });

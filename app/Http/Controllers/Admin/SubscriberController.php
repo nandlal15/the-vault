@@ -39,7 +39,7 @@ class SubscriberController extends Controller
             ->groupBy('subscription_plans.name', 'subscription_plans.duration', 'subscription_plans.amount')
             ->get();
 
-            dd($breakdownRaw->toArray());
+            
 
         $byName = [];
         foreach ($breakdownRaw as $row) {
@@ -141,6 +141,8 @@ class SubscriberController extends Controller
                             $q->latest()->limit(1);
                         }
                     }]);
+
+                dd($query->get()->toArray());
 
                 return DataTables::of($query)
                     ->addIndexColumn()

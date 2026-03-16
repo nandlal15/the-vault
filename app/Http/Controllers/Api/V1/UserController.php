@@ -16,6 +16,10 @@ use App\Lib\Uploader;
 use App\Models\User;
 use App\Models\Notification;
 use App\Models\DetachTransferAccessory;
+use App\Models\AccessoryDocument;
+use App\Models\FirearmDocument;
+use App\Models\FirearmAccessory;
+use App\Models\SubscriptionPayment;
 use App\Lib\Email;
 use Illuminate\Support\Facades\Mail;
 use Tymon\JWTAuth\Facades\JWTAuth;
@@ -26,8 +30,7 @@ use Carbon\Carbon;
 class UserController extends Controller
 {
 
-    public $otpExpiryTime = '10';
-
+    public $otpExpiryTime = '+10 minute';
 
     /** check user function start */
     public function checkUser(Request $req)
@@ -53,16 +56,15 @@ class UserController extends Controller
                     return response()->json(['status' => false, 'message' => 'Email already exist.', 'data' => (object) []]);
                 } else {
 
-                    // $otp_expiry = date('Y-m-d H:i:s', strtotime($this->otpExpiryTime));
-                    $otp_expiry = Carbon::now('UTC')->addMinutes($this->otpExpiryTime)->toDateTimeString();
-                    // $otp = mt_rand(100000, 999999);
-                    $otp = 123456;
+                    $otp_expiry = date('Y-m-d H:i:s', strtotime($this->otpExpiryTime));
+                    $otp = mt_rand(100000, 999999);
+                    // $otp = 123456;
 
 
                     $userOtp = UserOtp::where('email', '=', $req->email)->first();
 
                     if ($userOtp) {                        
-                        // $otp_expiry = date('Y-m-d H:i:s', strtotime($otp_expiry));
+                        $otp_expiry = date('Y-m-d H:i:s', strtotime($otp_expiry));
                         /*  if (strtotime($current_time) <= strtotime($otp_expiry_time)) {
                               $message = "You can resend OTP after 5 minute.";
                               return response()->json(['status' => false, 'message' => $message, 'data' => (object)[]]);
@@ -72,19 +74,16 @@ class UserController extends Controller
                         $userOtp->update(['otp' => $otp, 'opt_expiry' => $otp_expiry]);                       
                         $message = "OTP resent successfully.";
 
-                        // $mail_data = [
-                        //   'email' => $req->email,
-                        //   'otp' => $otp
-                        // ];                       
+                        $mail_data = [
+                          'email' => $req->email,
+                          'otp' => $otp
+                        ];                       
 
-                        // $email_subject = "Otp From ".config('app.name');
-                        //   Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $formData) {
-                        //       $message->to($formData['email'], config('app.name'))->subject($email_subject);
-                        //   });
+                        $email_subject = "Otp From ".config('app.name');
+                          Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $formData) {
+                              $message->to($formData['email'], config('app.name'))->subject($email_subject);
+                          });
                         
-                        $email_data['link'] = '<h2>Hello, ' . $req->email . '</h2>';
-                        $email_data['link'] .= '<h3>Welcome to ' . env('APP_NAME') . ' family</h3>';
-                        $email_data['link'] .= '<p>Your verification code is <b>' . $otp . '</b> please verify your account.</p>';
 
                         $message = "OTP resent successfully.";
 
@@ -97,19 +96,15 @@ class UserController extends Controller
                     
                         $message = "OTP for verification has been sent to your email. Please check your mail box.";
 
-                        $email_data['link'] = '<h2>Hello, ' . $req->email . '</h2>';
-                        $email_data['link'] .= '<h3>Welcome to ' . env('APP_NAME') . ' family</h3>';
-                        $email_data['link'] .= '<p>Your verification code is <b>' . $otp . '</b> please verify your account.</p>';
-
-                        // $mail_data = [
-                        //     'email' => $req->email,
-                        //     'otp' => $otp
-                        // ];                       
+                        $mail_data = [
+                            'email' => $req->email,
+                            'otp' => $otp
+                        ];                       
                         
-                        //   $email_subject = "Otp From ".config('app.name');
-                        //     Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $formData) {
-                        //         $message->to($formData['email'], config('app.name'))->subject($email_subject);
-                        //     });
+                          $email_subject = "Otp From ".config('app.name');
+                            Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $formData) {
+                                $message->to($formData['email'], config('app.name'))->subject($email_subject);
+                            });
                       
 
                         $formData['otp'] = $otp;
@@ -136,6 +131,7 @@ class UserController extends Controller
                 'otp.required' => 'Please Enter OTP',
                 'password.password' => 'Password should contain upper,lower,digit and Special character',
 
+
             ];
 
             $validator = Validator::make($data, [
@@ -147,6 +143,9 @@ class UserController extends Controller
                 'otp' => 'required|min:6|max:6',
                 'is_two_factor' => 'required', 
                 'isdont_askon' => 'required',
+                'affiliate_id' => 'nullable',
+                'campaign_code' => 'nullable',
+               
             ]);
 
             if ($validator->fails()) {
@@ -159,13 +158,13 @@ class UserController extends Controller
                 $userOtp = UserOtp::where(['email' => $data['email'], 'otp' => $data['otp']])->first();
                 if ($userOtp) {
 
-                    // $current_time = date('Y-m-d H:i:s');
-                    // $otp_expiry = date('Y-m-d H:i:s', strtotime($userOtp->opt_expiry));
+                    $current_time = date('Y-m-d H:i:s');
+                    $otp_expiry = date('Y-m-d H:i:s', strtotime($userOtp->opt_expiry));
 
-                    // if (strtotime($current_time) > strtotime($otp_expiry)) {
-                    //     $message = "OTP expired please resend OTP.";
-                    //     return response()->json(['status' => false, 'message' => $message, 'data' => (object) []]);
-                    // }
+                    if (strtotime($current_time) > strtotime($otp_expiry)) {
+                        $message = "OTP expired please resend OTP.";
+                        return response()->json(['status' => false, 'message' => $message, 'data' => (object) []]);
+                    }
 
                     //delete OTP.
                     UserOtp::where('email', $data['email'])->delete();
@@ -178,6 +177,8 @@ class UserController extends Controller
                     $formData['otp_verify'] = 1;
                     $formData['status'] = 1;
                     $formData['is_two_factor'] = (integer)$data['is_two_factor'];
+                    $formData['affiliate_id'] = $data['affiliate_id'];
+                    $formData['campaign_code'] = $data['campaign_code'];
 
                     $user = User::create($formData);
 
@@ -260,11 +261,6 @@ class UserController extends Controller
                         //get device detail
                         $device = UserDevice::where(['user_id' => $user->id, 'device_type' => $data['device_type'], 'device_id' => $data['device_id']])->first();
 
-                        if(!$device && $user->bio_metric == 1){
-                            $user->bio_metric = 0;
-                            $user->save();
-                        }
-
 
                         //if isdont_askon = 1 then dont send otp
                         //if isdont_askon = 0 then send otp
@@ -275,7 +271,6 @@ class UserController extends Controller
                         }else{
                             $user->isdont_askon = 1;
                         }
-                        
 
                         return response()->json([
                             'status' => true,                          
@@ -296,7 +291,7 @@ class UserController extends Controller
     /** user login function end */
 
 
-    /** Forget Password function start*/
+     /** Forget Password function start*/
     public function forgetPassword(Request $request)
     {
         try {
@@ -335,12 +330,9 @@ class UserController extends Controller
 
                     } else {
 
-                        // $otp_expiry = date('Y-m-d H:i:s', strtotime($this->otpExpiryTime));
-                        
-                        $otp_expiry = Carbon::now('UTC')->addMinutes($this->otpExpiryTime)->toDateTimeString();
-                        
-                        // $otp = mt_rand(100000, 999999);
-                        $otp = 123456;
+                        $otp_expiry = date('Y-m-d H:i:s', strtotime($this->otpExpiryTime));
+                        $otp = mt_rand(100000, 999999);
+                        // $otp = 123456;
                         $data['otp'] = $otp;
                         $userOtp = UserOtp::where('email', '=', $request->email)->first();
                         if ($userOtp) {
@@ -356,15 +348,15 @@ class UserController extends Controller
                             $userOtp->update(['otp' => $otp, 'opt_expiry' => $otp_expiry]);
 
                             // Send Email
-                            // $mail_data = [
-                            //     'email' => $request->email,
-                            //     'otp' => $otp
-                            // ];                       
+                            $mail_data = [
+                                'email' => $request->email,
+                                'otp' => $otp
+                            ];                       
       
-                            //   $email_subject = "Otp From ".config('app.name');
-                            //     Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $data) {
-                            //         $message->to($data['email'], config('app.name'))->subject($email_subject);
-                            //     });                           
+                              $email_subject = "Otp From ".config('app.name');
+                                Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $data) {
+                                    $message->to($data['email'], config('app.name'))->subject($email_subject);
+                                });                           
 
                             return response()->json([
                                 'status' => true, 
@@ -378,16 +370,16 @@ class UserController extends Controller
 
                             // Send Email
                             
-                            // $mail_data = [
-                            //     'email' => $request->email,
-                            //     'otp' => $otp
-                            // ];                       
+                            $mail_data = [
+                                'email' => $request->email,
+                                'otp' => $otp
+                            ];                       
       
-                            // $email_subject = "Otp From ".config('app.name');
+                            $email_subject = "Otp From ".config('app.name');
 
-                            // Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $data) {
-                            //     $message->to($data['email'], config('app.name'))->subject($email_subject);
-                            // });                           
+                            Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $data) {
+                                $message->to($data['email'], config('app.name'))->subject($email_subject);
+                            });                           
 
                             return response()->json([
                                 'status' => true, 
@@ -437,11 +429,19 @@ class UserController extends Controller
                             $message = "OTP expired please resend OTP.";
                             return response()->json(['status' => false, 'message' => $message, 'data' => (object) []]);
                         }
+                        
+                        // $current_time = date('Y-m-d H:i:s');
+                        // $otp_expiry = date('Y-m-d H:i:s', strtotime($userOtp->opt_expiry));
+
+                        // if (strtotime($current_time) > strtotime($otp_expiry)) {
+                        //     $message = "OTP expired please resend OTP.";
+                        //     return response()->json(['status' => false, 'message' => $message, 'data' => (object) []]);
+                        // }
 
                         if ($user->status == 0) {
                             return response()->json(['status' => false, 'message' => 'Your account has been deactivated by admin, Please contact to administrator.', 'data' => (object) []]);
                         } else if (Hash::check($data['password'], $user->password)) {
-                            return response()->json(['status' => false, 'message' => 'You have entered old password.', 'data' => (object) []]);
+                            return response()->json(['status' => false, 'message' => "You've entered your old password. Please enter a new password to reset.", 'data' => (object) []]);
                         } else {
 
                             //delete OTP.
@@ -490,11 +490,9 @@ class UserController extends Controller
                     return response()->json(['status' => false, 'message' => 'Email does not exist.', 'data' => (object) []]);
                 } else {
 
-                    // $otp_expiry_time = date('Y-m-d H:i:s', strtotime($this->otpExpiryTime));
-
-                    $otp_expiry_time = Carbon::now('UTC')->addMinutes($this->otpExpiryTime)->toDateTimeString();
-                    // $otp =  mt_rand(100000, 999999);
-                    $otp = 123456;
+                    $otp_expiry_time = date('Y-m-d H:i:s', strtotime($this->otpExpiryTime));
+                    $otp =  mt_rand(100000, 999999);
+                    // $otp = 123456;
 
                     $data = [];
                     $data['email'] = $request->email;
@@ -516,29 +514,29 @@ class UserController extends Controller
 
                         $userOtp->update(['otp' => $otp, 'opt_expiry' => $otp_expiry_time]);  
 
-                        // $mail_data = [
-                        //   'email' => $request->email,
-                        //   'otp' => $otp
-                        // ];                       
+                        $mail_data = [
+                          'email' => $request->email,
+                          'otp' => $otp
+                        ];                       
 
-                        // $email_subject = "Otp From ".config('app.name');
-                        //   Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $data) {
-                        //       $message->to($data['email'], config('app.name'))->subject($email_subject);
-                        //   });
+                        $email_subject = "Otp From ".config('app.name');
+                          Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $data) {
+                              $message->to($data['email'], config('app.name'))->subject($email_subject);
+                          });
 
                         return response()->json(['status' => true, 'message' => $message, 'data' => $data]);
                     } else {
                         UserOtp::create(['email' => $request->email, 'otp' => $otp, 'opt_expiry' => $otp_expiry_time]);
 
-                        // $mail_data = [
-                        //   'email' => $request->email,
-                        //   'otp' => $otp
-                        // ];                       
+                        $mail_data = [
+                          'email' => $request->email,
+                          'otp' => $otp
+                        ];                       
 
-                        // $email_subject = "Otp From ".config('app.name');
-                        //   Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $data) {
-                        //       $message->to($data['email'], config('app.name'))->subject($email_subject);
-                        //   });
+                        $email_subject = "Otp From ".config('app.name');
+                          Mail::send('emails.email_otp',  ['mail_data' => $mail_data], function ($message) use ($email_subject, $data) {
+                              $message->to($data['email'], config('app.name'))->subject($email_subject);
+                          });
 
                         return response()->json(['status' => true, 'message' => $message, 'data' => $data]);
                     }
@@ -595,7 +593,54 @@ class UserController extends Controller
              return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
         }
     }
-     /** otp verify function end */
+    /** otp verify function end */
+
+    /** otp verify function start */
+    public function otpVerifyold(Request $request)
+    {
+        // dd('test');
+        try{
+            $data = $request->all();
+            $validator = Validator::make($request->all(), [
+                'email' => 'required|email',
+                'otp' => 'required'
+            ]);
+            if ($validator->fails()) {
+                return response()->json([
+                    'status'=> false,
+                    'message' => $validator->errors()->first(),
+                    'data'=> (object) [],
+                ]);
+            }else{
+                $user = User::where(['email'=> $data['email'], 'status' => 1])->first();
+                 $userOtp = UserOtp::where(['email' => $user->email, 'otp' => $request->otp])->first();
+ 
+                if ($userOtp) {
+                
+                    $current_time = date('Y-m-d H:i:s');
+                    $otp_expiry = date('Y-m-d H:i:s', strtotime($userOtp->opt_expiry));
+
+                    if (strtotime($current_time) > strtotime($otp_expiry)) {
+                        $message = "OTP expired please resend OTP.";
+                        return response()->json(['status' => false, 'message' => $message, 'data' => (object) []]);
+                    } else {
+
+                        //delete OTP.
+                        UserOtp::where('email', $user->email)->delete();
+                        
+                        return response()->json(['status' => true, 'message' => 'Otp verified.', 'data' => $user]);
+                    }
+                } else {
+                    $message = "Invalid OTP, please try again.";
+                    return response()->json(['status' => false, 'message' => $message, 'data' => (object) []]);
+                }
+            }
+ 
+        } catch (\Exception $e) {
+             return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
+        }
+    }
+    /** otp verify function end */
  
 
     /** Verify Two Factor function start*/
@@ -684,59 +729,131 @@ class UserController extends Controller
 
     
     /** User Logout function start*/
+    // public function userLogout(Request $request)
+    // {
+    //     try {
+
+    //         $data = $request->all();
+           
+
+    //         $userId = JWTAuth::toUser(JWTAuth::getToken())->id;
+
+    //         if (!$userId) {
+    //             throw new \Exception("Error Processing Request", 1);
+    //         }
+
+    //         $validator = Validator::make($request->all(), [
+    //             'device_type' => 'required|in:IPHONE,ANDROID,IOS',
+    //             'device_token' => 'required',
+    //         ]);
+
+    //         if ($validator->fails()) {
+    //             $response['message'] = $validator->errors()->first();
+    //         } else {
+    //             $userLogged = JWTAuth::toUser(JWTAuth::getToken());
+    //             $userDevice = UserDevice::where(['user_id' => $userLogged->id, 'device_type' => $data['device_type'], 'device_token' => $data['device_token']])->first();
+    //             if ($userDevice) {
+
+    //                 JWTAuth::invalidate(JWTAuth::getToken());
+    //                 $userDevice->device_type = NULL;
+    //                 $userDevice->device_token = NULL;
+    //                 $userDevice->save();
+    //                 $response['status'] = true;
+    //                 $response['message'] = 'Logout successful.';
+                
+    //             } else {                    
+    //                 $response['message'] = 'Invalid Device ID';
+
+    //             }
+    //         }
+    //         return response()->json($response);
+    //     } catch (\Exception $e) {
+    //         return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
+    //     }
+    // }
+
     public function userLogout(Request $request)
     {
         try {
-
             $data = $request->all();
-            $response['status'] = false;
-            $response['message'] = '';
-            $response['data'] = (object) [];
 
-            $userId = JWTAuth::toUser(JWTAuth::getToken())->id;
-
-            if (!$userId) {
-                throw new \Exception("Error Processing Request", 1);
-            }
-
-            $validator = Validator::make($request->all(), [
+            // Validate input
+            $validator = Validator::make($data, [
                 'device_type' => 'required|in:IPHONE,ANDROID,IOS',
                 'device_token' => 'required',
             ]);
 
             if ($validator->fails()) {
-                $response['message'] = $validator->errors()->first();
-            } else {
-                $userLogged = JWTAuth::toUser(JWTAuth::getToken());
-                $userDevice = UserDevice::where(['user_id' => $userLogged->id, 'device_type' => $data['device_type'], 'device_token' => $data['device_token']])->first();
-
-                
-                if ($userDevice) {
-
-                    $userLogged->bio_metric = 0;
-                    $userLogged->save();
-
-                    JWTAuth::invalidate(JWTAuth::getToken());
-                    $userDevice->device_type = NULL;
-                    $userDevice->device_token = NULL;
-                    $userDevice->save();
-
-                    $response['status'] = true;
-                    $response['message'] = 'Logout successful.';
-                
-                } else {                    
-                    $response['message'] = 'Invalid Device ID';
-                }
+                return response()->json([
+                    'status' => false,
+                    'message' => $validator->errors()->first(),
+                    'data' => (object)[]
+                ]);
             }
-            return response()->json($response);
+
+            // Get authenticated user
+            $user = JWTAuth::toUser(JWTAuth::getToken());
+
+            if (!$user) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'User not authenticated.',
+                    'data' => (object)[]
+                ]);
+            }
+
+            // Find device entry
+            $userDevice = UserDevice::where([
+                'user_id' => $user->id,
+                'device_type' => $data['device_type'],
+                'device_token' => $data['device_token'],
+            ])->first();
+
+            if (!$userDevice) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Invalid device credentials.',
+                    'data' => (object)[]
+                ]);
+            }
+
+            // Invalidate token and clear device info
+            JWTAuth::invalidate(JWTAuth::getToken());
+
+            $userDevice->device_type = null;
+            $userDevice->device_token = null;
+            $userDevice->save();
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Logout successful.',
+                'data' => (object)[]
+            ]);
+
+        } catch (\Tymon\JWTAuth\Exceptions\TokenExpiredException $e) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Token has expired.',
+                'data' => (object)[]
+            ]);
+        } catch (\Tymon\JWTAuth\Exceptions\TokenInvalidException $e) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Invalid token.',
+                'data' => (object)[]
+            ]);
         } catch (\Exception $e) {
-            return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
+            return response()->json([
+                'status' => false,
+                'message' => 'Logout failed: ' . $e->getMessage(),
+                'data' => (object)[]
+            ]);
         }
     }
+
     /** User Logout function end*/
 
     /** User Edit Profile function start*/
-
     public function createEditProfile(Request $request)
     {
         try {
@@ -746,7 +863,9 @@ class UserController extends Controller
                 'country_code' => 'nullable',
                 'address' => 'nullable',
                 'profile_image' => 'nullable|mimes:jpeg,png,jpg,gif,svg',
-                'document_image' => 'nullable|mimes:jpeg,png,jpg,pdf'
+                'document_image' => 'nullable|mimes:jpeg,png,jpg,pdf',
+                'affiliate_id' => 'nullable',
+                'campaign_code' => 'nullable',
             ]);
             if ($validator->fails()) {
                 return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
@@ -774,8 +893,8 @@ class UserController extends Controller
             $user_data->country_code = $request->country_code ? $request->country_code : $user_data->country_code;
             $user_data->dob = $request->dob ? $request->dob : $user_data->dob;
             $user_data->address = $request->address ? $request->address : $user_data->address;
-
-
+            $user_data->affiliate_id = $request->affiliate_id ?? $user_data->affiliate_id;
+            $user_data->campaign_code = $request->campaign_code ?? $user_data->campaign_code;
             $user_data->save();
 
             return response()->json([
@@ -858,6 +977,8 @@ class UserController extends Controller
 
             $user = JWTAuth::parseToken()->authenticate();
             $user->notification_count = Notification::where('receiver_id',$user->id)->where('is_read',0)->count();
+
+            
 
             if (!$user) {
                 return response()->json(['status' => false, 'message' => 'User not found.', 'data' => (object) []]);
@@ -962,16 +1083,28 @@ class UserController extends Controller
                 return response()->json(['status' => false, 'message' => 'User does not exist.', 'data' => (object) []]);
             }
             if (Hash::check($request->password, $user->password)) {
-
-                //delete user data from all the related table              
-               
+                //delete user data from all the related table           
                 UserDevice::where('user_id', $user->id)->delete();
-                GunDetail::where('user_id', $user->id)->delete();
+                $firearms = GunDetail::where('user_id', $user->id)->get();
                 // FirearmAccessory::where('user_id',$user->id)->delete();
                 FirearmImage::where('user_id', $user->id)->delete();
-                Post::where('user_id', $user->id)->delete();   
-                PromoCode::where('user_id', $user->id)->delete();   
+                Post::where('user_id', $user->id)->delete();                
                 Notification::where('user_id', $user->id)->orWhere('receiver_id', $user->id)->delete();
+                SubscriptionPayment::where('user_id', $user->id)->delete();
+
+                foreach($firearms as $firearm){
+                    $document = FirearmDocument::where('firearm_id',$firearm->id)->first();
+                    if($document){
+                        if(file_exists($document->document_path)){
+                            unlink($document->document_path);
+
+                        }                        
+                    }
+                    $firearm->delete();
+                }
+                if (file_exists($user->profile_picture)) {
+                    unlink($user->profile_picture);
+                }
                 $user->delete();
                 return response()->json([
                     'status' => true,
@@ -985,7 +1118,7 @@ class UserController extends Controller
                 ]);
             }
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return response()->json(['status' => false, 'message' => $e->getMessage(), 'data' => (object) []]);
         }
     }
@@ -1055,28 +1188,14 @@ class UserController extends Controller
                 "data" => []
             ]);
         }
-    }
-    
+    }    
     /** get notification function end */
    
     /**notification delete function start */
     public function deleteNotification(Request $request){
         try{
             $user_id = JWTAuth::parseToken()->authenticate()->id;
-            $notifications = Notification::where('receiver_id',$user_id)->get();
-            foreach($notifications as $notification){
-                
-                if($notification->transfer_type == "pending"){
-                    $firearmStatus = TransferRequest::where('firearm_id',$notification->data->id)->where('transfer_user_id',$user_id)->first();                   
-                    
-                    $detachAccessory = DetachTransferAccessory::where('firearm_id',$notification->data->id)->first();
-                    if($detachAccessory){
-                        $detachAccessory->delete();
-                    }
-                    
-                }
-                $notification->delete();
-            }
+            Notification::where('receiver_id',$user_id)->delete();
 
             return response()->json([
                 'status'=>true,
@@ -1112,9 +1231,9 @@ class UserController extends Controller
             $user_block = UserBlock::where('user_id',$user_id)->where('other_id',$request->other_user_id)->first();
             if($user_block){
             return response()->json([
-            	'status'=>false,
-            	'message'=>'You are already blocked this user.',
-            	'data'=>(object)[],
+                'status'=>false,
+                'message'=>'You are already blocked this user.',
+                'data'=>(object)[],
             ]);
             }
 

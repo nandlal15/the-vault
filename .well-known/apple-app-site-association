@@ -1,0 +1,13 @@
+{
+    "applinks": {
+        "apps": [],
+        "details": [
+            {
+                "appID": "7694BGBV9R.app.thevault",
+                "paths": [
+                   "/influencer/share-url/*"                   
+                ]
+            }
+        ]
+    }
+}

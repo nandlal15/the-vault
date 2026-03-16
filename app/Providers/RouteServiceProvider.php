@@ -62,8 +62,28 @@ class RouteServiceProvider extends ServiceProvider
      */
     protected function configureRateLimiting()
     {
-        RateLimiter::for('api', function (Request $request) {
-            return Limit::perMinute(60)->by(optional($request->user())->id ?: $request->ip());
-        });
+        // RateLimiter::for('api', function (Request $request) {
+        //     return Limit::perMinute(200)->by(optional($request->user())->id ?: $request->ip());
+        // });
+
+            RateLimiter::for('api', function () {
+                return Limit::none();
+            });
+
+        // RateLimiter::for('api', function (Request $request) {
+        //     if ($request->user()) {
+        //         // Authenticated user
+        //         // return Limit::perMinute(350)
+        //         //     ->by($request->user()->id);
+
+        //         RateLimiter::for('api', function () {
+        //             return Limit::none();
+        //         });
+        //     }
+
+        //     // Guest user
+        //     return Limit::perMinute(60)
+        //         ->by($request->ip());
+        // });
     }
 }

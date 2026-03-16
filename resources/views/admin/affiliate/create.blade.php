@@ -1,0 +1,76 @@
+@extends('admin.layouts.app')
+
+@section('content')
+<div class="row">
+    <div class="col-md-12">
+        <div class="tile">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title">{{ $title }}</h4>
+                    @include('admin.layouts.breadcrumb', ['breadcrumbs' => $breadcrumbs])
+                    
+                    <form action="{{ route('admin.affiliates.store') }}" method="POST">
+                        @csrf
+                        <div class="form-group">
+                            <label for="name">Affiliate Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control @error('name') is-invalid @enderror" id="name" name="name" value="{{ old('name') }}" required>
+                            @error('name')
+                                <div class="invalid-feedback d-block">
+                                    <small class="text-danger">{{ $message }}</small>
+                                </div>
+                            @enderror
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Email <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email" value="{{ old('email') }}" placeholder="example@email.com" required>
+                            @error('email')
+                                <div class="invalid-feedback d-block">
+                                    <small class="text-danger">{{ $message }}</small>
+                                </div>
+                            @enderror
+                        </div>
+
+                        <div class="form-group">
+                            <label for="campaign_code">Campaign Code <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control @error('campaign_code') is-invalid @enderror" id="campaign_code" name="campaign_code" value="{{ old('campaign_code') }}" required>
+                            @error('campaign_code')
+                                <div class="invalid-feedback d-block">
+                                    <small class="text-danger">{{ $message }}</small>
+                                </div>
+                            @enderror
+                        </div>
+
+                        <div class="form-group">
+                            <label for="payout_type">Payout Type <span class="text-danger">*</span></label>
+                            <select class="form-control @error('payout_type') is-invalid @enderror" id="payout_type" name="payout_type" required>
+                                <option value="percentage" {{ old('payout_type') == 'percentage' ? 'selected' : '' }}>Percentage</option>
+                                <option value="flat_fee" {{ old('payout_type') == 'flat_fee' ? 'selected' : '' }}>Flat Fee</option>
+                            </select>
+                            @error('payout_type')
+                                <div class="invalid-feedback d-block">
+                                    <small class="text-danger">{{ $message }}</small>
+                                </div>
+                            @enderror
+                        </div>
+
+                        <div class="form-group">
+                            <label for="payout_value">Payout Value <span class="text-danger">*</span></label>
+                            <input type="number" step="0.01" class="form-control @error('payout_value') is-invalid @enderror" id="payout_value" name="payout_value" value="{{ old('payout_value') }}" required>
+                            @error('payout_value')
+                                <div class="invalid-feedback d-block">
+                                    <small class="text-danger">{{ $message }}</small>
+                                </div>
+                            @enderror
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Create Affiliate</button>
+                        <a href="{{ route('admin.affiliates.index') }}" class="btn btn-secondary">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+

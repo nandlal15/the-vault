@@ -14,8 +14,13 @@ class GunDetail extends Model
     {
         return $this->hasMany("App\Models\FirearmImage", 'firearm_id', 'id')->select('id', 'firearm_id', 'image', 'created_at', 'updated_at');
     }
+    
     public function firearm_accessories(){
         return $this->hasMany('App\Models\FirearmAccessory','firearm_id', 'id')->where('deleted_at',0);
+    }
+
+    public function deleted_firearm_accessories(){
+        return $this->hasMany('App\Models\FirearmAccessory','firearm_id', 'id')->where('deleted_at',1);
     }
         
     public function firearm_categories(){
@@ -31,4 +36,11 @@ class GunDetail extends Model
     public function firearm_document(){
         return $this->hasMany("App\Models\FirearmDocument",'firearm_id','id');
     }
+
+   
+
+
+
+
+    
 }

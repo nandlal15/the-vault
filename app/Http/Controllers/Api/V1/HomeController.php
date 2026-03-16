@@ -55,8 +55,10 @@ class HomeController extends Controller
     public function errorLogCheck(Request $request){
        
             $data = $request->all();
+
             $validator = Validator::make($data, [
                 'error_msg' => 'nullable',
+                'response'=>'nullable'
             ]);
 
             if ($validator->fails()) {
@@ -66,11 +68,12 @@ class HomeController extends Controller
                 $error_msg = $request->error_msg;
                 if($error_msg != null && $error_msg != ''){                      
                    DB::table('app_error_logs')->insert([
-                    'error_msg' => $error_msg                   
+                    'user_id' => JWTAuth::parseToken()->authenticate()->id,                   
+                    'error_msg' => $error_msg,                   
+                    'error_msg' => $request->response,                   
                    ]);
                 }
                 return response()->json(true);
-            }
-       
+            }       
     }
 }

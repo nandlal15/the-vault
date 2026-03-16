@@ -15,8 +15,11 @@ use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 
 use Kreait\Firebase\Factory;
 use Kreait\Firebase\Messaging\CloudMessage;
-
-
+use Kreait\Firebase\Messaging\ApnsConfig;
+use Kreait\Firebase\Messaging\ApnsPayload;
+use Kreait\Firebase\Messaging\Notification;
+use Kreait\Firebase\Messaging\MulticastMessage;
+use Kreait\Firebase\Messaging\Aps;
 
 
 // use OneSignal;
@@ -80,7 +83,7 @@ function is_valid_auth_token()
 }
 
 
-// Send notification using firebase.
+// Send notification using Firebase.
 function sendNotification($data)
 {    
     if ($data['receiver_id'] != "") {
@@ -160,8 +163,8 @@ function sendNotification($data)
     }
 }
 
-// Send notification using firebase.
-function sendPushNotification($data)
+// Send notification using Firebase.
+function sendPushNotification1($data)
 {
     if ($data['receiver_id'] != "") {
 
@@ -204,6 +207,7 @@ function sendPushNotification($data)
 
              // // Process the result
              $successful = $res->successes()->count();
+
              $failed = $res->failures()->count();
  
              $failures = $res->failures()->map(function ($failure) {
@@ -223,6 +227,77 @@ function sendPushNotification($data)
 
         }
     }
+}
+
+
+function sendPushNotification($data)
+{
+    if (!$data['receiver_id']) return;
+
+    $query = UserDevice::whereHas('user', fn($q) =>
+        $q->where('notification_status', 1)
+    );
+
+    $deviceQuery = is_array($data['receiver_id'])
+        ? $query->whereIn('user_id', $data['receiver_id'])
+        : $query->where('user_id', $data['receiver_id']);
+
+    $FcmUserToken = $deviceQuery
+        ->whereNotNull('device_token')
+        ->where('device_token', '!=', '')
+        ->where('device_token', '!=', ' ')
+        ->pluck('device_token')
+        ->all();
+
+    \Log::info("Device Tokens", $FcmUserToken);
+
+    if (empty($FcmUserToken)) return;
+
+    // --- Data must be strings ---
+    $extra = [];
+    foreach ($data as $key => $value) {
+        $extra[$key] = is_scalar($value) ? (string)$value : json_encode($value);
+    }
+
+    $messaging = (new Factory)
+        ->withServiceAccount(public_path('inapp_android.json'))
+        ->createMessaging();
+
+    // --- APNS config for iOS ---
+    $apnsConfig = ApnsConfig::fromArray([
+        'payload' => [
+            'aps' => [
+                'alert' => [
+                    'title' => $data['title'],
+                    'body'  => $data['message'],
+                ],
+                'sound' => 'default'
+            ]
+        ]
+    ]);
+
+    // --- Notification (Android + iOS) ---
+    $notification = Notification::create($data['title'], $data['message']);
+
+    // --- Final message ---
+    $message = CloudMessage::new()
+        ->withNotification($notification)
+        ->withApnsConfig($apnsConfig)
+        ->withData($extra);
+
+    // --- Send to all tokens ---
+    $res = $messaging->sendMulticast($message, $FcmUserToken);
+
+    \Log::info("Notification result: " . json_encode([
+        'successful' => $res->successes()->count(),
+        'failed' => $res->failures()->count(),
+        'failures' => $res->failures()->map(function ($f) {
+            return [
+                'token' => $f->target(),
+                'error' => $f->error()->getMessage()
+            ];
+        }),
+    ]));
 }
 
 

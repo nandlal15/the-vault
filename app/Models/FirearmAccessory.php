@@ -35,5 +35,8 @@ class FirearmAccessory extends Model
     }
 
 
+   
+
 
 }
+

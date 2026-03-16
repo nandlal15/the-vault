@@ -1,0 +1,67 @@
+@extends('admin.layouts.app')
+@section('content')
+
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-12 pr-md-1 mb-0">
+                        <table class="table table-striped table-bordered">
+                            <tbody>
+                                <th>Post Name</th>
+                                <td>{{ $post->post_title }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Post Type</th>
+                                    <td>{{ $post->post_type }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Description</th>
+                                    <td>{{ $post->post_description }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Status</th>
+                                    <td>{{ $post->status? 'Active' : 'Inactive' }}</td>
+                                </tr>
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <h4>Post Images </h4>
+                <div class="row">
+                    <div class="col-md-12">
+                        <table class="table table-striped table-bordered">
+
+                            <tbody>
+                                <tr>
+                                    @foreach ($post_images as $data)
+
+                                    <td><img src="{!! url($data->images)   !!}" height="100" width="80" /> </td>
+
+                                    @endforeach
+
+                                </tr>
+                            </tbody>
+
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<a href="{{ URL::previous() }}"><button type="button" class="btn btn-primary mt-4">Back</button></a>
+
+@endsection

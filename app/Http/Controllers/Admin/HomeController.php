@@ -123,6 +123,18 @@ class HomeController extends Controller
     }
 
 
+    public function deepLink(Request $request)
+    {
+        try {         
+            return view('deep_linking');
+        } catch (\Exception $e) {
+            $msg = $e->getMessage();
+            Session::flash('warning', $msg);
+            return redirect()->back()->withInput();
+        }
+    }
+
+
 
 
    

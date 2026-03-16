@@ -10,7 +10,7 @@
 
 <!-- Styles -->
 <link rel="stylesheet" href="{{ asset('public/css/app.css') }}">
-
+<link rel="shortcut icon" href="{{ url('public/assets/common/images/tv_logo.png') }}" />
 <!-- Scripts -->
 <script src="{{ asset('public/js/app.js') }}" defer></script>
 
@@ -62,7 +62,7 @@
     <div class="pt-4 bg-gray-100">
       <div class="min-h-screen flex flex-col items-center pt-6 sm:pt-0">
         <div style="text-align: center; margin-top:10px;">
-          <img src="{{asset('assets/common/images/Loginlogo.png')}}" alt="" height='100' width="100">
+          <img src="{{asset('assets/common/images/tv_logo.png')}}" alt="" height='100' width="100">
          
         </div>
 

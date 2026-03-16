@@ -132,13 +132,24 @@ class MenufracturerController extends Controller
         $firearm = GunDetail::where('manufacturer_id',$id)->first();
         $accessory = FirearmAccessory::where('manufacturer_id',$id)->first();
         if($firearm->count() > 0 || $accessory->count() > 0) {
-            return redirect()->back()->with('error_msg', "Manufacturer status can't be changed because it's already used.");
+            return response()->json([
+                'status'  => false,
+                'message' => "Manufacturer status can't be changed because it's already used.",
+                'val'     => $row->status,
+            ]);
+
         }
         // dd($row);
         $row->status = $row->status == 1 ? 0 : 1;
         $row->save();
 
-        return response()->json(['success' => 'Manufacturer status update successfully.', 'val' => $row->status]);
+            return response()->json([
+                'status'  => true,
+                'message' => "Manufacturer status update successfully.",
+                'val'     => $row->status,
+            ]);
+
+        
     }
     /** gun category status update function start*/
 

@@ -34,9 +34,26 @@ $controller = preg_replace('/.*\\\/', '', $controller);
 
         <li class="nav-item">
           
-             <a class="nav-link" href="{{route('admin.users-list')}}">  <i class="icon-head menu-icon"></i><span class="menu-title">User</span>  </a>
+             <a class="nav-link" href="{{route('admin.users-list')}}">  <i class="icon-head menu-icon"></i><span class="menu-title">User Management</span>  </a>
           
         </li>   
+
+        <?php $active = $controller == 'AffiliateController' && in_array($action, ['index', 'create', 'store', 'view', 'edit', 'update', 'analytics', 'status', 'exportAffiliates']) ? 'active selected' : ''; ?>
+        <li class="nav-item {{ $active }}">
+            <a class="nav-link" href="{{ route('admin.affiliates.index') }}">
+                <i class="icon-link menu-icon"></i>
+                <span class="menu-title">Affiliate Management</span>
+            </a>
+        </li>
+
+        <?php $active = $controller == 'SubscriberController' ? 'active selected' : ''; ?>
+        <li class="nav-item {{ $active }}">
+            <a class="nav-link" href="{{ route('admin.subscribers.index') }}">
+                <!-- <i class="icon-people menu-icon"></i> -->
+                <i class="fa fa-users menu-icon"></i>
+                <span class="menu-title">Subscriber Management</span>
+            </a>
+        </li>
 
         <?php $active = $controller == 'GunCategoryController' && in_array($action, ['categorylist']) ? 'active selected' : ''; ?>
         <li class="nav-item {{ $active }}">

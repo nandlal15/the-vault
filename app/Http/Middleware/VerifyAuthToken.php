@@ -18,7 +18,8 @@ class VerifyAuthToken
     {
         $headers = apache_request_headers();
         $return_value = false;
-
+        \Log::info('*************',$headers);
+        
         if (array_key_exists('authtoken', $headers) || array_key_exists('Authtoken', $headers)) {
 
             $auth_token = $headers['authtoken']??$headers['Authtoken'];

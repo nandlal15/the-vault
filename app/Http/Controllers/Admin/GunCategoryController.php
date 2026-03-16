@@ -55,7 +55,7 @@ class GunCategoryController extends Controller
     /**gun category list function start/
 
     /** create function start*/
-     public function createCategory(Request $request) {
+    public function createCategory(Request $request) {
         $title = "Category Create";
         $breadcrumbs = [
             ['name' => $title, 'relation' => 'Current', 'url' => '']
@@ -121,12 +121,23 @@ class GunCategoryController extends Controller
         $row = GunCategory::whereId($id)->first();
         $firearm = GunDetail::where('firearm_category_id',$id)->first();
         if($firearm->count() > 0){
-            return redirect()->back()->with('error_msg', "Category status can't be changed because it's already used.");
+            return response()->json([
+                'status'  => false,
+                'message' => "Category status can't be changed because it's already used.",
+                'val'     => $row->status,
+            ]);            
+            
         }
         $row->status = $row->status == 1 ? 0 : 1;
         $row->save();
 
-        return response()->json(['success' => 'Category status update successfully.', 'val' => $row->status]);
+        return response()->json([
+            'status'  => true,
+            'message' => "Category status update successfully.",
+            'val'     => $row->status,
+        ]);  
+
+       
     }
     /** gun category status update function end*/
 

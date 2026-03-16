@@ -15,6 +15,9 @@ $app = new Illuminate\Foundation\Application(
     $_ENV['APP_BASE_PATH'] ?? dirname(__DIR__)
 );
 
+// Use .env from .rtx folder (for both web and artisan/console)
+$app->useEnvironmentPath($app->basePath('.rtx'));
+
 /*
 |--------------------------------------------------------------------------
 | Bind Important Interfaces

@@ -9,13 +9,15 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\AppPageController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\PostController;
-use App\Http\Controllers\Admin\ConditionController;
 use App\Http\Controllers\Admin\GunCategoryController;
 use App\Http\Controllers\Admin\MenufracturerController;
 use App\Http\Controllers\Admin\BroadcastController;
 use App\Http\Controllers\Admin\SubscriptionController;
-use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\ConditionController;
 use App\Http\Controllers\Api\V1\InAppController as CronController;
+use App\Http\Controllers\Admin\AffiliateController;
+use App\Http\Controllers\Admin\SubscriberController;
+
 
 
 
@@ -30,30 +32,62 @@ use App\Http\Controllers\Api\V1\InAppController as CronController;
 |
 */
 
+
+
+
+// Clear application cache:
+
+Route::get('/clear-cache', function() {
+    Artisan::call('cache:clear');
+    return 'Application cache has been cleared';
+});
+//Clear route cache:
+
+Route::any('/route-cache', function() {
+    // dd('sdfsdf');
+Artisan::call('route:cache');
+    return 'Routes cache has been cleared';
+});
+//Clear config cache:
+
+Route::get('/config-cache', function() {
+  Artisan::call('config:cache');
+  return 'Config cache has been cleared';
+}); 
+// Clear view cache:
+
+Route::get('/view-clear', function() {
+    Artisan::call('view:clear');
+    return 'View cache has been cleared';
+});
+
 //Reoptimized class loader:
 Route::get('/optimize-clear', function () {
     $exitCode = Artisan::call('optimize:clear');
     return '<h1>Reoptimized class loader</h1>';
 });
 
-Route::get('/', function () {
-    return redirect('/admin/login');
-
-
+    Route::get('/', function () {
+        return redirect('/admin/login');
 });
-    
 
+
+Route::group(['prefix' => 'cron'], function(){
+    Route::any('check-subscription-expiry', [InAppController::class, 'subscriptionStatusCron']);
+    Route::any('check-free-trail-expiry', [InAppController::class, 'checkFreeTrialExpiry']);
+       
+});
+
+//cron route
 Route::any('/subscription-status-cron', [CronController::class, 'subscriptionStatusCron']);
-Route::any('/free-subscription-status-cron', [CronController::class, 'checkFreeTrialExpiry']);
+Route::get('influencer/share-url/{id}', [HomeController::class,'deepLink'])->name('deepLink');
 
+//Auth::routes();
 Route::get('page/{slug}', [CustomPageViewController::class,'showPages'])->name('show-custom-page');
 
-/*****************************Support Page Management****************************/
+//Support page route
 Route::get('/support', [CustomPageViewController::class,'support']);
 Route::post('submit-support-form', [CustomPageViewController::class, 'submitSupportForm'])->name('submit_support-form');
-/**************************Delete Request Page Route**************************/ 
-Route::any('/delete-request', [UserController::class, 'deleteFormRequests']);
-Route::any('/submit-delete-request', [UserController::class, 'submitDeleteRequest'])->name('submitDeleteRequest');
 
 Route::group(['prefix' => 'admin', 'middleware' => 'guest:admin'], function(){
     Route::any('login', [AuthController::class,'login'])->name('admin.login');
@@ -78,8 +112,6 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
      Route::get('/users/edit/{id}', [UserController::class, 'edit']);
      Route::post('/users/update/{id}', [UserController::class, 'update']);
 
-     
-
 
      //******************* App Pages Management ********************
     Route::get('/appPage', [AppPageController::class, 'appPageList'])->name('appPage');
@@ -92,9 +124,9 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
 
     
      // -------- Subscription route ----------
-    Route::any('subscription-plan',[SubscriptionController::class,'index'])->name('admin.subscription.index');
-    
-    Route::any('setting-update',[SubscriptionController::class,'updateSetting'])->name('update-setting'); 
+        Route::any('subscription-plan',[SubscriptionController::class,'index'])->name('admin.subscription.index');
+        
+        Route::any('setting-update',[SubscriptionController::class,'updateSetting'])->name('update-setting'); 
   
 
    
@@ -143,7 +175,7 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
     Route::any('/report/view-report/{id}', [PostController::class, 'viewReport'])->name('admin.view-report');
     Route::any('/notification/view-notification/{id}', [PostController::class, 'viewNotification']);
     
-    //**************** Condition management *****************
+     //**************** Condition management *****************
     Route::get('/condition-list', [ConditionController::class, 'conditionList'])->name('admin.condition-list');
     Route::any('/condition/status', [ConditionController::class, 'status'])->name('admin.condition.status');
     Route::any('/condition/create', [ConditionController::class, 'createCondition'])->name('admin.condition.create');
@@ -151,23 +183,44 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
     Route::get('/condition/edit/{id}', [ConditionController::class, 'edit']);
     Route::post('/condition/update/{id}', [ConditionController::class, 'update']);
     Route::any('/condition/delete/{id}', [ConditionController::class, 'destroy']); 
+    
+    
 
 
-    /*************************Subscription Management****************************/
+    /*************************Subscription Mangement*************************/
     Route::any('subscription-plan',[SubscriptionController::class,'index'])->name('subscription.plan'); 
     Route::any('subscription/edit/{id?}',[SubscriptionController::class,'editSubscriptionPlan'])->name('admin.edit'); 
     Route::any('subscription-update',[SubscriptionController::class,'updateSubscriptionPlan'])->name('update-subscription');
     Route::any('/subscription/status', [SubscriptionController::class, 'status'])->name('admin.subscription.status');
 
-    /**************************Delete Request Management**************************/
+    
+    /**************************Delete Request Mangement**************************/
     Route::any('/delete-request-list', [UserController::class, 'deleteRequestslist'])->name('deleteRequests');
     Route::any('/delete-user-account', [UserController::class, 'deleteUserAccount'])->name('deleteUserAccount');
 
-    
- 
-    // Route::get('/support', [CustomPageViewController::class,'support']);
-    // Route::post('submit-support-form', [CustomPageViewController::class, 'submitSupportForm'])->name('submit_support-form');
+
+    /**************************Affiliate Management**************************/
+    Route::get('/affiliates', [AffiliateController::class, 'index'])->name('admin.affiliates.index');
+    Route::get('/affiliates/create', [AffiliateController::class, 'create'])->name('admin.affiliates.create');
+    Route::post('/affiliates/store', [AffiliateController::class, 'store'])->name('admin.affiliates.store');
+    Route::get('/affiliates/view/{id}', [AffiliateController::class, 'view'])->name('admin.affiliates.view');
+    Route::get('/affiliates/edit/{id}', [AffiliateController::class, 'edit'])->name('admin.affiliates.edit');
+    Route::post('/affiliates/update/{id}', [AffiliateController::class, 'update'])->name('admin.affiliates.update');
+    Route::get('/affiliates/analytics/{id}', [AffiliateController::class, 'analytics'])->name('admin.affiliates.analytics');
+    Route::any('/affiliates/status', [AffiliateController::class, 'status'])->name('admin.affiliates.status');
+    Route::get('/affiliates/export', [AffiliateController::class, 'exportAffiliates'])->name('admin.affiliates.export');
+
+    /**************************Subscriber Management**************************/
+    Route::get('/subscribers', [SubscriberController::class, 'index'])->name('admin.subscribers.index');
+    Route::post('/subscribers/random-draw', [SubscriberController::class, 'randomDraw'])->name('admin.subscribers.random-draw');
+    Route::get('/subscribers/export', [SubscriberController::class, 'export'])->name('admin.subscribers.export');
+
+
     
 
 
 });
+
+/**************************Delete Request Page Route**************************/ 
+Route::any('/delete-request', [UserController::class, 'deleteFormRequests']);
+Route::any('/submit-delete-request', [UserController::class, 'submitDeleteRequest'])->name('submitDeleteRequest');

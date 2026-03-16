@@ -1,0 +1,16 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.thevault",
+      "sha256_cert_fingerprints": [
+        "0D:B3:61:A2:AB:69:57:2D:71:F1:12:EF:D4:94:0B:B7:64:0E:4E:08:58:09:13:EF:8E:65:D6:33:AA:60:1B:00",
+        "40:BF:C2:28:8C:3C:D9:B6:75:FD:6E:2D:42:A5:9A:E9:4A:65:AF:32:B0:9C:F6:44:33:0C:D7:F5:1E:01:EC:1F"
+      ]
+    }
+  }
+]

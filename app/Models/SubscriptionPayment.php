@@ -12,4 +12,14 @@ class SubscriptionPayment extends Model
     public $fillable = [
         'receipt','user_id','transaction_id','amount','platform','plan_id','created_at','updated_at','purchase_token'
     ];
+
+    protected $casts = [
+        'start_date' => 'datetime',
+        'end_date' => 'datetime',
+    ];
+
+    public function plan()
+    {
+        return $this->belongsTo('App\Models\SubscriptionPlan', 'plan_id', 'plan_id');
+    }
 }

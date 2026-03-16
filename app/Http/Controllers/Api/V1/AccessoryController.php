@@ -103,7 +103,7 @@ class AccessoryController extends Controller
                 $searchTerm = $request->search;
 
                 $firearms = FirearmAccessory::whereNull('firearm_accessories.firearm_id')
-                ->where('firearm_accessories.user_id', $user_id)                   
+                ->where(['firearm_accessories.user_id' => $user_id , "deleted_at" => 0])                   
                 ->with( 'accessory_document', 'accessories_menufracturers', 'accessories_images')        
                 
                 ->where(function ($query) use ($searchTerm) {
@@ -121,7 +121,7 @@ class AccessoryController extends Controller
             } else {
                 
                 $guns = FirearmAccessory::whereNull('firearm_accessories.firearm_id')
-                ->where('firearm_accessories.user_id', $user_id)                   
+                ->where(['firearm_accessories.user_id' => $user_id , "deleted_at" => 0])                   
                 ->with( 'accessory_document', 'accessories_menufracturers', 'accessories_images') 
                 ->orderBy('firearm_accessories.id', 'desc')
                 ->paginate(10);

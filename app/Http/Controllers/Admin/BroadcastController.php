@@ -108,7 +108,8 @@ class BroadcastController extends Controller
             ];
 
             // sendPushNotification($value);
-            sendPushNotification($value);            
+            $abc = sendPushNotification($value);
+            \Log::info(`Notification sendPushNotification ****** ===== ` . $abc);
             return back()->with('success_msg', 'Notification/Message send successfully');
             
            

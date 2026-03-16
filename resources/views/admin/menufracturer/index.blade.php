@@ -97,15 +97,18 @@
                     "id": id
                 },
                 success: function(response) {
+                    console.log('response', response);
 
-                    if (response.val) {
-                        swal("Success", response.success, "success");
-
+                    if (response.status) {
+                        swal("Success", response.message, "success");
                     } else {
-                        swal("Success", response.success, "success");
+                        swal("Error", response.message, "error");
                     }
 
                     el.prop('checked', response.val);
+                },
+                error: function(xhr) {
+                    swal("Error", xhr.responseJSON?.message || "Something went wrong", "error");
                 }
             });
         });

@@ -82,7 +82,12 @@ class User extends Authenticatable implements JWTSubject
     public function plans(){
         return $this->hasOne('App\Models\SubscriptionPlan','plan_id', 'subscription_plan_id')->select('plan_id','name');
     }
-   
+
+    public function subscriptionPayments()
+    {
+        return $this->hasMany('App\Models\SubscriptionPayment', 'user_id', 'id');
+    }
+
      // User Setup Profile
      public function getSetupProfileAttribute()
      {

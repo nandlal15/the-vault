@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use App\Models\Condition;
 use App\Models\DropdownOption;
 use App\Models\AccessoriesDropdownOption;
+use App\Models\GunDetail;
+use App\Models\FirearmAccessory;
 use DataTables;
 use Validator;
 use Session;
@@ -54,7 +56,7 @@ class ConditionController extends Controller
      /**Condition list function start/
  
      /** create function start*/
-      public function createCondition(Request $request) {
+     public function createCondition(Request $request) {
          $title = "Condition Create";
          $breadcrumbs = [
              ['name' => $title, 'relation' => 'Current', 'url' => '']
@@ -122,15 +124,50 @@ class ConditionController extends Controller
  
  
      /** Condition status update function start*/
-     public function status(Request $request)
-     {
-         $id = $request->id;
-         $row = Condition::whereId($id)->first();
-         $row->status = $row->status == 1 ? 0 : 1;
-         $row->save();
+     // public function status(Request $request)
+     // {
+     //    $id = $request->id;
+     //    $row = Condition::whereId($id)->first();
+
+     //    $firearm = GunDetail::where('firearm_condition',$row->condition_title)->first();
+     //    $accessory = FirearmAccessory::where('accessory_condition',$row->condition_title)->first();
+     //    if($firearm->count() > 0 || $accessory->count() > 0){
+     //        return response()->json(['status'=>false, 'message' => 'Condtion status update successfully.', 'val' => $row->status]);
+     //        // return redirect()->back()->with('error_msg', "Condtion status can't be changed because it's already used.");
+     //    }
+     //     $row->status = $row->status == 1 ? 0 : 1;
+     //     $row->save();
  
-         return response()->json(['success' => 'Condition status update successfully.', 'val' => $row->status]);
-     }
+     //     return response()->json(['status'=>true,'message' => 'Condition status update successfully.', 'val' => $row->status]);
+     // }
+
+    public function status(Request $request)
+    {
+        $id = $request->id;
+        $row = Condition::whereId($id)->first();
+
+        // Check if condition is already used
+        $firearmExists = GunDetail::where('firearm_condition', $row->condition_title)->exists();
+        $accessoryExists = FirearmAccessory::where('accessory_condition', $row->condition_title)->exists();
+
+        if ($firearmExists || $accessoryExists) {
+            return response()->json([
+                'status'  => false,
+                'message' => "Condition status can't be changed because it's already used.",
+                'val'     => $row->status,
+            ]);
+        }
+
+        $row->status = $row->status == 1 ? 0 : 1;
+        $row->save();
+
+        return response()->json([
+            'status'  => true,
+            'message' => 'Condition status updated successfully.',
+            'val'     => $row->status,
+        ]);
+    }
+
      /** Condition status update function end*/
  
     
@@ -210,6 +247,12 @@ class ConditionController extends Controller
          try{
  
             $condition = Condition::find($id);
+            $firearm = GunDetail::where('firearm_condition',$condition->condition_title)->first();
+            $accessory = FirearmAccessory::where('accessory_condition',$condition->condition_title)->first();
+            if($firearm->count() > 0 || $accessory->count() > 0){
+                return redirect()->back()->with('error_msg', "Condtion can't be deleted because it's already used.");
+            }
+
             $conditions = DropdownOption::where('option',$condition->condition_title)->first();
             $condition_option = AccessoriesDropdownOption::where('accessory_option',$condition->condition_title)->first();
             // dd($condition_option);

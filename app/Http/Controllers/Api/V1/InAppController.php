@@ -48,16 +48,16 @@ class InAppController extends Controller
 
                 if ($end_date >= $current_date) {
                     SubscriptionPayment::whereId($row->id)->update(['start_date' => $start_date, 'end_date' => $end_date, 'status' => 1]);
-                    User::whereId($row->user_id)->update(['is_premium' => '1', 'subscription_plan_id' => $row->plan_id]);
+                    User::whereId($row->user_id)->update(['is_premium' => '1', 'subscription_plan_id' => $row->plan_id, 'is_subscription_expired' => 0]);
                 } else {
                     array_push($expired_users, $row->user_id);
                     SubscriptionPayment::whereId($row->id)->update(['start_date' => $start_date, 'end_date' => $end_date, 'status' => 2]);
-                    User::whereId($row->user_id)->update(['is_premium' => '0', 'subscription_plan_id' =>null]);
+                    User::whereId($row->user_id)->update(['is_premium' => '0', 'subscription_plan_id' =>null, 'is_subscription_expired' => 1]);
                 }
             } else {
                 array_push($expired_users, $row->user_id);
                 SubscriptionPayment::whereId($row->id)->update(['status' => 0]);
-                User::whereId($row->user_id)->update(['is_premium' => '0', 'subscription_plan_id' =>null]);
+                User::whereId($row->user_id)->update(['is_premium' => '0', 'subscription_plan_id' =>null, 'is_subscription_expired' => 1]);
             }
         }
     }
@@ -106,16 +106,13 @@ class InAppController extends Controller
             $res = $this->checkPlanStatus($request->platform, $request->receipt, 'purchase', $request->plan_id);
 
             // $api_log = new ApiLog();
-            // $api_log->user_id = 123;
+            // $api_log->user_id = $user_id;
             // $api_log->uri = "purchasePlan";
             // $api_log->request  = (json_encode($res));
             // $api_log->save();
 
 
             if ($res['status']) {
-
-
-
 
                 $start_date = $res['data']['start_date'];
                 $end_date = $res['data']['end_date'];
@@ -145,7 +142,7 @@ class InAppController extends Controller
                 }
                 $payment->save();
 
-                $count = 5;
+                    $count = 5;
                     if($request->plan_id == 'smallstash' || $request->plan_id == 'smallstashyearly'){
                         $count = 10;
                     }
@@ -206,7 +203,7 @@ class InAppController extends Controller
     }
 
     // 4. Purchase Restore
-    public function purchaseRestore(Request $request)
+    public function restorePlan(Request $request)
     {
         $rules = [
             'receipt' => 'required',
@@ -222,30 +219,61 @@ class InAppController extends Controller
             $this->response['message'] = $validator->errors()->first();
             return response()->json($this->response, $this->status_code);
         }
-        $user_id  = JWTAuth::parseToken()->authenticate()->id;
+        $user_id  = JWTAuth::parseToken()->authenticate()->id;       
+
 
         $receipt = $request->receipt;
 
-        $isAlreadySubscribed = SubscriptionPayment::where('receipt', str_replace("%2B", "+", $request->receipt))->count();
+        $isAlreadySubscribed = SubscriptionPayment::where('receipt', str_replace("%2B", "+", $request->receipt))
+        ->count();     
 
         if($isAlreadySubscribed > 0){
             return response()->json(['status' => false, 'message' => 'No active subscription found.', 'data' => (object)[]]);
         }
 
-        $res = $this->checkPlanStatus($request->platform, $receipt, 'restore');
+        $res = $this->checkPlanStatus($request->platform, $receipt, 'restore');       
+
+
         if ($res['status']) {
             $plan = SubscriptionPlan::where('plan_id', $res['data']['product_id'])->first();
 
             $current_date = Carbon::now('utc')->format('Y-m-d');
-            $start_date = strtotime($res['data']['start_date']);
-            $end_date = strtotime($res['data']['end_date']);
-             if($end_date < $current_date){
+            // $start_date = strtotime($res['data']['start_date']);
+            // $end_date = strtotime($res['data']['end_date']);
+
+            $start_date = $res['data']['start_date'];
+            $end_date = $res['data']['end_date'];
+
+            // $api_log = new ApiLog();
+            // $api_log->user_id = $user_id;
+            // $api_log->uri = "restore plan already plan purchase case1";
+            // $api_log->request  = $current_date;
+            // $api_log->save();   
+
+
+            // $api_log = new ApiLog();
+            // $api_log->user_id = $user_id;
+            // $api_log->uri = "restore plan already plan purchase case2";
+            // $api_log->request  = $start_date;
+            // $api_log->save(); 
+
+
+            // $api_log = new ApiLog();
+            // $api_log->user_id = $user_id;
+            // $api_log->uri = "restore plan already plan purchase case3";
+            // $api_log->request  = $end_date;
+            // $api_log->save();   
+
+
+            // if($end_date < strtotime($current_date)){
+            if($end_date < $current_date){
                 return response()->json([
                     'status' => false, 
                     'message' => 'No active subscription found to restored.', 
                     'data' => (object) []
                 ]);
             }
+
             //deactivate all the current active subscriptions
             SubscriptionPayment::where('user_id', $user_id)->update(['status' => 0]);
 
@@ -259,7 +287,7 @@ class InAppController extends Controller
             $payment->platform = $request->platform;
             $payment->start_date = $start_date;
             $payment->end_date = $end_date;
-            $payment->plan_id = $plan->id;
+            $payment->plan_id = $plan->plan_id;
             $payment->promo_code = $request->promo_code;
             $payment->status = 1;
 
@@ -270,7 +298,7 @@ class InAppController extends Controller
             }
             $payment->save();
             $count = 5;
-            if($request->plan_id == 'smallstashmonthly' || $request->plan_id == 'smallstashmonthly'){
+            if($request->plan_id == 'smallstash' || $request->plan_id == 'smallstashyearly'){
                 $count = 10;
             }
             if($request->plan_id == 'upgradevaultplanapp' || $request->plan_id == 'upgradedmonthlyplan'){
@@ -281,7 +309,7 @@ class InAppController extends Controller
             }
             if($request->plan_id == 'unlimitedvaultplanapp' || $request->plan_id == 'unlimitedvaultmonthlyplan'){
                 $count = 100000;                    
-            }     
+            }      
 
                     
             $user = User::whereId($user_id)->first();
@@ -290,6 +318,7 @@ class InAppController extends Controller
             $user->subscription_plan_id = $plan->plan_id;
             $user->firearm_count=$count;          
             $user->save();
+
             if($request->promo_code){
                 $promoCode = new PromoCode();
                 $promoCode->user_id = $user_id;
@@ -299,7 +328,7 @@ class InAppController extends Controller
 
             return response()->json([
                 'status' => true,
-                'message'=> "Plan successfully restored",
+                'message'=> "Plan successfully restored.",
                 'data'=> $user,
             ]);
         } else {
@@ -367,11 +396,11 @@ class InAppController extends Controller
                     if($plan_type == 'purchase'){
                           
 
-                            $api_log = new ApiLog();
-                            $api_log->user_id = 123;
-                            $api_log->uri = "purchasePlan res------";
-                            $api_log->request  = (json_encode($decodeResponse));
-                            $api_log->save();
+                            // $api_log = new ApiLog();
+                            // $api_log->user_id = 123;
+                            // $api_log->uri = "purchasePlan res------";
+                            // $api_log->request  = (json_encode($decodeResponse));
+                            // $api_log->save();
 
 
                         foreach ($decodeResponse['receipt']['in_app'] as $purchase) {
@@ -483,26 +512,26 @@ class InAppController extends Controller
                             ->setPurchaseToken($receipt->purchaseToken)
                             ->validateSubscription();                          
 
-                                    $api_log = new ApiLog();
-                                    $api_log->user_id = 123;
-                                    $api_log->uri = "purchase Plan inner value response ========";
-                                    $api_log->request  = (json_encode($response));
-                                    $api_log->save();
+                                    // $api_log = new ApiLog();
+                                    // $api_log->user_id = 123;
+                                    // $api_log->uri = "purchase Plan inner value response ========";
+                                    // $api_log->request  = (json_encode($response));
+                                    // $api_log->save();
 
                             foreach ((array) $response as $key => $value) {
                                 foreach ((array) $value as $key_inner => $value_inner) {
 
-                                    $api_log = new ApiLog();
-                                    $api_log->user_id = 123;
-                                    $api_log->uri = "purchase Plan inner key response ========";
-                                    $api_log->request  = (json_encode($key_inner));
-                                    $api_log->save();
+                                    // $api_log = new ApiLog();
+                                    // $api_log->user_id = 123;
+                                    // $api_log->uri = "purchase Plan inner key response ========";
+                                    // $api_log->request  = (json_encode($key_inner));
+                                    // $api_log->save();
 
-                                    $api_log = new ApiLog();
-                                    $api_log->user_id = 123;
-                                    $api_log->uri = "purchase Plan inner value response ========";
-                                    $api_log->request  = (json_encode($value_inner));
-                                    $api_log->save();
+                                    // $api_log = new ApiLog();
+                                    // $api_log->user_id = 123;
+                                    // $api_log->uri = "purchase Plan inner value response ========";
+                                    // $api_log->request  = (json_encode($value_inner));
+                                    // $api_log->save();
 
 
                                 if ($key_inner == "startTimeMillis") {

@@ -196,7 +196,8 @@ class SubscriberController extends Controller
                     ->editColumn('email', function ($row) {
                         $email = $row->email ?? '';
                         if ($email) {
-                            return '<a href="mailto:' . e($email) . '" class="subscriber-email-link" title="Send email">' . e($email) . '</a>';
+                            // return '<a href="mailto:' . e($email) . '" class="subscriber-email-link" title="Send email">' . e($email) . '</a>';
+                            return $email;
                         }
                         return 'N/A';
                     })

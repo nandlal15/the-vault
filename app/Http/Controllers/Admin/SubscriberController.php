@@ -127,7 +127,9 @@ class SubscriberController extends Controller
                 })
                 ->with([
                     'plans',
-                    'subscriptionPayments'
+                    'subscriptionPayments' => function ($q) {
+                        $q->orderBy('id', 'desc');
+                    },
                 ]);
 
                 // dd($query->get()->toArray());
@@ -157,20 +159,19 @@ class SubscriberController extends Controller
                         return 'N/A';
                     })
                     ->addColumn('amount', function ($row) {
-                        $payment = $row->subscriptionPayments->orderBy('id', 'desc')->first();
+                        $payment = $row->subscriptionPayments->first();
                         return $payment ? '$' . number_format($payment->amount, 2) : 'N/A';
                     })
                     ->addColumn('start_date', function ($row) {
-                        // dd($row->toArray());
-                        $payment = $row->subscriptionPayments->orderBy('id', 'desc')->first();
+                        $payment = $row->subscriptionPayments->first();
                         return $payment && $payment->start_date ? Carbon::parse($payment->start_date)->format('m-d-Y') : 'N/A';
                     })
                     ->addColumn('end_date', function ($row) {
-                        $payment = $row->subscriptionPayments->orderBy('id', 'desc')->first();
+                        $payment = $row->subscriptionPayments->first();
                         return $payment && $payment->end_date ? Carbon::parse($payment->end_date)->format('m-d-Y') : 'N/A';
                     })
                     ->addColumn('active_status', function ($row) {
-                        $payment = $row->subscriptionPayments->orderBy('id', 'desc')->first();
+                        $payment = $row->subscriptionPayments->first();
                         $today = Carbon::now()->format('Y-m-d');
                         
                         if ($payment) {

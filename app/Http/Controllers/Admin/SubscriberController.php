@@ -103,8 +103,7 @@ class SubscriberController extends Controller
         if ($request->ajax()) {
             try {
                 $planStatus = $request->input('plan_status', '');
-                $today = Carbon::now()->format('Y-m-d');
-                
+                $today = Carbon::now()->format('Y-m-d');              
 
 
                 // Filter by user's *latest* subscription payment only
@@ -128,9 +127,7 @@ class SubscriberController extends Controller
                 })
                 ->with([
                     'plans',
-                    'subscriptionPayments' => function($q) {
-                        $q->orderBy('id', 'desc')->limit(1);
-                    }
+                    'subscriptionPayments'
                 ]);
 
                 // dd($query->get()->toArray());

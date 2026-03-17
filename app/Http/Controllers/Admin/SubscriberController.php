@@ -134,16 +134,15 @@ class SubscriberController extends Controller
 
                 return DataTables::of($query)
                     ->addIndexColumn()
-                    ->addColumn('plan_name', function ($row) {
-                        dd($row->toArray());
-                        $payment = $row->subscriptionPayments;
+                    ->addColumn('plan_name', function ($row) {                        
+                        $payment = $row->subscriptionPayments->first();
                         if ($payment && $payment->plan) {
                             return $payment->plan->name ?? 'N/A';
                         }
                         return $row->plans->name ?? 'N/A';
                     })
                     ->addColumn('billing_frequency', function ($row) {
-                        $payment = $row->subscriptionPayments;
+                        $payment = $row->subscriptionPayments->first();
                         if ($payment && $payment->plan) {
                             $d = $payment->plan->duration ?? null;
                             if($d === 'year') {
@@ -158,20 +157,20 @@ class SubscriberController extends Controller
                         return 'N/A';
                     })
                     ->addColumn('amount', function ($row) {
-                        $payment = $row->subscriptionPayments;
+                        $payment = $row->subscriptionPayments->orderBy('id', 'desc')->first();
                         return $payment ? '$' . number_format($payment->amount, 2) : 'N/A';
                     })
                     ->addColumn('start_date', function ($row) {
-                        dd($row);
-                        $payment = $row->subscriptionPayments;
+                        // dd($row->toArray());
+                        $payment = $row->subscriptionPayments->orderBy('id', 'desc')->first();
                         return $payment && $payment->start_date ? Carbon::parse($payment->start_date)->format('m-d-Y') : 'N/A';
                     })
                     ->addColumn('end_date', function ($row) {
-                        $payment = $row->subscriptionPayments;
+                        $payment = $row->subscriptionPayments->orderBy('id', 'desc')->first();
                         return $payment && $payment->end_date ? Carbon::parse($payment->end_date)->format('m-d-Y') : 'N/A';
                     })
                     ->addColumn('active_status', function ($row) {
-                        $payment = $row->subscriptionPayments;
+                        $payment = $row->subscriptionPayments->orderBy('id', 'desc')->first();
                         $today = Carbon::now()->format('Y-m-d');
                         
                         if ($payment) {

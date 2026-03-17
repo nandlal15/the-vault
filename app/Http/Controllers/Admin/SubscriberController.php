@@ -28,18 +28,16 @@ class SubscriberController extends Controller
 
         // Plan breakdown: by plan name with monthly/annual counts and prices
         $breakdownRaw = SubscriptionPayment::select(
-                'subscription_plans.name',
-                'subscription_plans.duration',
-                'subscription_plans.amount',
-                DB::raw('COUNT(DISTINCT subscription_payments.user_id) as cnt')
-            )
-            ->join('subscription_plans', 'subscription_plans.plan_id', '=', 'subscription_payments.plan_id')
-            ->where('subscription_payments.status', 1)
-            ->where('subscription_payments.end_date', '>=', Carbon::now()->format('Y-m-d'))
-            ->groupBy('subscription_plans.name', 'subscription_plans.duration', 'subscription_plans.amount')
-            ->get();
-
-            
+            'subscription_plans.name',
+            'subscription_plans.duration',
+            'subscription_plans.amount',
+            DB::raw('COUNT(DISTINCT subscription_payments.user_id) as cnt')
+        )
+        ->join('subscription_plans', 'subscription_plans.plan_id', '=', 'subscription_payments.plan_id')
+        ->where('subscription_payments.status', 1)
+        ->where('subscription_payments.end_date', '>=', Carbon::now()->format('Y-m-d'))
+        ->groupBy('subscription_plans.name', 'subscription_plans.duration', 'subscription_plans.amount')
+        ->get();            
 
         $byName = [];
         foreach ($breakdownRaw as $row) {
@@ -111,11 +109,11 @@ class SubscriberController extends Controller
 
                 $query = User::where('is_premium', 1)
                 ->whereHas('subscriptionPayments', function($q) use ($planStatus, $today) {
-                    if ($planStatus == 'active') {
+                    if ($planStatus == 'active' || $planStatus == 'renewed') {
                         // Active: status = 1 AND end_date >= today
                         $q->where('status', 1)
                             ->where('end_date', '>=', $today);
-                    } elseif ($planStatus == 'expired') {
+                    } elseif ($planStatus == 'expired' || $planStatus == 'cancelled') {
                         // Expired: status = 0 OR end_date < today
                         $q->where(function($subQ) use ($today) {
                             $subQ->where('status', 0)
@@ -158,7 +156,14 @@ class SubscriberController extends Controller
                         $payment = $row->subscriptionPayments->first();
                         if ($payment && $payment->plan) {
                             $d = $payment->plan->duration ?? null;
-                            return $d === 'month' ? 'Monthly' : ($d === 'year' ? 'Annual' : ucfirst($d ?? 'N/A'));
+                            if($d === 'year') {
+                                return 'Annually';
+                            } else if($d === 'month') {
+                                return 'Monthly';
+                            }
+                            else {
+                                return ucfirst($d ?? 'N/A');
+                            }
                         }
                         return 'N/A';
                     })

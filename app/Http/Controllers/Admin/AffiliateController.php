@@ -5,8 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Affiliate;
-use App\Models\AffiliateCampaign;
-use App\Models\UserAffiliateAttribution;
 use App\Models\AffiliateRevenueTracking;
 use App\Models\User;
 use App\Models\SubscriptionPayment;
@@ -31,22 +29,26 @@ class AffiliateController extends Controller
             ['name' => $title, 'relation' => 'Current', 'url' => '']
         ];
 
-        // Calculate summary statistics
-        $startDate = $request->start_date ?? Carbon::now()->startOfMonth()->format('Y-m-d');
-        $endDate = $request->end_date ?? Carbon::now()->endOfMonth()->format('Y-m-d');
-        
-        $totalAffiliates = Affiliate::count();
-        
-        $totalActiveSubs = UserAffiliateAttribution::whereHas('user', function($q) {
-            $q->where('is_premium', 1);
-        })->distinct('user_id')->count('user_id');
-        
-        $totalMonthlyPayouts = AffiliateRevenueTracking::whereBetween('event_date', [$startDate, $endDate])
-            ->whereIn('event_type', ['initial_purchase', 'renewal'])
-            ->sum('affiliate_payout');
+        // Date filter: empty = show all records; when selected = filter. Session refresh = empty again.
+        $startDate = $request->filled('start_date') ? $request->start_date : null;
+        $endDate = $request->filled('end_date') ? $request->end_date : null;
 
-        // Get all campaigns for filter
-        $campaigns = AffiliateCampaign::select('campaign_code')->distinct()->get();
+        $totalAffiliates = Affiliate::count();
+        $totalActiveSubs = User::whereNotNull('affiliate_id')->where('is_premium', 1)->count();
+
+        // Total payouts: all-time when dates empty, else filtered by range
+        $totalMonthlyPayouts = 0;
+        if ($startDate && $endDate) {
+            $totalMonthlyPayouts = AffiliateRevenueTracking::whereBetween('event_date', [$startDate, $endDate])
+                ->whereIn('event_type', ['purchase', 'renewal'])
+                ->sum('due_amount');
+        } else {
+            $totalMonthlyPayouts = AffiliateRevenueTracking::whereIn('event_type', ['purchase', 'renewal'])
+                ->sum('due_amount');
+        }
+
+        // Get all campaign codes for filter (from affiliates table)
+        $campaigns = Affiliate::select('campaign_code')->whereNotNull('campaign_code')->distinct()->get();
 
         if ($request->ajax()) {
             try {
@@ -57,20 +59,13 @@ class AffiliateController extends Controller
                     $query->where('campaign_code', $request->campaign_filter);
                 }
 
-                // Try to add active subscribers count if table exists
-                try {
-                    $query->withCount([
-                        'attributions as active_subscribers_count' => function($q) {
-                            $q->whereHas('user', function($userQuery) {
-                                $userQuery->where('is_premium', 1);
-                            });
-                        }
-                    ]);
-                } catch (\Exception $e) {
-                    // If relationship fails, continue without count
-                }
+                $query->withCount([
+                    'users as active_subscribers_count' => function($q) {
+                        $q->where('is_premium', 1);
+                    }
+                ]);
 
-                $data = $query->with('campaigns')->latest()->get();
+                $data = $query->latest()->get();
 
 
                 return DataTables::of($data)
@@ -94,7 +89,7 @@ class AffiliateController extends Controller
                                     type="button"
                                     data-toggle="tooltip" 
                                     title="Copy Deep Link"
-                                    data-deep-link="' . e($row->campaigns->deep_link ?? '') . '">
+                                    data-deep-link="' . e($row->deep_link ?? '') . '">
                                 <i class="fa fa-copy" aria-hidden="true"></i>
                             </button>
                         </div>';
@@ -124,29 +119,21 @@ class AffiliateController extends Controller
                     }
                 })
                 ->addColumn('new_subscribers', function ($row) use ($request) {
-                    try {
-                        $startDate = $request->start_date ?? Carbon::now()->startOfMonth()->format('Y-m-d');
-                        $endDate = $request->end_date ?? Carbon::now()->endOfMonth()->format('Y-m-d');
-                        
-                        $count = UserAffiliateAttribution::where('affiliate_id', $row->id)
-                            ->whereBetween('attributed_at', [$startDate, $endDate])
-                            ->count();
-                        
-                        return $count > 0 ? '+' . $count : '0';
-                    } catch (\Exception $e) {
-                        return '0';
+                    $q = User::where('affiliate_id', $row->id);
+                    if ($request->filled('start_date') && $request->filled('end_date')) {
+                        $q->whereBetween('created_at', [$request->start_date, $request->end_date]);
                     }
+                    $count = $q->count();
+                    return $count > 0 ? '+' . $count : '0';
                 })
                 ->addColumn('cancellations', function ($row) use ($request) {
                     try {
-                        $startDate = $request->start_date ?? Carbon::now()->startOfMonth()->format('Y-m-d');
-                        $endDate = $request->end_date ?? Carbon::now()->endOfMonth()->format('Y-m-d');
-                        
-                        $count = AffiliateRevenueTracking::where('affiliate_id', $row->id)
-                            ->where('event_type', 'cancellation')
-                            ->whereBetween('event_date', [$startDate, $endDate])
-                            ->count();
-                        
+                        $q = AffiliateRevenueTracking::where('affiliate_id', $row->id)
+                            ->where('event_type', 'cancellation');
+                        if ($request->filled('start_date') && $request->filled('end_date')) {
+                            $q->whereBetween('event_date', [$request->start_date, $request->end_date]);
+                        }
+                        $count = $q->count();
                         return $count > 0 ? '-' . $count : '0';
                     } catch (\Exception $e) {
                         return '0';
@@ -154,14 +141,12 @@ class AffiliateController extends Controller
                 })
                 ->addColumn('gross_revenue', function ($row) use ($request) {
                     try {
-                        $startDate = $request->start_date ?? Carbon::now()->startOfMonth()->format('Y-m-d');
-                        $endDate = $request->end_date ?? Carbon::now()->endOfMonth()->format('Y-m-d');
-                        
-                        $revenue = AffiliateRevenueTracking::where('affiliate_id', $row->id)
-                            ->whereBetween('event_date', [$startDate, $endDate])
-                            ->whereIn('event_type', ['initial_purchase', 'renewal'])
-                            ->sum('gross_revenue');
-                        
+                        $q = AffiliateRevenueTracking::where('affiliate_id', $row->id)
+                            ->whereIn('event_type', ['purchase', 'renewal']);
+                        if ($request->filled('start_date') && $request->filled('end_date')) {
+                            $q->whereBetween('event_date', [$request->start_date, $request->end_date]);
+                        }
+                        $revenue = $q->sum('gross_revenue');
                         return '$' . number_format($revenue, 2);
                     } catch (\Exception $e) {
                         return '$0.00';
@@ -169,14 +154,12 @@ class AffiliateController extends Controller
                 })
                 ->addColumn('payout_due', function ($row) use ($request) {
                     try {
-                        $startDate = $request->start_date ?? Carbon::now()->startOfMonth()->format('Y-m-d');
-                        $endDate = $request->end_date ?? Carbon::now()->endOfMonth()->format('Y-m-d');
-                        
-                        $payout = AffiliateRevenueTracking::where('affiliate_id', $row->id)
-                            ->whereBetween('event_date', [$startDate, $endDate])
-                            ->whereIn('event_type', ['initial_purchase', 'renewal'])
-                            ->sum('affiliate_payout');
-                        
+                        $q = AffiliateRevenueTracking::where('affiliate_id', $row->id)
+                            ->whereIn('event_type', ['purchase', 'renewal']);
+                        if ($request->filled('start_date') && $request->filled('end_date')) {
+                            $q->whereBetween('event_date', [$request->start_date, $request->end_date]);
+                        }
+                        $payout = $q->sum('due_amount');
                         return '$' . number_format($payout, 2);
                     } catch (\Exception $e) {
                         return '$0.00';
@@ -249,20 +232,7 @@ class AffiliateController extends Controller
             $affiliate->status = 1;
             $affiliate->save();
 
-            // Automatically generate deep link campaign when affiliate is created
-            $baseUrl = config('app.url');
-            $deepLink = 'vaultguard://open?campaign=' . $affiliate->campaign_code;
-
-
-            $webLink = rtrim($baseUrl, '/') . '/ref/influencer_id=' . encrypt($affiliate->id) . '&campaign=' . $affiliate->campaign_code;
-
-            $campaign = new AffiliateCampaign();
-            $campaign->affiliate_id = $affiliate->id;
-            $campaign->campaign_name = $affiliate->name . ' - Default Campaign';
-            $campaign->campaign_code = $affiliate->campaign_code;
-            $campaign->deep_link = $webLink;
-            $campaign->status = 1;
-            $campaign->save();
+            // Deep link is available via $affiliate->deep_link (Affiliate model accessor)
 
             return redirect()->route('admin.affiliates.index')->with('success_msg', 'Affiliate created successfully.');
         } catch (\Exception $e) {
@@ -281,7 +251,7 @@ class AffiliateController extends Controller
             ['name' => $title, 'relation' => 'Current', 'url' => '']
         ];
 
-        $affiliate = Affiliate::with(['campaigns', 'attributions.user'])->find($id);
+        $affiliate = Affiliate::with('users')->find($id);
         
         if (!$affiliate) {
             return redirect()->route('admin.affiliates.index')->with('error_msg', 'Affiliate not found.');
@@ -374,7 +344,7 @@ class AffiliateController extends Controller
         $monthlyData = AffiliateRevenueTracking::where('affiliate_id', $id)
             ->select(
                 DB::raw('DATE_FORMAT(event_date, "%Y-%m") as month'),
-                DB::raw('SUM(CASE WHEN event_type = "initial_purchase" THEN 1 ELSE 0 END) as new_subs'),
+                DB::raw('SUM(CASE WHEN event_type = "purchase" THEN 1 ELSE 0 END) as new_subs'),
                 DB::raw('SUM(CASE WHEN event_type = "cancellation" THEN 1 ELSE 0 END) as cancellations'),
                 DB::raw('SUM(gross_revenue) as total_revenue')
             )
@@ -382,20 +352,17 @@ class AffiliateController extends Controller
             ->orderBy('month', 'desc')
             ->get();
 
-        // New subscribers in period
-        $newSubscribers = UserAffiliateAttribution::where('affiliate_id', $id)
-            ->whereBetween('attributed_at', [$startDate, $endDate])
-            ->with(['user' => function($q) {
-                $q->with('plans');
-            }])
+        // New subscribers in period (users.affiliate_id per migration)
+        $newSubscribers = User::where('affiliate_id', $id)
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->with('plans')
             ->get()
-            ->map(function($attribution) use ($affiliate) {
-                $user = $attribution->user;
+            ->map(function($user) use ($affiliate) {
                 $payout = $this->calculatePayout($affiliate, $user);
                 return [
                     'user' => $user,
                     'payout' => $payout,
-                    'attributed_at' => $attribution->attributed_at
+                    'attributed_at' => $user->created_at
                 ];
             });
 
@@ -408,14 +375,10 @@ class AffiliateController extends Controller
             }])
             ->get();
 
-        // Total active subscribers
-        $activeSubscribers = UserAffiliateAttribution::where('affiliate_id', $id)
-            ->whereHas('user', function($q) {
-                $q->where('is_premium', 1);
-            })
-            ->with(['user' => function($q) {
-                $q->with('plans');
-            }])
+        // Total active subscribers (users.affiliate_id per migration)
+        $activeSubscribers = User::where('affiliate_id', $id)
+            ->where('is_premium', 1)
+            ->with('plans')
             ->get();
 
         // Calculate total revenue and payout
@@ -425,7 +388,7 @@ class AffiliateController extends Controller
 
         $totalPayout = AffiliateRevenueTracking::where('affiliate_id', $id)
             ->whereBetween('event_date', [$startDate, $endDate])
-            ->sum('affiliate_payout');
+            ->sum('due_amount');
 
         return view('admin.affiliate.analytics', compact(
             'title', 
@@ -549,8 +512,9 @@ class AffiliateController extends Controller
      */
     public function exportAffiliates(Request $request)
     {
-        $startDate = $request->start_date ?? Carbon::now()->startOfMonth()->format('Y-m-d');
-        $endDate = $request->end_date ?? Carbon::now()->endOfMonth()->format('Y-m-d');
+        // Empty dates = export all-time; when both provided = filter by range
+        $startDate = $request->filled('start_date') ? $request->start_date : null;
+        $endDate = $request->filled('end_date') ? $request->end_date : null;
 
         return Excel::download(new AffiliateExport($startDate, $endDate), 'affiliates_' . date('Y-m-d') . '.xlsx');
     }

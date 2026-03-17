@@ -18,14 +18,21 @@ class Affiliate extends Model
         'status'
     ];
 
-    public function campaigns()
+    protected $appends = [
+        'deep_link'
+    ];
+
+    public function getDeepLinkAttribute()
     {
-        return $this->hasOne(AffiliateCampaign::class);
+        return rtrim(config('app.url'), '/') . '/ref/influencer_id=' . encrypt($this->id) . '&campaign=' . $this->campaign_code;
     }
 
-    public function attributions()
+    /**
+     * Users attributed to this affiliate (users.affiliate_id per migration)
+     */
+    public function users()
     {
-        return $this->hasMany(UserAffiliateAttribution::class);
+        return $this->hasMany(User::class, 'affiliate_id', 'id');
     }
 
     public function revenueTracking()

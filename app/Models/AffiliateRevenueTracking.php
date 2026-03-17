@@ -20,18 +20,19 @@ class AffiliateRevenueTracking extends Model
     protected $fillable = [
         'affiliate_id',
         'user_id',
-        'subscription_payment_id',
         'transaction_id',
         'subscription_product_id',
         'gross_revenue',
-        'affiliate_payout',
+        'paid_amount',
+        'due_amount',
         'event_type',
         'event_date'
     ];
 
     protected $casts = [
         'gross_revenue' => 'decimal:2',
-        'affiliate_payout' => 'decimal:2',
+        'paid_amount' => 'decimal:2',
+        'due_amount' => 'decimal:2',
         'event_date' => 'datetime'
     ];
 
@@ -43,10 +44,5 @@ class AffiliateRevenueTracking extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
-    }
-
-    public function subscriptionPayment()
-    {
-        return $this->belongsTo(SubscriptionPayment::class);
     }
 }

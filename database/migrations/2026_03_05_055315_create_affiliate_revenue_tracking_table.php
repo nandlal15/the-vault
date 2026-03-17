@@ -13,17 +13,21 @@ class CreateAffiliateRevenueTrackingTable extends Migration
      */
     public function up()
     {
+        if (Schema::hasTable('affiliate_revenue_tracking')) {
+            return;
+        }
+
         Schema::create('affiliate_revenue_tracking', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('affiliate_id')->constrained('affiliates');
-            $table->unsignedInteger('user_id')->nullable();            
-            $table->integer('subscription_payment_id')->nullable();            
+            $table->unsignedInteger('user_id')->nullable();                     
+            $table->unsignedInteger('affiliate_id')->nullable();
             $table->string('transaction_id')->nullable();
             $table->string('subscription_product_id')->nullable();
             $table->decimal('gross_revenue', 10, 2)->nullable();
-            $table->decimal('affiliate_payout', 10, 2)->default(0);
-            $table->enum('event_type', ['initial_purchase', 'renewal', 'cancellation', 'upgrade', 'downgrade'])->default('initial_purchase');
-            $table->timestamp('event_date');
+            $table->decimal('paid_amount', 10, 2)->default(0);
+            $table->decimal('due_amount', 10, 2)->default(0);            
+            $table->enum('event_type', ['purchase', 'renewal', 'cancellation','expired','restore'])->nullable();
+            $table->dateTime('event_date')->nullable();
             $table->timestamps();
         });
     }

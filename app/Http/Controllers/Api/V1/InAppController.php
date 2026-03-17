@@ -49,15 +49,36 @@ class InAppController extends Controller
                 if ($end_date >= $current_date) {
                     SubscriptionPayment::whereId($row->id)->update(['start_date' => $start_date, 'end_date' => $end_date, 'status' => 1]);
                     User::whereId($row->user_id)->update(['is_premium' => '1', 'subscription_plan_id' => $row->plan_id, 'is_subscription_expired' => 0]);
+                    $data = [
+                        'transaction_id' => $res['data']['transaction_id'] ?? null,
+                        'subscription_product_id' => $request->plan_id,
+                        'amount' => $request->amount,
+                        'event_type' => 'renewal'
+                    ];
+                    $this->recordPurchaseAttribution($row->user_id, $data);
                 } else {
                     array_push($expired_users, $row->user_id);
                     SubscriptionPayment::whereId($row->id)->update(['start_date' => $start_date, 'end_date' => $end_date, 'status' => 2]);
                     User::whereId($row->user_id)->update(['is_premium' => '0', 'subscription_plan_id' =>null, 'is_subscription_expired' => 1]);
+                    $data = [
+                        'transaction_id' => $res['data']['transaction_id'] ?? null,
+                        'subscription_product_id' => $request->plan_id,
+                        'amount' => $request->amount,
+                        'event_type' => 'expired'
+                    ];
+                    $this->recordPurchaseAttribution($row->user_id, $data);
                 }
             } else {
                 array_push($expired_users, $row->user_id);
                 SubscriptionPayment::whereId($row->id)->update(['status' => 0]);
                 User::whereId($row->user_id)->update(['is_premium' => '0', 'subscription_plan_id' =>null, 'is_subscription_expired' => 1]);
+                $data = [
+                    'transaction_id' => $res['data']['transaction_id'] ?? null,
+                    'subscription_product_id' => $request->plan_id,
+                    'amount' => $request->amount,
+                    'event_type' => 'expired'
+                ];
+                $this->recordPurchaseAttribution($row->user_id, $data);
             }
         }
     }
@@ -169,6 +190,15 @@ class InAppController extends Controller
                         $promoCode->promo_code = $request->promo_code;
                         $promoCode->save();
                     }
+
+                    $data = [
+                        'transaction_id' => $res['data']['transaction_id'] ?? null,
+                        'subscription_product_id' => $request->plan_id,
+                        'amount' => $request->amount,
+                        'event_type' => 'purchase'
+                    ];
+
+                    $this->recordPurchaseAttribution($user_id, $data);
                                        
                     return response()->json([
                         'status' => true,
@@ -325,6 +355,14 @@ class InAppController extends Controller
                 $promoCode->promo_code = $request->promo_code;
                 $promoCode->save();
             }
+
+            $data = [
+                'transaction_id' => $res['data']['transaction_id'] ?? null,
+                'subscription_product_id' => $request->plan_id,
+                'amount' => $request->amount,
+                'event_type' => 'restore'
+            ];
+            $this->recordPurchaseAttribution($user_id, $data);
 
             return response()->json([
                 'status' => true,
@@ -585,6 +623,99 @@ class InAppController extends Controller
         return SubscriptionPayment::where(['transaction_id' => $transaction_id])->count();
     }
     /** check_transaction_id if used already end */
+
+    /**
+     * Record purchase attribution
+     * This should be called after successful subscription purchase
+     */
+    public function recordPurchaseAttribution($user_id, $data)
+    {
+        
+        try {
+            $user = User::where('id', $user_id)->first();
+            if (!$user) {
+                return ['status' => false, 'message' => 'User does not exist.', 'data' => (object)[]];
+            }
+
+            // Affiliate from user (users.affiliate_id per migration)
+            if (!$user->affiliate_id) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'No affiliate attribution found.',
+                    'data' => (object)[]
+                ], 404);
+            }
+
+            $affiliate = Affiliate::find($user->affiliate_id);
+            if (!$affiliate) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Affiliate not found.',
+                    'data' => (object)[]
+                ], 404);
+            }
+
+            // Calculate payout
+            $payout = 0;
+            if ($affiliate->payout_type == 'percentage') {
+                $payout = ($data['amount'] * $affiliate->payout_value) / 100;
+            } else {
+                $payout = $affiliate->payout_value;
+            }
+
+            // Check if revenue tracking already exists for this transaction
+            $existingTracking = AffiliateRevenueTracking::where('transaction_id', $data['transaction_id'])
+                ->where('affiliate_id', $affiliate->id)
+                ->first();
+
+            if (!$existingTracking) {
+                $revenueTracking = new AffiliateRevenueTracking();
+                $revenueTracking->affiliate_id = $affiliate->id;
+                $revenueTracking->user_id = $user->id;
+                $revenueTracking->transaction_id = $data['transaction_id'];
+                $revenueTracking->subscription_product_id = $data['subscription_product_id'] ?? null;
+                $revenueTracking->gross_revenue = $data['amount'];
+                $revenueTracking->due_amount = $payout;
+                $revenueTracking->paid_amount = 0;
+                $revenueTracking->event_type = $data['event_type'];
+                $revenueTracking->event_date = Carbon::now();
+                $revenueTracking->save();
+
+                // Update subscription payment with affiliate info if model supports it
+                $subscriptionPayment = SubscriptionPayment::where('transaction_id', $data['transaction_id'])
+                    ->where('user_id', $user->id)
+                    ->first();
+                if ($subscriptionPayment) {
+                    if (\Schema::hasColumn('subscription_payments', 'affiliate_id')) {
+                        $subscriptionPayment->affiliate_id = $affiliate->id;
+                    }
+                    if (\Schema::hasColumn('subscription_payments', 'campaign_code')) {
+                        $subscriptionPayment->campaign_code = $user->campaign_code;
+                    }
+                    $subscriptionPayment->save();
+                }
+            } else {
+                // Update existing tracking
+                $existingTracking->event_type = $data['event_type'];
+                $existingTracking->event_date = Carbon::now();
+                $existingTracking->gross_revenue = $data['amount'];
+                $existingTracking->due_amount = $payout;
+                $existingTracking->save();
+            }
+
+            $this->response['status'] = true;
+            $this->response['message'] = 'Purchase attribution recorded successfully.';
+            $this->response['data'] = [
+                'affiliate_id' => $affiliate->id,
+                'payout' => $payout
+            ];
+
+            return response()->json($this->response, 200);
+        } catch (\Exception $e) {
+            $this->response['message'] = 'An error occurred: ' . $e->getMessage();
+            return response()->json($this->response, 500);
+        }
+    }
     
 }
 

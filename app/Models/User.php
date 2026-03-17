@@ -31,6 +31,8 @@ class User extends Authenticatable implements JWTSubject
         'is_two_factor',
         'notification_status',
         'bio_metric',
+        'affiliate_id',
+        'campaign_code',
     ];
 
     /**
@@ -123,6 +125,11 @@ class User extends Authenticatable implements JWTSubject
      public function promoCode(){
         return $this->hasMany("App\Models\PromoCode",'user_id','id');
      }
+
+    public function affiliate()
+    {
+        return $this->belongsTo(Affiliate::class, 'affiliate_id', 'id');
+    }
 
 
 

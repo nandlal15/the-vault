@@ -21,7 +21,7 @@ class CreateAffiliatesTable extends Migration
             $table->id();
             $table->string('name');
             $table->string('email');
-            $table->string('campaign_code')->unique();
+            $table->string('campaign_code')->unique()->nullable();
             $table->enum('payout_type', ['percentage', 'flat_fee'])->default('percentage');
             $table->decimal('payout_value', 10, 2)->default(0);
             $table->tinyInteger('status')->default(1)->comment('1=Active, 0=Inactive');

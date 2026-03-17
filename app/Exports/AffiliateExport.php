@@ -6,7 +6,7 @@ use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use App\Models\Affiliate;
-use App\Models\UserAffiliateAttribution;
+use App\Models\User;
 use App\Models\AffiliateRevenueTracking;
 use Carbon\Carbon;
 
@@ -17,8 +17,9 @@ class AffiliateExport implements FromCollection, WithHeadings, WithMapping
 
     public function __construct($startDate = null, $endDate = null)
     {
-        $this->startDate = $startDate ?? Carbon::now()->startOfMonth()->format('Y-m-d');
-        $this->endDate = $endDate ?? Carbon::now()->endOfMonth()->format('Y-m-d');
+        // Empty dates = all-time; when both provided = filter by range
+        $this->startDate = $startDate ?: null;
+        $this->endDate = $endDate ?: null;
     }
 
     /**
@@ -26,7 +27,7 @@ class AffiliateExport implements FromCollection, WithHeadings, WithMapping
     */
     public function collection()
     {
-        return Affiliate::with(['attributions', 'revenueTracking'])->get();
+        return Affiliate::with('revenueTracking')->get();
     }
 
     public function headings(): array
@@ -49,27 +50,35 @@ class AffiliateExport implements FromCollection, WithHeadings, WithMapping
 
     public function map($affiliate): array
     {
-        $newSubscribers = UserAffiliateAttribution::where('affiliate_id', $affiliate->id)
-            ->whereBetween('attributed_at', [$this->startDate, $this->endDate])
-            ->count();
+        $newSubsQuery = User::where('affiliate_id', $affiliate->id);
+        if ($this->startDate && $this->endDate) {
+            $newSubsQuery->whereBetween('created_at', [$this->startDate, $this->endDate]);
+        }
+        $newSubscribers = $newSubsQuery->count();
 
-        $cancellations = AffiliateRevenueTracking::where('affiliate_id', $affiliate->id)
-            ->where('event_type', 'cancellation')
-            ->whereBetween('event_date', [$this->startDate, $this->endDate])
-            ->count();
+        $cancellationsQuery = AffiliateRevenueTracking::where('affiliate_id', $affiliate->id)
+            ->where('event_type', 'cancellation');
+        if ($this->startDate && $this->endDate) {
+            $cancellationsQuery->whereBetween('event_date', [$this->startDate, $this->endDate]);
+        }
+        $cancellations = $cancellationsQuery->count();
 
-        $totalRevenue = AffiliateRevenueTracking::where('affiliate_id', $affiliate->id)
-            ->whereBetween('event_date', [$this->startDate, $this->endDate])
-            ->sum('gross_revenue');
+        $revenueQuery = AffiliateRevenueTracking::where('affiliate_id', $affiliate->id)
+            ->whereIn('event_type', ['purchase', 'renewal']);
+        if ($this->startDate && $this->endDate) {
+            $revenueQuery->whereBetween('event_date', [$this->startDate, $this->endDate]);
+        }
+        $totalRevenue = $revenueQuery->sum('gross_revenue');
 
-        $totalPayout = AffiliateRevenueTracking::where('affiliate_id', $affiliate->id)
-            ->whereBetween('event_date', [$this->startDate, $this->endDate])
-            ->sum('affiliate_payout');
+        $payoutQuery = AffiliateRevenueTracking::where('affiliate_id', $affiliate->id)
+            ->whereIn('event_type', ['purchase', 'renewal']);
+        if ($this->startDate && $this->endDate) {
+            $payoutQuery->whereBetween('event_date', [$this->startDate, $this->endDate]);
+        }
+        $totalPayout = $payoutQuery->sum('due_amount');
 
-        $activeSubscribers = UserAffiliateAttribution::where('affiliate_id', $affiliate->id)
-            ->whereHas('user', function($q) {
-                $q->where('is_premium', 1);
-            })
+        $activeSubscribers = User::where('affiliate_id', $affiliate->id)
+            ->where('is_premium', 1)
             ->count();
 
         return [

@@ -62,65 +62,26 @@
                                 <a href="{{ route('admin.affiliates.analytics', $affiliate->id) }}" class="btn btn-info mb-2">
                                     <i class="icon-chart"></i> View Analytics
                                 </a>
-                                <a href="{{ route('admin.affiliates.index') }}" class="btn btn-secondary">
+                                <a href="{{ route('admin.affiliates.index') }}" class="btn btn-secondary mb-2">
                                     <i class="icon-arrow-left"></i> Back to List
                                 </a>
+                                @if($affiliate->status == 1)
+                                <a type="button"
+                                        class="btn btn-primary btn-copy-deeplink mb-2"
+                                        data-deep-link="{{ $affiliate->deep_link }}"
+                                        data-toggle="tooltip"
+                                        title="Copy Deep Link">
+                                    <i class="icon-copy"></i> Copy Deep Link
+                                </a>
+                                @endif
                             </div>
                         </div>
-                    </div>
+                    </div>                   
 
-                    @if($affiliate->status == 1 && $affiliate->campaigns->count() > 0)
+                    @if($affiliate->users->count() > 0)
                     <div class="row mt-4">
                         <div class="col-md-12">
-                            <h5>Campaigns</h5>
-                            <table class="table table-bordered">
-                                <thead>
-                                    <tr>
-                                        <th>Campaign Name</th>
-                                        <th>Campaign Code</th>
-                                        <th>Deep Link</th>
-                                        <th>Web Link</th>
-                                        <th>Status</th>
-                                        <th>Created At</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($affiliate->campaigns as $campaign)
-                                    <tr>
-                                        <td>{{ $campaign->campaign_name }}</td>
-                                        <td><code>{{ $campaign->campaign_code }}</code></td>
-                                        <td><code>{{ $campaign->deep_link }}</code></td>
-                                        <td>
-                                            <code>{{ rtrim(config('app.url'), '/') }}/ref?campaign={{ $campaign->campaign_code }}</code>
-                                        </td>
-                                        <td>
-                                            @if($campaign->status == 1)
-                                                <span class="badge badge-success">Active</span>
-                                            @else
-                                                <span class="badge badge-danger">Inactive</span>
-                                            @endif
-                                        </td>
-                                        <td>{{ $campaign->created_at->format('m-d-Y') }}</td>
-                                    </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                    @elseif($affiliate->status == 0)
-                    <div class="row mt-4">
-                        <div class="col-md-12">
-                            <div class="alert alert-warning">
-                                <i class="icon-info"></i> Campaign details are hidden because this affiliate is inactive. Activate the affiliate to view campaigns.
-                            </div>
-                        </div>
-                    </div>
-                    @endif
-
-                    @if($affiliate->attributions->count() > 0)
-                    <div class="row mt-4">
-                        <div class="col-md-12">
-                            <h5>Attributed Users ({{ $affiliate->attributions->count() }})</h5>
+                            <h5>Attributed Users ({{ $affiliate->users->count() }})</h5>
                             <div class="table-responsive">
                                 <table class="table table-bordered table-striped">
                                     <thead>
@@ -128,24 +89,24 @@
                                             <th>User ID</th>
                                             <th>Username</th>
                                             <th>Email</th>
-                                            <th>Attributed At</th>
+                                            <th>Joined At</th>
                                             <th>Campaign Code</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @foreach($affiliate->attributions->take(10) as $attribution)
+                                        @foreach($affiliate->users->take(10) as $user)
                                         <tr>
-                                            <td>{{ $attribution->user_id }}</td>
-                                            <td>{{ $attribution->user->user_name ?? 'N/A' }}</td>
-                                            <td>{{ $attribution->user->email ?? 'N/A' }}</td>
-                                            <td>{{ $attribution->attributed_at->format('m-d-Y') }}</td>
-                                            <td><code>{{ $attribution->campaign_code }}</code></td>
+                                            <td>{{ $user->id }}</td>
+                                            <td>{{ $user->user_name ?? 'N/A' }}</td>
+                                            <td>{{ $user->email ?? 'N/A' }}</td>
+                                            <td>{{ $user->created_at->format('m-d-Y') }}</td>
+                                            <td><code>{{ $user->campaign_code ?? '—' }}</code></td>
                                         </tr>
                                         @endforeach
                                     </tbody>
                                 </table>
-                                @if($affiliate->attributions->count() > 10)
-                                    <p class="text-muted">Showing first 10 of {{ $affiliate->attributions->count() }} attributed users.</p>
+                                @if($affiliate->users->count() > 10)
+                                    <p class="text-muted">Showing first 10 of {{ $affiliate->users->count() }} attributed users.</p>
                                 @endif
                             </div>
                         </div>
@@ -164,5 +125,32 @@
         </div>
     </div>
 </div>
+@endsection
+
+@section('scripts')
+<script>
+    // Copy deep link to clipboard (same behavior as affiliate index)
+    $(document).on('click', '.btn-copy-deeplink', function () {
+        var $btn = $(this);
+        var deepLink = $btn.data('deep-link');
+        if (!deepLink || !(navigator.clipboard && navigator.clipboard.writeText)) {
+            return;
+        }
+        navigator.clipboard.writeText(deepLink).then(function () {
+            var originalTitle = $btn.attr('title') || '';
+            $btn.attr('title', 'Copied');
+            $btn.tooltip('hide').attr('data-original-title', 'Copied').tooltip('show');
+            setTimeout(function () {
+                $btn.attr('title', originalTitle);
+                $btn.tooltip('hide').attr('data-original-title', originalTitle);
+            }, 2000);
+        }).catch(function (err) {
+            console.error('Clipboard copy failed', err);
+        });
+    });
+    $(function () {
+        $('[data-toggle="tooltip"]').tooltip();
+    });
+</script>
 @endsection
 

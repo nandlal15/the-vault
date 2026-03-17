@@ -493,7 +493,6 @@
                                         <th>Billing</th>
                                         <th>Price</th>
                                         <th>Active</th>
-                                        <th class="text-center" style="min-width: 100px;">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -508,57 +507,6 @@
     </div>
 </div>
 
-<!-- Subscriber detail modal -->
-<div class="modal fade" id="subscriberDetailModal" tabindex="-1" role="dialog" aria-labelledby="subscriberDetailModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="subscriberDetailModalLabel"><i class="fa fa-user"></i> Subscriber Details</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body" id="subscriberDetailBody">
-                <div class="subscriber-detail-row">
-                    <span class="subscriber-detail-label">Username</span>
-                    <span id="modal-username">—</span>
-                </div>
-                <div class="subscriber-detail-row">
-                    <span class="subscriber-detail-label">Email</span>
-                    <a id="modal-email" href="#">—</a>
-                </div>
-                <div class="subscriber-detail-row">
-                    <span class="subscriber-detail-label">Plan</span>
-                    <span id="modal-plan">—</span>
-                </div>
-                <div class="subscriber-detail-row">
-                    <span class="subscriber-detail-label">Billing</span>
-                    <span id="modal-billing">—</span>
-                </div>
-                <div class="subscriber-detail-row">
-                    <span class="subscriber-detail-label">Price</span>
-                    <span id="modal-amount">—</span>
-                </div>
-                <div class="subscriber-detail-row">
-                    <span class="subscriber-detail-label">Start date</span>
-                    <span id="modal-start">—</span>
-                </div>
-                <div class="subscriber-detail-row">
-                    <span class="subscriber-detail-label">End date</span>
-                    <span id="modal-end">—</span>
-                </div>
-                <div class="subscriber-detail-row">
-                    <span class="subscriber-detail-label">Status</span>
-                    <span id="modal-status">—</span>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                <a id="modal-email-btn" href="#" class="btn btn-primary" target="_blank"><i class="fa fa-envelope"></i> Send email</a>
-            </div>
-        </div>
-    </div>
-</div>
 @endsection
 
 @section('scripts')
@@ -594,8 +542,7 @@
             { data: 'plan_name', orderable: false, searchable: false },
             { data: 'billing_frequency', orderable: false, searchable: false },
             { data: 'amount', orderable: false, searchable: false },
-            { data: 'active_status', orderable: false, searchable: false },
-            { data: 'action', orderable: false, searchable: false, className: 'text-center' }
+            { data: 'active_status', orderable: false, searchable: false }
         ],
         order: [[0, 'asc']],
         pageLength: 10,
@@ -629,23 +576,6 @@
         $('#plan_status_filter').val('');
         updateFilterChip();
         table.draw();
-    });
-
-    // View subscriber details modal
-    $(document).on('click', '.btn-view-subscriber', function () {
-        var btn = $(this);
-        $('#modal-username').text(btn.data('username'));
-        var email = btn.data('email') || '';
-        $('#modal-email').text(email || '—').attr('href', email ? 'mailto:' + email : '#');
-        $('#modal-plan').text(btn.data('plan') || '—');
-        $('#modal-billing').text(btn.data('billing') || '—');
-        $('#modal-amount').text(btn.data('amount') || '—');
-        $('#modal-start').text(btn.data('start') || '—');
-        $('#modal-end').text(btn.data('end') || '—');
-        var status = btn.data('status') || '—';
-        $('#modal-status').html(status === 'Active' ? '<span class="badge badge-success">Active</span>' : (status === 'Expired' ? '<span class="badge badge-danger">Expired</span>' : status));
-        $('#modal-email-btn').attr('href', email ? 'mailto:' + email : '#').toggle(!!email);
-        $('#subscriberDetailModal').modal('show');
     });
 
     $('#exportBtn').click(function(e) {

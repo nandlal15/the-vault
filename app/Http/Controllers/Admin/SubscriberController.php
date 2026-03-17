@@ -128,7 +128,7 @@ class SubscriberController extends Controller
                 ->with([
                     'plans',
                     'subscriptionPayments' => function ($q) {
-                        $q->orderBy('id', 'desc')->limit(1)->with('plan');
+                        $q->orderBy('id', 'desc');
                     },
                 ]);
 

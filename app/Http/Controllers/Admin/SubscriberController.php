@@ -123,25 +123,28 @@ class SubscriberController extends Controller
                     // All: no additional filter, show all users with subscriptions
                 })
                 ->with(['plans', 'subscriptionPayments' => function($q) use ($planStatus, $today) {
+                    dd($planStatus,$today);
                     if ($planStatus == 'active') {
                         $q->where('status', 1)
                             ->where('end_date', '>=', $today)
-                            ->latest()
+                            ->latest()                            
+                            ->orderBy('id', 'desc')
                             ->limit(1);
                     } elseif ($planStatus == 'expired') {
                         $q->where(function($subQ) use ($today) {
                             $subQ->where('status', 0)
                                     ->orWhere('end_date', '<', $today);
                         })
-                        ->latest()
+                        ->latest()                        
+                        ->orderBy('id', 'desc')
                         ->limit(1);
                     } else {
                         // All: get latest payment regardless of status
-                        $q->latest()->limit(1);
+                        $q->latest()->orderBy('id', 'desc')->limit(1);
                     }
                 }]);
 
-                dd($query->get()->toArray());
+                // dd($query->get()->toArray());
 
                 return DataTables::of($query)
                     ->addIndexColumn()

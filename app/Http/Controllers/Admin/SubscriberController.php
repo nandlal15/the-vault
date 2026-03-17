@@ -107,43 +107,31 @@ class SubscriberController extends Controller
                 
 
 
+                // Filter by user's *latest* subscription payment only
+                $latestPaymentSubquery = 'subscription_payments.id = (
+                    SELECT MAX(sp2.id) FROM subscription_payments sp2
+                    WHERE sp2.user_id = subscription_payments.user_id
+                )';
+
                 $query = User::where('is_premium', 1)
-                ->whereHas('subscriptionPayments', function($q) use ($planStatus, $today) {
+                ->whereHas('subscriptionPayments', function($q) use ($planStatus, $today, $latestPaymentSubquery) {
+                    $q->whereRaw($latestPaymentSubquery);
                     if ($planStatus == 'active' || $planStatus == 'renewed') {
-                        // Active: status = 1 AND end_date >= today
-                        $q->where('status', 1)
-                            ->where('end_date', '>=', $today);
+                        $q->where('subscription_payments.status', 1)
+                            ->where('subscription_payments.end_date', '>=', $today);
                     } elseif ($planStatus == 'expired' || $planStatus == 'cancelled') {
-                        // Expired: status = 0 OR end_date < today
                         $q->where(function($subQ) use ($today) {
-                            $subQ->where('status', 0)
-                                    ->orWhere('end_date', '<', $today);
+                            $subQ->where('subscription_payments.status', 0)
+                                ->orWhere('subscription_payments.end_date', '<', $today);
                         });
                     }
-                    // All: no additional filter, show all users with subscriptions
                 })
-                ->with(['plans', 'subscriptionPayments' => function($q) use ($planStatus, $today) {
-                   
-                    if ($planStatus == 'active') {
-                        $q->where('status', 1)
-                            ->where('end_date', '>=', $today)
-                            ->latest()                            
-                            ->orderBy('id', 'desc')
-                            ->limit(1);
-                    } elseif ($planStatus == 'expired') {
-                        $q->where(function($subQ) use ($today) {
-                            $subQ->where('status', 0)
-                                    ->orWhere('end_date', '<', $today);
-                        })
-                        ->latest()                        
-                        ->orderBy('id', 'desc')
-                        ->limit(1);
-                    } else {
-                        // All: get latest payment regardless of status
-                        $q->latest()->orderBy('id', 'desc')->limit(1);
-                        dd($q->get()->toArray());
+                ->with([
+                    'plans',
+                    'subscriptionPayments' => function($q) {
+                        $q->orderBy('id', 'desc')->limit(1);
                     }
-                }]);
+                ]);
 
                 // dd($query->get()->toArray());
 

@@ -123,7 +123,7 @@ class SubscriberController extends Controller
                     // All: no additional filter, show all users with subscriptions
                 })
                 ->with(['plans', 'subscriptionPayments' => function($q) use ($planStatus, $today) {
-                    dd($planStatus,$today);
+                   
                     if ($planStatus == 'active') {
                         $q->where('status', 1)
                             ->where('end_date', '>=', $today)
@@ -141,6 +141,7 @@ class SubscriberController extends Controller
                     } else {
                         // All: get latest payment regardless of status
                         $q->latest()->orderBy('id', 'desc')->limit(1);
+                        dd($q->get()->toArray());
                     }
                 }]);
 

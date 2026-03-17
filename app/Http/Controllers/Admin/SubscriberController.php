@@ -164,6 +164,7 @@ class SubscriberController extends Controller
                         return $payment ? '$' . number_format($payment->amount, 2) : 'N/A';
                     })
                     ->addColumn('start_date', function ($row) {
+                        dd($row);
                         $payment = $row->subscriptionPayments;
                         return $payment && $payment->start_date ? Carbon::parse($payment->start_date)->format('m-d-Y') : 'N/A';
                     })

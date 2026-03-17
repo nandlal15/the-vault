@@ -395,7 +395,7 @@
                     </div>
                     <div class="summary-card-icon" style="background-color: #28a745;">
                         <!-- <i class="fa fa-user-check"></i> -->
-                        <i class="fa-solid fa-rss"></i>
+                        <i class="fa fa-rss-square"></i>
                     </div>
                 </div>
             </div>
@@ -467,9 +467,13 @@
                     <div class="winner-label">And the winner is...</div>
                     <div class="winner-row">
                         <span class="winner-star"><i class="fa fa-star-o" aria-hidden="true"></i></span>
-                        <span class="winner-name" id="winnerUsername"></span>
+                        <div class="winner-name-container">
+                            <span class="winner-name" id="winnerUsername"></span>
+                            <span class="winner-email" id="winnerEmail"></span>
+                        </div>
                     </div>
-                    <div class="winner-email" id="winnerEmail"></div>
+                    
+                    <!-- <div class="winner-email" id="winnerEmail"></div> -->
                 </div>
             </div>
         </div>

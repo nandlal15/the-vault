@@ -128,7 +128,7 @@ class SubscriberController extends Controller
                 ->with([
                     'plans',
                     'subscriptionPayments' => function ($q) {
-                        $q->orderBy('id', 'desc');
+                        $q->orderBy('id', 'desc')->limit(1)->with('plan');
                     },
                 ]);
 
@@ -173,26 +173,69 @@ class SubscriberController extends Controller
                     ->addColumn('active_status', function ($row) {
                         $payment = $row->subscriptionPayments->first();
                         $today = Carbon::now()->format('Y-m-d');
-                        
+                        $endDateFormatted = $payment && $payment->end_date
+                            ? Carbon::parse($payment->end_date)->format('M d, Y')
+                            : '';
+
                         if ($payment) {
-                            if ($payment->status == 1 && $payment->end_date && $payment->end_date >= $today) {
-                                return '<span class="badge badge-success">Active</span>';
-                            } else {
-                                return '<span class="badge badge-danger">Expired</span>';
+                            $endDate = $payment->end_date
+                                ? Carbon::parse($payment->end_date)->format('Y-m-d')
+                                : null;
+                            $isActive = (int) $payment->status === 1 && $endDate && $endDate >= $today;
+                            $title = $endDateFormatted ? 'End date: ' . $endDateFormatted : '';
+                            if ($isActive) {
+                                return '<span class="badge badge-success subscriber-status-badge" title="' . e($title) . '">Active</span>';
                             }
+                            return '<span class="badge badge-danger subscriber-status-badge" title="' . e($title) . '">Expired</span>';
                         }
                         return '<span class="badge badge-secondary">N/A</span>';
+                    })
+                    ->addColumn('action', function ($row) {
+                        $payment = $row->subscriptionPayments->first();
+                        $startDate = $payment && $payment->start_date
+                            ? Carbon::parse($payment->start_date)->format('m-d-Y') : 'N/A';
+                        $endDate = $payment && $payment->end_date
+                            ? Carbon::parse($payment->end_date)->format('m-d-Y') : 'N/A';
+                        $planName = $row->subscriptionPayments->first() && $row->subscriptionPayments->first()->plan
+                            ? $row->subscriptionPayments->first()->plan->name : 'N/A';
+                        $billing = 'N/A';
+                        if ($row->subscriptionPayments->first() && $row->subscriptionPayments->first()->plan) {
+                            $d = $row->subscriptionPayments->first()->plan->duration ?? null;
+                            $billing = $d === 'year' ? 'Annually' : ($d === 'month' ? 'Monthly' : ucfirst($d ?? 'N/A'));
+                        }
+                        $amount = $payment ? '$' . number_format($payment->amount, 2) : 'N/A';
+                        $today = Carbon::now()->format('Y-m-d');
+                        $endDateVal = $payment && $payment->end_date ? Carbon::parse($payment->end_date)->format('Y-m-d') : null;
+                        $statusText = ($payment && (int) $payment->status === 1 && $endDateVal && $endDateVal >= $today) ? 'Active' : 'Expired';
+                        if (!$payment) {
+                            $statusText = 'N/A';
+                        }
+
+                        return '<button type="button" class="btn btn-sm btn-outline-primary btn-view-subscriber" ' .
+                            'data-username="' . e($row->user_name ?? 'N/A') . '" ' .
+                            'data-email="' . e($row->email ?? '') . '" ' .
+                            'data-plan="' . e($planName) . '" ' .
+                            'data-billing="' . e($billing) . '" ' .
+                            'data-amount="' . e($amount) . '" ' .
+                            'data-start="' . e($startDate) . '" ' .
+                            'data-end="' . e($endDate) . '" ' .
+                            'data-status="' . e($statusText) . '" ' .
+                            'title="View details"><i class="fa fa-eye"></i> View</button>';
                     })
                     ->editColumn('user_name', function ($row) {
                         return $row->user_name ?? 'N/A';
                     })
                     ->editColumn('email', function ($row) {
-                        return $row->email ?? 'N/A';
+                        $email = $row->email ?? '';
+                        if ($email) {
+                            return '<a href="mailto:' . e($email) . '" class="subscriber-email-link" title="Send email">' . e($email) . '</a>';
+                        }
+                        return 'N/A';
                     })
                     ->editColumn('created_at', function ($row) {
                             return $row->created_at ? $row->created_at->format('m-d-Y') : 'N/A';
                     })
-                    ->rawColumns(['active_status'])
+                    ->rawColumns(['active_status', 'action', 'email'])
                     ->make(true);
 
 

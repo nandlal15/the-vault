@@ -159,16 +159,32 @@
         display: block;
     }
     .winner-box .winner-label {
-        color: #555;
-        margin-bottom: 4px;
+        color: #1e3a5f;
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-bottom: 0.75rem;
+    }
+    .winner-box .winner-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.25rem;
+    }
+    .winner-box .winner-star {
+        color: #e6a23c;
+        font-size: 1.5rem;
+        line-height: 1;
+        flex-shrink: 0;
     }
     .winner-box .winner-name {
-        font-weight: 600;
+        font-weight: 700;
         font-size: 1.1rem;
+        color: #333;
     }
     .winner-box .winner-email {
-        color: #555;
-        font-size: 0.95rem;
+        color: #666;
+        font-size: 0.9rem;
+        padding-left: 2rem;
     }
     .filter-section {
         background: #f8f9fa;
@@ -379,7 +395,7 @@
                     </div>
                     <div class="summary-card-icon" style="background-color: #28a745;">
                         <!-- <i class="fa fa-user-check"></i> -->
-                        <i class="fa-solid fa-hand-holding-dollar"></i>
+                        <i class="fa-solid fa-rss"></i>
                     </div>
                 </div>
             </div>
@@ -449,7 +465,10 @@
                 <p id="noWinnerMessage" class="text-muted mt-2" style="display:none;"></p>
                 <div class="winner-box" id="winnerBox" style="display: none;">
                     <div class="winner-label">And the winner is...</div>
-                    <div class="winner-name"><span id="winnerUsername"></span></div>
+                    <div class="winner-row">
+                        <span class="winner-star"><i class="fa fa-star-o" aria-hidden="true"></i></span>
+                        <span class="winner-name" id="winnerUsername"></span>
+                    </div>
                     <div class="winner-email" id="winnerEmail"></div>
                 </div>
             </div>

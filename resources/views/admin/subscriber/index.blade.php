@@ -176,6 +176,11 @@
         line-height: 1;
         flex-shrink: 0;
     }
+    .winner-box .winner-name-container {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+    }
     .winner-box .winner-name {
         font-weight: 700;
         font-size: 1.1rem;
@@ -184,7 +189,6 @@
     .winner-box .winner-email {
         color: #666;
         font-size: 0.9rem;
-        padding-left: 2rem;
     }
     .filter-section {
         background: #f8f9fa;
@@ -473,8 +477,6 @@
                             <div class="winner-email" id="winnerEmail"></div>
                         </div>
                     </div>
-                    
-                    <!-- <div class="winner-email" id="winnerEmail"></div> -->
                 </div>
             </div>
         </div>

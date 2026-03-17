@@ -138,6 +138,7 @@ class SubscriberController extends Controller
                 return DataTables::of($query)
                     ->addIndexColumn()
                     ->addColumn('plan_name', function ($row) {
+                        dd($row->toArray());
                         $payment = $row->subscriptionPayments;
                         if ($payment && $payment->plan) {
                             return $payment->plan->name ?? 'N/A';

@@ -104,4 +104,14 @@ class SettingController extends Controller
     //     return view('admin/settings/setting', compact('title', 'breadcrumbs', 'poll_distance', 'map_icon'));
 
     // }
+
+    public function responseJsonConvert(){
+        $response ="{\"receipt\":\"{\\\"orderId\\\":\\\"GPA.3384-9086-8952-87784\\\",\\\"packageName\\\":\\\"app.thevault\\\",\\\"productId\\\":\\\"largevaultmonthlyplan\\\",\\\"purchaseTime\\\":1774263431704,\\\"purchaseState\\\":0,\\\"purchaseToken\\\":\\\"gdgmkgdmgdihpbbjldlacbog.AO-J1OzZWR7TJN07qbr2enyEkQc3DJErM-gdGd2VlIw8Z2FLLJsUresJlpiSuLZJlucge9J_Iu9b_bVtOC9LFAZs6YtkN1y1BA\\\",\\\"quantity\\\":1,\\\"autoRenewing\\\":true,\\\"acknowledged\\\":false}\",\"platform\":\"ANDROID\",\"transaction_id\":\"GPA.3384-9086-8952-87784\",\"plan_id\":\"largevaultmonthlyplan\",\"amount\":\"720.0\"}";
+       
+
+        // $response ="\"Google\\\\Service\\\\AndroidPublisher\\\\SubscriptionPriceChange\"";
+        $data = json_decode($response, true);
+        dd($data);
+    }
+   
 }

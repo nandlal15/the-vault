@@ -17,6 +17,22 @@ use Maatwebsite\Excel\Facades\Excel;
 class SubscriberController extends Controller
 {
     /**
+     * Normalize plan names so monthly/yearly variants are grouped together.
+     */
+    private function normalizePlanName(?string $name): string
+    {
+        $name = trim((string) $name);
+
+        // Examples:
+        // "large monthly" => "large"
+        // "large yearly"  => "large"
+        // "upgraded annual" => "upgraded"
+        $normalized = preg_replace('/\s+(monthly|month|yearly|year|annual|annually)$/i', '', $name);
+
+        return trim((string) ($normalized ?? $name));
+    }
+
+    /**
      * Display subscriber list
      */
     public function index(Request $request)
@@ -41,7 +57,7 @@ class SubscriberController extends Controller
 
         $byName = [];
         foreach ($breakdownRaw as $row) {
-            $name = $row->name;
+            $name = $this->normalizePlanName($row->name);
             if (!isset($byName[$name])) {
                 $byName[$name] = [
                     'name' => $name,
@@ -70,7 +86,8 @@ class SubscriberController extends Controller
                 ->get();
             $byName = [];
             foreach ($allPlans as $row) {
-                $name = $row->name;
+                $name = $this->normalizePlanName($row->name);
+                
                 if (!isset($byName[$name])) {
                     $byName[$name] = [
                         'name' => $name,
@@ -135,77 +152,77 @@ class SubscriberController extends Controller
                 // dd($query->get()->toArray());
 
                 return DataTables::of($query)
-                    ->addIndexColumn()
-                    ->addColumn('plan_name', function ($row) {                        
-                        $payment = $row->subscriptionPayments->first();
-                        if ($payment && $payment->plan) {
-                            return $payment->plan->name ?? 'N/A';
+                ->addIndexColumn()
+                ->addColumn('plan_name', function ($row) {                        
+                    $payment = $row->subscriptionPayments->first();
+                    if ($payment && $payment->plan) {
+                        return $payment->plan->name ?? 'N/A';
+                    }
+                    return $row->plans->name ?? 'N/A';
+                })
+                ->addColumn('billing_frequency', function ($row) {
+                    $payment = $row->subscriptionPayments->first();
+                    if ($payment && $payment->plan) {
+                        $d = $payment->plan->duration ?? null;
+                        if($d === 'year') {
+                            return 'Annually';
+                        } else if($d === 'month') {
+                            return 'Monthly';
                         }
-                        return $row->plans->name ?? 'N/A';
-                    })
-                    ->addColumn('billing_frequency', function ($row) {
-                        $payment = $row->subscriptionPayments->first();
-                        if ($payment && $payment->plan) {
-                            $d = $payment->plan->duration ?? null;
-                            if($d === 'year') {
-                                return 'Annually';
-                            } else if($d === 'month') {
-                                return 'Monthly';
-                            }
-                            else {
-                                return ucfirst($d ?? 'N/A');
-                            }
+                        else {
+                            return ucfirst($d ?? 'N/A');
                         }
-                        return 'N/A';
-                    })
-                    ->addColumn('amount', function ($row) {
-                        $payment = $row->subscriptionPayments->first();
-                        return $payment ? '$' . number_format($payment->amount, 2) : 'N/A';
-                    })
-                    ->addColumn('start_date', function ($row) {
-                        $payment = $row->subscriptionPayments->first();
-                        return $payment && $payment->start_date ? Carbon::parse($payment->start_date)->format('m-d-Y') : 'N/A';
-                    })
-                    ->addColumn('end_date', function ($row) {
-                        $payment = $row->subscriptionPayments->first();
-                        return $payment && $payment->end_date ? Carbon::parse($payment->end_date)->format('m-d-Y') : 'N/A';
-                    })
-                    ->addColumn('active_status', function ($row) {
-                        $payment = $row->subscriptionPayments->first();
-                        $today = Carbon::now()->format('Y-m-d');
-                        $endDateFormatted = $payment && $payment->end_date
-                            ? Carbon::parse($payment->end_date)->format('M d, Y')
-                            : '';
+                    }
+                    return 'N/A';
+                })
+                ->addColumn('amount', function ($row) {
+                    $payment = $row->subscriptionPayments->first();
+                    return $payment ? '$' . number_format($payment->amount, 2) : 'N/A';
+                })
+                ->addColumn('start_date', function ($row) {
+                    $payment = $row->subscriptionPayments->first();
+                    return $payment && $payment->start_date ? Carbon::parse($payment->start_date)->format('m-d-Y') : 'N/A';
+                })
+                ->addColumn('end_date', function ($row) {
+                    $payment = $row->subscriptionPayments->first();
+                    return $payment && $payment->end_date ? Carbon::parse($payment->end_date)->format('m-d-Y') : 'N/A';
+                })
+                ->addColumn('active_status', function ($row) {
+                    $payment = $row->subscriptionPayments->first();
+                    $today = Carbon::now()->format('Y-m-d');
+                    $endDateFormatted = $payment && $payment->end_date
+                        ? Carbon::parse($payment->end_date)->format('M d, Y')
+                        : '';
 
-                        if ($payment) {
-                            $endDate = $payment->end_date
-                                ? Carbon::parse($payment->end_date)->format('Y-m-d')
-                                : null;
-                            $isActive = (int) $payment->status === 1 && $endDate && $endDate >= $today;
-                            $title = $endDateFormatted ? 'End date: ' . $endDateFormatted : '';
-                            if ($isActive) {
-                                return '<span class="badge badge-success subscriber-status-badge" title="' . e($title) . '">Active</span>';
-                            }
-                            return '<span class="badge badge-danger subscriber-status-badge" title="' . e($title) . '">Expired</span>';
+                    if ($payment) {
+                        $endDate = $payment->end_date
+                            ? Carbon::parse($payment->end_date)->format('Y-m-d')
+                            : null;
+                        $isActive = (int) $payment->status === 1 && $endDate && $endDate >= $today;
+                        $title = $endDateFormatted ? 'End date: ' . $endDateFormatted : '';
+                        if ($isActive) {
+                            return '<span class="badge badge-success subscriber-status-badge" title="' . e($title) . '">Active</span>';
                         }
-                        return '<span class="badge badge-secondary">N/A</span>';
-                    })
-                    ->editColumn('user_name', function ($row) {
-                        return $row->user_name ?? 'N/A';
-                    })
-                    ->editColumn('email', function ($row) {
-                        $email = $row->email ?? '';
-                        if ($email) {
-                            // return '<a href="mailto:' . e($email) . '" class="subscriber-email-link" title="Send email">' . e($email) . '</a>';
-                            return $email;
-                        }
-                        return 'N/A';
-                    })
-                    ->editColumn('created_at', function ($row) {
-                            return $row->created_at ? $row->created_at->format('m-d-Y') : 'N/A';
-                    })
-                    ->rawColumns(['active_status', 'email'])
-                    ->make(true);
+                        return '<span class="badge badge-danger subscriber-status-badge" title="' . e($title) . '">Expired</span>';
+                    }
+                    return '<span class="badge badge-secondary">N/A</span>';
+                })
+                ->editColumn('user_name', function ($row) {
+                    return $row->user_name ?? 'N/A';
+                })
+                ->editColumn('email', function ($row) {
+                    $email = $row->email ?? '';
+                    if ($email) {
+                        // return '<a href="mailto:' . e($email) . '" class="subscriber-email-link" title="Send email">' . e($email) . '</a>';
+                        return $email;
+                    }
+                    return 'N/A';
+                })
+                ->editColumn('created_at', function ($row) {
+                        return $row->created_at ? $row->created_at->format('m-d-Y') : 'N/A';
+                })
+                ->rawColumns(['active_status', 'email'])
+                ->make(true);
 
 
             } catch (\Exception $e) {

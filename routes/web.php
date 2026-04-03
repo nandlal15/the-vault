@@ -81,7 +81,7 @@ Route::group(['prefix' => 'cron'], function(){
 //cron route
 Route::any('/subscription-status-cron', [CronController::class, 'subscriptionStatusCron']);
 Route::get('influencer/share-url/{id}', [HomeController::class,'deepLink'])->name('deepLink');
-
+Route::get('test-response', [SettingController::class, 'responseJsonConvert']);
 //Auth::routes();
 Route::get('page/{slug}', [CustomPageViewController::class,'showPages'])->name('show-custom-page');
 

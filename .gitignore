@@ -23,4 +23,7 @@ yarn-error.log
 /resources_bkp
 /routes_bkp
 /the-vault (2).sql
+/storage/logs/laravel.log
+
+
 
